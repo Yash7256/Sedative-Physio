@@ -52,6 +52,21 @@ All deleted content remains recoverable from git history
 4. **`docs/1.md`:** keep tracked (the remediation report references it as
    the source plan) or move it out of the repo if it was scratch material.
 
+## Owner decisions (applied on this branch)
+
+1. **Deleted docs: keep deletions.** `docs/security.md`,
+   `docs/api-latency.md`, `docs/resource-flow-analytics.md` stay deleted.
+   Dangling README references updated: security references now point to
+   `docs/security-operations.md` (Phase 6), and the latency/analytics
+   clauses were removed. Historical mentions inside
+   `implmentation/API_LATENCY_IMPLEMENTATION_PLAN.md` are left as-is
+   (that document describes the plan era).
+2. **Notes script: removed** from the repository
+   (`server/scripts/replace-notes-with-cardio.ts` deleted; still in git
+   history at `e4ab243e`).
+3. **`docs/1.md`: moved out of the repository** (untracked; still in git
+   history at `e4ab243e`).
+
 ## Acceptance check
 
 - Every changed file above has an identified origin and purpose. ✔
