@@ -7,6 +7,11 @@ import { requestContext, runWithRequestContext } from "./context.js"
 import { AUDIT_EVENT } from "./constants.js"
 import { recordAuditEventSafely } from "./services/audit.js"
 import { anonymiseProfile, syncProfileFromClerk } from "./services/profile-sync.js"
+import {
+  claimWebhookEvent,
+  markWebhookEventFailed,
+  markWebhookEventProcessed,
+} from "./services/webhook-events.js"
 import { ensureAuthProfile, readClerkUser } from "./services/provision.js"
 import { classifyClerkEvent, verifyClerkEvent } from "./services/webhook-verify.js"
 
@@ -113,35 +118,56 @@ clerkWebhookRouter.post("/", perIp, globalCeiling, (req: Request, res: Response)
         throw err
       }
 
-      switch (event.kind) {
-        case "upsert": {
-          const out = await syncProfileFromClerk(event.data, { allowCreate: false })
-          if (out.action === "stale") {
-            // Out-of-order delivery: never apply the stale payload. Re-read
-            // Clerk (the authoritative current state) and apply that instead.
-            const fresh = await readClerkUser(event.data.id)
-            if (fresh) {
-              await syncProfileFromClerk(fresh, { allowCreate: false, authoritative: true })
-            }
-          } else if (out.action === "noop" && event.eventType === "user.created") {
-            const profile = await ensureAuthProfile(event.data.id)
-            if (!profile) {
-              console.warn("Clerk webhook: user.created for a user Clerk no longer has")
-            }
-          }
-          break
-        }
-
-        case "delete":
-          await anonymiseProfile(event.clerkUserId)
-          break
-
-        case "ignore":
-          // Authenticated but not actionable. Warned rather than swallowed: the
-          // response is 200, so nothing else would surface this.
-          console.warn("Clerk webhook ignored:", event.reason)
-          break
+      // Persistent deduplication: claim this Svix delivery before running
+      // any side effect. A duplicate (already processed, or in flight from a
+      // concurrent delivery) is acknowledged without re-executing anything.
+      const svixIdHeader = req.headers["svix-id"]
+      const svixId = typeof svixIdHeader === "string" && svixIdHeader.length > 0 ? svixIdHeader : null
+      const eventLabel =
+        event.kind === "upsert" ? event.eventType : event.kind === "delete" ? "user.deleted" : "ignored"
+      const claim = await claimWebhookEvent(svixId, eventLabel)
+      if (claim.state === "duplicate") {
+        res.status(200).json({ received: true, duplicate: true })
+        return
       }
+
+      try {
+        switch (event.kind) {
+          case "upsert": {
+            const out = await syncProfileFromClerk(event.data, { allowCreate: false })
+            if (out.action === "stale") {
+              // Out-of-order delivery: never apply the stale payload. Re-read
+              // Clerk (the authoritative current state) and apply that instead.
+              const fresh = await readClerkUser(event.data.id)
+              if (fresh) {
+                await syncProfileFromClerk(fresh, { allowCreate: false, authoritative: true })
+              }
+            } else if (out.action === "noop" && event.eventType === "user.created") {
+              const profile = await ensureAuthProfile(event.data.id)
+              if (!profile) {
+                console.warn("Clerk webhook: user.created for a user Clerk no longer has")
+              }
+            }
+            break
+          }
+
+          case "delete":
+            await anonymiseProfile(event.clerkUserId)
+            break
+
+          case "ignore":
+            // Authenticated but not actionable. Warned rather than swallowed: the
+            // response is 200, so nothing else would surface this.
+            console.warn("Clerk webhook ignored:", event.reason)
+            break
+        }
+      } catch (err) {
+        // Record the failure (error name only) so Clerk's retry can reclaim
+        // this delivery instead of it being lost or double-applied.
+        await markWebhookEventFailed(svixId, err instanceof Error ? err.name : "Unknown")
+        throw err
+      }
+      await markWebhookEventProcessed(svixId)
 
       res.status(200).json(
         event.kind === "ignore"

@@ -110,3 +110,20 @@ green; overrides identical). No new dependencies were added.
 6. Add an `AuthAuditLog` retention/aggregation job (e.g. prune or roll up
    `webhook_verification_failed` rows older than N days); the rate is already
    bounded by the webhook limiters.
+
+## Addendum — remediation plan Phase 2 (`fix/auth-webhook-idempotency`)
+
+**Decision record — webhook idempotency: Option A approved by the repository
+owner.** A persistent `ClerkWebhookEvent` ledger (Prisma model +
+migration `20261229000000_add_clerk_webhook_events`) keyed by the unique
+Svix delivery id. The handler claims a delivery by inserting a `processing`
+row before any side effect; duplicates are acknowledged without
+re-executing. Failure transitions to `failed` (error name only) and Clerk's
+retry reclaims it atomically; a `processing` row abandoned for >10 minutes
+(crashed handler) is reclaimable the same way. No payload/PII is stored.
+Retention: `processedAt`/`receivedAt` indexes support pruning terminal
+rows (suggested: delete `processed` rows older than 90 days via operations;
+`failed` rows are retained until a retry resolves them). This supersedes
+the "needs migration" residual in §E.1. Real-database concurrency proof
+belongs to the remediation plan's Phase 3 (integration tests against
+PostgreSQL); Phase 2 tests are mocked-Prisma unit tests.

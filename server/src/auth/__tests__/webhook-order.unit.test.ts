@@ -5,6 +5,15 @@ const anonymiseProfile = vi.fn()
 const ensureAuthProfile = vi.fn()
 const readClerkUser = vi.fn()
 const recordAuditEventSafely = vi.fn()
+const claimWebhookEvent = vi.fn()
+const markWebhookEventProcessed = vi.fn()
+const markWebhookEventFailed = vi.fn()
+
+vi.mock("../services/webhook-events.js", () => ({
+  claimWebhookEvent: (...args: unknown[]) => claimWebhookEvent(...args),
+  markWebhookEventProcessed: (...args: unknown[]) => markWebhookEventProcessed(...args),
+  markWebhookEventFailed: (...args: unknown[]) => markWebhookEventFailed(...args),
+}))
 
 vi.mock("../services/audit.js", () => ({
   recordAuditEventSafely: (...args: unknown[]) => recordAuditEventSafely(...args),
@@ -44,6 +53,9 @@ function app() {
 beforeEach(() => {
   vi.clearAllMocks()
   verifyClerkEvent.mockImplementation((body) => JSON.parse(body))
+  claimWebhookEvent.mockResolvedValue({ state: "claimed" })
+  markWebhookEventProcessed.mockResolvedValue(undefined)
+  markWebhookEventFailed.mockResolvedValue(undefined)
 })
 
 describe("webhook dispatch order (ORDER)", () => {
@@ -159,5 +171,47 @@ describe("webhook dispatch order (ORDER)", () => {
       }),
     )
     expect(syncProfileFromClerk).not.toHaveBeenCalled()
+  })
+
+  it("does not re-execute side effects for a duplicate processed delivery", async () => {
+    classifyClerkEvent.mockReturnValue({
+      kind: "upsert",
+      eventType: "user.updated",
+      data: { id: "user_x", email_addresses: [] },
+    })
+    claimWebhookEvent.mockResolvedValue({ state: "duplicate", status: "processed" })
+
+    const res = await withServer(app(), (baseUrl) =>
+      fetch(`${baseUrl}/webhook`, {
+        method: "POST",
+        headers: { "content-type": "application/json", "svix-id": "msg_dup" },
+        body: JSON.stringify({ type: "user.updated", data: { id: "user_x" } }),
+      }),
+    )
+
+    expect(res.status).toBe(200)
+    expect(syncProfileFromClerk).not.toHaveBeenCalled()
+    expect(markWebhookEventProcessed).not.toHaveBeenCalled()
+  })
+
+  it("marks the delivery failed when processing throws, so Clerk's retry can reclaim it", async () => {
+    classifyClerkEvent.mockReturnValue({
+      kind: "upsert",
+      eventType: "user.updated",
+      data: { id: "user_x", email_addresses: [] },
+    })
+    syncProfileFromClerk.mockRejectedValue(new Error("database unavailable"))
+
+    const res = await withServer(app(), (baseUrl) =>
+      fetch(`${baseUrl}/webhook`, {
+        method: "POST",
+        headers: { "content-type": "application/json", "svix-id": "msg_fail" },
+        body: JSON.stringify({ type: "user.updated", data: { id: "user_x" } }),
+      }),
+    )
+
+    expect(res.status).toBe(500)
+    expect(markWebhookEventFailed).toHaveBeenCalledWith("msg_fail", "Error")
+    expect(markWebhookEventProcessed).not.toHaveBeenCalled()
   })
 })
