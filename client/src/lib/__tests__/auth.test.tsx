@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { act, renderHook, waitFor } from "@testing-library/react"
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 
 import { AuthProvider, useAuthProfile, type AuthProfile } from "../auth"
 
@@ -233,6 +234,74 @@ describe("updateProfile", () => {
 
     // Losing the edit on failure would silently revert what the user just typed.
     expect(result.current.profile).toEqual(PROFILE)
+  })
+})
+
+describe("account switching", () => {
+  const PROFILE_B: AuthProfile = { ...PROFILE, clerkUserId: "user_9xyz", userId: "clyxyz789", fullName: "Ben Bitdiddle" }
+
+  it("clears the previous profile immediately when the Clerk user changes", async () => {
+    signedIn("user_2abc")
+    fetchMock.mockResolvedValueOnce(jsonResponse(PROFILE))
+    const { result, rerender } = renderHook(() => useAuthProfile(), { wrapper })
+    await waitFor(() => expect(result.current.profile).toEqual(PROFILE))
+
+    // B's fetch stays in flight; A's profile must not remain visible meanwhile.
+    let resolveB: (r: Response) => void = () => {}
+    fetchMock.mockReturnValueOnce(new Promise<Response>((resolve) => { resolveB = resolve }))
+    signedIn("user_9xyz")
+    rerender()
+
+    await waitFor(() => expect(result.current.profile).toBeNull())
+    expect(result.current.isProfilePending).toBe(true)
+
+    await act(async () => { resolveB(jsonResponse(PROFILE_B)) })
+    await waitFor(() => expect(result.current.profile).toEqual(PROFILE_B))
+  })
+
+  it("ignores a PATCH response that resolves after an account switch", async () => {
+    signedIn("user_2abc")
+    fetchMock.mockResolvedValueOnce(jsonResponse(PROFILE))
+    const { result, rerender } = renderHook(() => useAuthProfile(), { wrapper })
+    await waitFor(() => expect(result.current.profile).toEqual(PROFILE))
+
+    let resolvePatch: (r: Response) => void = () => {}
+    fetchMock.mockReturnValueOnce(new Promise<Response>((resolve) => { resolvePatch = resolve }))
+    let patchPromise!: Promise<AuthProfile>
+    act(() => { patchPromise = result.current.updateProfile({ fullName: "Ada King" }) })
+
+    fetchMock.mockResolvedValueOnce(jsonResponse(PROFILE_B))
+    signedIn("user_9xyz")
+    rerender()
+    await waitFor(() => expect(result.current.profile).toEqual(PROFILE_B))
+
+    await act(async () => { resolvePatch(jsonResponse({ ...PROFILE, fullName: "Ada King" })) })
+    await patchPromise
+    // The stale PATCH result for A must not overwrite B's profile.
+    expect(result.current.profile).toEqual(PROFILE_B)
+  })
+
+  it("removes user-specific cached queries on sign-out but keeps public ones", async () => {
+    const queryClient = new QueryClient()
+    queryClient.setQueryData(["public", "resources", "courses", {}], ["catalog"])
+    queryClient.setQueryData(["user", "orders"], ["order-1"])
+    const qcWrapper = ({ children }: { children: React.ReactNode }) => (
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>{children}</AuthProvider>
+      </QueryClientProvider>
+    )
+    signedIn("user_2abc")
+    fetchMock.mockResolvedValueOnce(jsonResponse(PROFILE))
+    const { result, rerender } = renderHook(() => useAuthProfile(), { wrapper: qcWrapper })
+    await waitFor(() => expect(result.current.profile).toEqual(PROFILE))
+
+    signedIn(null)
+    rerender()
+    await waitFor(() => expect(result.current.profile).toBeNull())
+
+    expect(queryClient.getQueryData(["user", "orders"])).toBeUndefined()
+    expect(queryClient.getQueryData(["public", "resources", "courses", {}])).toEqual(["catalog"])
+    queryClient.clear()
   })
 })
 

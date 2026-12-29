@@ -1,5 +1,6 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react"
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react"
 import { useAuth } from "@clerk/clerk-react"
+import { QueryClientContext } from "@tanstack/react-query"
 
 import { ApiError, apiJson } from "./api"
 
@@ -78,6 +79,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isProfilePending, setIsProfilePending] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [reloadNonce, setReloadNonce] = useState(0)
+  // Nullable: the provider also mounts in tests without a QueryClient.
+  const queryClient = useContext(QueryClientContext)
+
+  // Keyed on the Clerk user id rather than `isSignedIn`, so a token refresh or
+  // a re-render on the same account does not re-fetch the profile.
+  const clerkUserId = userId ?? null
+  // Identity at the moment a write resolves can differ from identity at call
+  // time (account switch mid-request); the ref always holds the current one.
+  const clerkUserIdRef = useRef(clerkUserId)
+  clerkUserIdRef.current = clerkUserId
 
   const refresh = useCallback(() => setReloadNonce((n) => n + 1), [])
 
@@ -86,14 +97,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       method: "PATCH",
       body: JSON.stringify(patch),
     })
-    setProfile(updated)
-    setError(null)
+    // A PATCH that resolves after an account switch must not write the
+    // previous user's profile into the new session's state.
+    if (updated.clerkUserId === clerkUserIdRef.current) {
+      setProfile(updated)
+      setError(null)
+    }
     return updated
   }, [])
-
-  // Keyed on the Clerk user id rather than `isSignedIn`, so a token refresh or
-  // a re-render on the same account does not re-fetch the profile.
-  const clerkUserId = userId ?? null
 
   useEffect(() => {
     if (!isLoaded) return
@@ -104,6 +115,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setIsProfilePending(false)
       return
     }
+
+    // On an account switch the previous user's profile must disappear now,
+    // not when this user's fetch resolves.
+    setProfile((prev) => (prev && prev.clerkUserId !== clerkUserId ? null : prev))
 
     // Guards every setState below: StrictMode runs effects twice in dev, and an
     // in-flight retry chain must not write into an unmounted tree.
@@ -150,17 +165,32 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, [isLoaded, isSignedIn, clerkUserId, reloadNonce])
 
+  // Drop any user-specific cached queries whenever the identity changes
+  // (sign-out or A→B switch) while preserving the public catalog caches,
+  // whose keys are all prefixed "public". Runs on mount too, which clears
+  // anything a previous session left behind.
+  useEffect(() => {
+    if (!isLoaded || !queryClient) return
+    const notPublic = ({ queryKey }: { queryKey: readonly unknown[] }) => queryKey[0] !== "public"
+    void queryClient.cancelQueries({ predicate: notPublic })
+    queryClient.removeQueries({ predicate: notPublic })
+  }, [isLoaded, clerkUserId, queryClient])
+
+  // Defence in depth alongside the effect cleanup: never expose a profile
+  // whose owner is not the currently signed-in Clerk user.
+  const visibleProfile = profile && clerkUserId && profile.clerkUserId === clerkUserId ? profile : null
+
   const value = useMemo<AuthContextValue>(
     () => ({
       isSignedIn: isSignedIn ?? false,
       isLoaded,
-      profile,
+      profile: visibleProfile,
       isProfilePending,
       error,
       refresh,
       updateProfile,
     }),
-    [isSignedIn, isLoaded, profile, isProfilePending, error, refresh, updateProfile],
+    [isSignedIn, isLoaded, visibleProfile, isProfilePending, error, refresh, updateProfile],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
