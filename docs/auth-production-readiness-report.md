@@ -111,9 +111,9 @@ green; overrides identical). No new dependencies were added.
    `webhook_verification_failed` rows older than N days); the rate is already
    bounded by the webhook limiters.
 
-## Addendum — remediation plan Phase 2 (`fix/auth-webhook-idempotency`)
+## Remediation-plan status addendum
 
-**Decision record — webhook idempotency: Option A approved by the repository
+<**Decision record — webhook idempotency: Option A approved by the repository
 owner.** A persistent `ClerkWebhookEvent` ledger (Prisma model +
 migration `20261229000000_add_clerk_webhook_events`) keyed by the unique
 Svix delivery id. The handler claims a delivery by inserting a `processing`
@@ -143,3 +143,10 @@ were found and fixed: (1) the adoption-race loser was left with no profile
 7's driver-adapter error shape (`meta.driverAdapterError.cause.constraint
 .index`), so real email-conflict fallbacks never fired. Server suite:
 388 tests green, typecheck/lint/build green, audits 0.
+- **Phase 4 (live Clerk staging verification): BLOCKED — NOT VERIFIED.**
+  No staging Clerk instance, staging deployment, test database or Redis
+  credentials exist in the development environment, and production secrets
+  must not be substituted. Deferred by owner decision until staging is
+  provisioned; all §14.4 scenarios remain unverified live.
+- **Phase 5 (performance/concurrency on staging): BLOCKED** on the same
+  staging environment as Phase 4.

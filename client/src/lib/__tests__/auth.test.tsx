@@ -93,63 +93,45 @@ describe("signed in", () => {
     await waitFor(() => expect(result.current.profile).not.toBeNull())
     expect(result.current.profile).toEqual(PROFILE)
     expect(result.current.error).toBeNull()
+    // Exactly one request: a successful load never retries.
+    expect(fetchMock).toHaveBeenCalledTimes(1)
     expect(fetchMock).toHaveBeenCalledWith("/api/auth/me", expect.objectContaining({ credentials: "include" }))
   })
 
-  it("stays pending rather than erroring while the signup webhook is in flight", async () => {
-    // The documented transient state: Clerk returns from sign-up before the
-    // `user.created` webhook has created the row, so the first 401 is expected.
-    // The backoff is 400+800+1600+3200ms, so this drives fake timers rather than
-    // waiting them out.
+  it("does not retry a 401: an unauthenticated response is terminal, not transient", async () => {
+    // A 401 means Clerk no longer backs this session (expired/revoked/absent
+    // user); repeating the identical request cannot fix that. The server
+    // provisions a missing profile on the spot, so a 401 is never the
+    // "webhook has not landed" transient it once signalled.
     vi.useFakeTimers()
     signedIn("user_2abc")
-    fetchMock.mockResolvedValue(jsonResponse({ error: "Account not found." }, 401))
+    fetchMock.mockResolvedValue(jsonResponse({ error: "Unauthorized" }, 401))
 
     const { result } = renderHook(() => useAuthProfile(), { wrapper })
-
-    await flush()
-    expect(result.current.isProfilePending).toBe(true)
-    // Not surfaced as an error: nothing is broken, the row is just not there.
-    expect(result.current.error).toBeNull()
-
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(10_000)
-    })
     await flush()
 
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    // Deterministic terminal state, not a pending loop and not a stale profile.
     expect(result.current.isProfilePending).toBe(false)
     expect(result.current.profile).toBeNull()
     expect(result.current.error).toBeNull()
-  })
 
-  it("retries a 401 and picks up the profile once it lands", async () => {
-    vi.useFakeTimers()
-    signedIn("user_2abc")
-    fetchMock
-      .mockResolvedValueOnce(jsonResponse({ error: "Account not found." }, 401))
-      .mockResolvedValue(jsonResponse(PROFILE))
-
-    const { result } = renderHook(() => useAuthProfile(), { wrapper })
-
-    await flush()
-    expect(fetchMock).toHaveBeenCalledTimes(1)
-    expect(result.current.isProfilePending).toBe(true)
-
-    // Past the first backoff step.
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(400)
+      await vi.advanceTimersByTimeAsync(60_000)
     })
     await flush()
 
-    expect(fetchMock).toHaveBeenCalledTimes(2)
-    expect(result.current.profile).toEqual(PROFILE)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(result.current.profile).toBeNull()
     expect(result.current.isProfilePending).toBe(false)
   })
 
-  it("gives up after the backoff instead of polling forever", async () => {
+  it("retries a transient 503 a bounded number of times, then surfaces the error", async () => {
     vi.useFakeTimers()
     signedIn("user_2abc")
-    fetchMock.mockResolvedValue(jsonResponse({ error: "Account not found." }, 401))
+    // Fresh Response per attempt: a reused body's stream is consumed by the
+    // first read, which is not how real fetches behave.
+    fetchMock.mockImplementation(() => Promise.resolve(jsonResponse({ error: "Service unavailable" }, 503)))
 
     const { result } = renderHook(() => useAuthProfile(), { wrapper })
 
@@ -158,19 +140,48 @@ describe("signed in", () => {
     })
     await flush()
 
-    // One initial attempt plus each backoff step, and no more.
+    // One initial attempt plus each backoff step (400+800+1600+3200ms), and no
+    // more: bounded, never polling forever.
     expect(fetchMock.mock.calls.length).toBe(5)
     expect(result.current.isProfilePending).toBe(false)
+    expect(result.current.error).toBe("Service unavailable")
+    expect(result.current.profile).toBeNull()
   })
 
-  it("surfaces a real failure as an error", async () => {
+  it("retries a network failure a bounded number of times, then surfaces the error", async () => {
+    vi.useFakeTimers()
     signedIn("user_2abc")
-    fetchMock.mockResolvedValue(jsonResponse({ error: "Database unavailable" }, 500))
+    fetchMock.mockRejectedValue(new TypeError("Failed to fetch"))
 
     const { result } = renderHook(() => useAuthProfile(), { wrapper })
 
-    await waitFor(() => expect(result.current.error).toBe("Database unavailable"))
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(60_000)
+    })
+    await flush()
+
+    expect(fetchMock.mock.calls.length).toBe(5)
+    expect(result.current.isProfilePending).toBe(false)
+    expect(result.current.error).toBe("Failed to fetch")
     expect(result.current.profile).toBeNull()
+  })
+
+  it("surfaces a real failure as an error once bounded retries are exhausted", async () => {
+    vi.useFakeTimers()
+    signedIn("user_2abc")
+    fetchMock.mockImplementation(() => Promise.resolve(jsonResponse({ error: "Database unavailable" }, 500)))
+
+    const { result } = renderHook(() => useAuthProfile(), { wrapper })
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(60_000)
+    })
+    await flush()
+
+    expect(fetchMock.mock.calls.length).toBe(5)
+    expect(result.current.error).toBe("Database unavailable")
+    expect(result.current.profile).toBeNull()
+    expect(result.current.isProfilePending).toBe(false)
   })
 
   it("re-reads on demand", async () => {
