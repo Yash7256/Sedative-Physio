@@ -110,3 +110,25 @@ green; overrides identical). No new dependencies were added.
 6. Add an `AuthAuditLog` retention/aggregation job (e.g. prune or roll up
    `webhook_verification_failed` rows older than N days); the rate is already
    bounded by the webhook limiters.
+
+## Remediation-plan status addendum
+
+- **Phase 2 (webhook idempotency): Option A implemented** on branch
+  `fix/auth-webhook-idempotency` (supersedes §E.1): persistent
+  `ClerkWebhookEvent` ledger keyed by unique Svix delivery id, atomic
+  claim, failed-delivery reclaim on Clerk retry, stale-claim reclaim after
+  10 minutes, no payload/PII stored. Retention: prune `processed` rows
+  older than 90 days via operations; keep `failed` until resolved.
+- **Phase 3 (database integration tests): implemented** on branch
+  `test/auth-database-integration`: real-PostgreSQL suite (embedded
+  PGlite) covering provisioning races, adoption, tombstones, isolation,
+  constraints and ledger concurrency. Found and fixed: adoption-race
+  loser left profile-less, and `conflictsOn` missing Prisma 7's
+  driver-adapter error shape.
+- **Phase 4 (live Clerk staging verification): BLOCKED — NOT VERIFIED.**
+  No staging Clerk instance, staging deployment, test database or Redis
+  credentials exist in the development environment, and production secrets
+  must not be substituted. Deferred by owner decision until staging is
+  provisioned; all §14.4 scenarios remain unverified live.
+- **Phase 5 (performance/concurrency on staging): BLOCKED** on the same
+  staging environment as Phase 4.
