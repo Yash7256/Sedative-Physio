@@ -62,6 +62,23 @@ jobs:
         run: npm run check:deploy
       - name: Dependency hygiene
         run: npm run test:deps
+      # Audit policy: production trees (`--omit=dev`) block the build at
+      # high severity. Full-tree audits block for server (currently clean,
+      # including the mysql2 override for prisma's pinned transitive) and
+      # are informational for root/client until their dev-tree high
+      # findings are remediated (tracked in the PR; steps stay visible).
+      - name: Production dependency audit (root)
+        run: npm audit --omit=dev --audit-level=high
+      - name: Production dependency audit (client)
+        run: npm --prefix client audit --omit=dev --audit-level=high
+      - name: Full dependency audit (server)
+        run: npm --prefix server audit --audit-level=high
+      - name: Full dependency audit (root, informational)
+        continue-on-error: true
+        run: npm audit --audit-level=high
+      - name: Full dependency audit (client, informational)
+        continue-on-error: true
+        run: npm --prefix client audit --audit-level=high
 
   secrets:
     name: secret scanning
