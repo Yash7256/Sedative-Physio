@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 const syncProfileFromClerk = vi.fn()
 const anonymiseProfile = vi.fn()
 const ensureAuthProfile = vi.fn()
+const readClerkUser = vi.fn()
 const classifyClerkEvent = vi.fn()
 const verifyClerkEvent = vi.fn()
 
@@ -13,6 +14,7 @@ vi.mock("../services/profile-sync.js", () => ({
 
 vi.mock("../services/provision.js", () => ({
   ensureAuthProfile: (...args: unknown[]) => ensureAuthProfile(...args),
+  readClerkUser: (...args: unknown[]) => readClerkUser(...args),
 }))
 
 vi.mock("../services/webhook-verify.js", () => ({
@@ -102,5 +104,31 @@ describe("webhook dispatch order (ORDER)", () => {
     expect(res.status).toBe(200)
     expect(syncProfileFromClerk).toHaveBeenCalledWith(expect.anything(), { allowCreate: false })
     expect(ensureAuthProfile).toHaveBeenCalledWith("user_gone")
+  })
+
+  it("re-reads Clerk authoritatively when an event arrives out of order", async () => {
+    const fresh = { id: "user_x", email_addresses: [] }
+    classifyClerkEvent.mockReturnValue({
+      kind: "upsert",
+      eventType: "user.updated",
+      data: { id: "user_x", email_addresses: [] },
+    })
+    syncProfileFromClerk
+      .mockResolvedValueOnce({ action: "stale" })
+      .mockResolvedValueOnce({ action: "synced", userId: "local_x" })
+    readClerkUser.mockResolvedValue(fresh)
+
+    const res = await withServer(app(), (baseUrl) =>
+      fetch(`${baseUrl}/webhook`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ type: "user.updated", data: { id: "user_x" } }),
+      }),
+    )
+
+    expect(res.status).toBe(200)
+    expect(readClerkUser).toHaveBeenCalledWith("user_x")
+    expect(syncProfileFromClerk).toHaveBeenLastCalledWith(fresh, { allowCreate: false, authoritative: true })
+    expect(ensureAuthProfile).not.toHaveBeenCalled()
   })
 })

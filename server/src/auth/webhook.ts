@@ -5,7 +5,7 @@ import { BadRequestError, handleError } from "../lib/errors.js"
 import { createLimiter } from "../lib/rate-limit.js"
 import { requestContext, runWithRequestContext } from "./context.js"
 import { anonymiseProfile, syncProfileFromClerk } from "./services/profile-sync.js"
-import { ensureAuthProfile } from "./services/provision.js"
+import { ensureAuthProfile, readClerkUser } from "./services/provision.js"
 import { classifyClerkEvent, verifyClerkEvent } from "./services/webhook-verify.js"
 
 /**
@@ -100,7 +100,14 @@ clerkWebhookRouter.post("/", perIp, globalCeiling, (req: Request, res: Response)
       switch (event.kind) {
         case "upsert": {
           const out = await syncProfileFromClerk(event.data, { allowCreate: false })
-          if (out.action === "noop" && event.eventType === "user.created") {
+          if (out.action === "stale") {
+            // Out-of-order delivery: never apply the stale payload. Re-read
+            // Clerk (the authoritative current state) and apply that instead.
+            const fresh = await readClerkUser(event.data.id)
+            if (fresh) {
+              await syncProfileFromClerk(fresh, { allowCreate: false, authoritative: true })
+            }
+          } else if (out.action === "noop" && event.eventType === "user.created") {
             const profile = await ensureAuthProfile(event.data.id)
             if (!profile) {
               console.warn("Clerk webhook: user.created for a user Clerk no longer has")

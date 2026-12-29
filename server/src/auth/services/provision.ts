@@ -74,6 +74,7 @@ function toSyncData(user: {
     verification?: { status?: string | null } | null
   }> | null
   publicMetadata?: Record<string, unknown> | null
+  updatedAt?: Date | number | null
 }): ClerkUserData {
   return {
     id: user.id,
@@ -87,6 +88,12 @@ function toSyncData(user: {
       verification: address.verification ? { status: address.verification.status ?? null } : null,
     })),
     public_metadata: user.publicMetadata ?? null,
+    updated_at:
+      user.updatedAt instanceof Date
+        ? user.updatedAt.getTime()
+        : typeof user.updatedAt === "number" && Number.isFinite(user.updatedAt)
+          ? user.updatedAt
+          : null,
   }
 }
 

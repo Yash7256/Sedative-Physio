@@ -19,15 +19,24 @@ export type SyncOutcome =
   | { action: "relinked"; userId: string }
   | { action: "synced"; userId: string }
   | { action: "noop" }
+  /**
+   * The event predates the last applied sync. The caller must re-read the
+   * user from Clerk (the authoritative source) rather than apply this stale
+   * payload, so an out-of-order delivery cannot regress profile state.
+   */
+  | { action: "stale" }
 
 type ExistingProfile = {
   id: string
   fullName: string | null
   emailVerifiedAt: Date | null
+  updatedAt: Date | null
 }
 
 type SyncOptions = {
   allowCreate?: boolean
+  /** Payload came from a fresh Clerk read; apply it even if its event-time looks old. */
+  authoritative?: boolean
 }
 
 /**
@@ -45,10 +54,13 @@ export async function syncProfileFromClerk(
 ): Promise<SyncOutcome> {
   const existing = await prisma.user.findFirst({
     where: { clerkUserId: user.id },
-    select: { id: true, fullName: true, emailVerifiedAt: true },
+    select: { id: true, fullName: true, emailVerifiedAt: true, updatedAt: true },
   })
 
   if (existing) {
+    if (!options.authoritative && isStaleEvent(user.updated_at, existing.updatedAt)) {
+      return { action: "stale" }
+    }
     return applyClerkFields(existing, user)
   }
 
@@ -80,7 +92,7 @@ export async function syncProfileFromClerk(
       if (count === 0) {
         const winner = await prisma.user.findFirst({
           where: { clerkUserId: user.id },
-          select: { id: true, fullName: true, emailVerifiedAt: true },
+          select: { id: true, fullName: true, emailVerifiedAt: true, updatedAt: true },
         })
         return winner ? applyClerkFields(winner, user) : { action: "noop" }
       }
@@ -88,7 +100,7 @@ export async function syncProfileFromClerk(
       if (conflictsOn(err, "clerkUserId")) {
         const winner = await prisma.user.findFirst({
           where: { clerkUserId: user.id },
-          select: { id: true, fullName: true, emailVerifiedAt: true },
+          select: { id: true, fullName: true, emailVerifiedAt: true, updatedAt: true },
         })
         return winner ? applyClerkFields(winner, user) : { action: "noop" }
       }
@@ -140,7 +152,7 @@ async function createProfile(
     if (conflictsOn(err, "clerkUserId")) {
       const winner = await prisma.user.findFirst({
         where: { clerkUserId: user.id },
-        select: { id: true, fullName: true, emailVerifiedAt: true },
+        select: { id: true, fullName: true, emailVerifiedAt: true, updatedAt: true },
       })
       return winner ? applyClerkFields(winner, user) : { action: "noop" }
     }
@@ -206,7 +218,7 @@ async function findAdoptableRow(
 ): Promise<{ id: string; fullName: string | null; emailVerifiedAt: Date | null } | null> {
   return prisma.user.findFirst({
     where: { email, clerkUserId: null, deletedAt: null },
-    select: { id: true, fullName: true, emailVerifiedAt: true },
+    select: { id: true, fullName: true, emailVerifiedAt: true, updatedAt: true },
   })
 }
 
@@ -253,6 +265,20 @@ async function applyClerkFields(
   }
 
   return { action: "synced", userId: existing.id }
+}
+
+/**
+ * An event is stale when Clerk stamped it before the row's last write. The
+ * row's `updatedAt` is our wall-clock write time, so this can occasionally
+ * flag a genuinely newer event that merely arrived very quickly; that is
+ * safe because the caller then re-reads Clerk instead of applying payloads.
+ */
+function isStaleEvent(eventUpdatedAt: number | null | undefined, rowUpdatedAt: Date | null): boolean {
+  return (
+    typeof eventUpdatedAt === "number" &&
+    rowUpdatedAt instanceof Date &&
+    eventUpdatedAt < rowUpdatedAt.getTime()
+  )
 }
 
 function isUniqueViolation(err: unknown): boolean {

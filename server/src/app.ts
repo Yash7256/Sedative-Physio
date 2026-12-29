@@ -62,7 +62,9 @@ export function createApp() {
       credentials: true,
     }),
   )
-  app.use(express.json({ verify: (req, _res, buf) => {
+  // Explicit cap (body-parser's 100kb default, stated): every API payload
+  // here is small JSON, and the bound must not silently grow with a library.
+  app.use(express.json({ limit: "100kb", verify: (req, _res, buf) => {
     ;(req as unknown as { rawBody: string }).rawBody = buf.toString("utf8")
   } }))
   app.use(cookieParser())

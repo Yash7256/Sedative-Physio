@@ -31,6 +31,8 @@ export interface ClerkUserData {
     verification?: { status?: string | null } | null
   }> | null
   public_metadata?: Record<string, unknown> | null
+  /** Clerk's epoch-ms `updated_at` for this user snapshot; null when absent/unusable. */
+  updated_at?: number | null
 }
 
 export interface ClerkEmailMirror {
@@ -141,6 +143,10 @@ function normaliseUserData(id: string, data: Record<string, unknown>): ClerkUser
     ),
     email_addresses: normaliseAddresses(data["email_addresses"]),
     public_metadata: isRecord(data["public_metadata"]) ? data["public_metadata"] : null,
+    updated_at:
+      typeof data["updated_at"] === "number" && Number.isFinite(data["updated_at"]) && data["updated_at"] > 0
+        ? data["updated_at"]
+        : null,
   }
 }
 

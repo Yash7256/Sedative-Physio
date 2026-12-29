@@ -361,4 +361,20 @@ describe("classifyClerkEvent: field normalisation", () => {
     expect(event.data.first_name).toBeNull()
     expect(event.data.last_name).toBeNull()
   })
+
+  it("keeps a numeric updated_at and drops a non-numeric one", () => {
+    const numeric = classifyClerkEvent({
+      type: "user.updated",
+      data: { id: "u1", updated_at: 1735689600000 },
+    })
+    if (numeric.kind !== "upsert") throw new Error("expected upsert")
+    expect(numeric.data.updated_at).toBe(1735689600000)
+
+    const asString = classifyClerkEvent({
+      type: "user.updated",
+      data: { id: "u1", updated_at: "1735689600000" },
+    })
+    if (asString.kind !== "upsert") throw new Error("expected upsert")
+    expect(asString.data.updated_at).toBeNull()
+  })
 })

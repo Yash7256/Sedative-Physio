@@ -144,6 +144,57 @@ describe("syncProfileFromClerk", () => {
     )
   })
 
+  it("refuses to regress a profile from an event older than the last sync", async () => {
+    userFindFirst.mockResolvedValue({
+      id: "local_1",
+      fullName: "Ada Lovelace",
+      emailVerifiedAt: new Date(),
+      updatedAt: new Date("2026-01-10T00:00:00.000Z"),
+    })
+
+    const result = await syncProfileFromClerk(
+      clerkUser({ updated_at: Date.parse("2026-01-01T00:00:00.000Z") }),
+      { allowCreate: false },
+    )
+
+    expect(result).toEqual({ action: "stale" })
+    expect(userUpdate).not.toHaveBeenCalled()
+  })
+
+  it("applies a newer event normally", async () => {
+    userFindFirst.mockResolvedValue({
+      id: "local_1",
+      fullName: "Ada Lovelace",
+      emailVerifiedAt: new Date(),
+      updatedAt: new Date("2026-01-01T00:00:00.000Z"),
+    })
+
+    const result = await syncProfileFromClerk(
+      clerkUser({ updated_at: Date.parse("2026-01-10T00:00:00.000Z") }),
+      { allowCreate: false },
+    )
+
+    expect(result).toEqual({ action: "synced", userId: "local_1" })
+    expect(userUpdate).toHaveBeenCalledOnce()
+  })
+
+  it("applies even an old timestamp when the payload is an authoritative Clerk read", async () => {
+    userFindFirst.mockResolvedValue({
+      id: "local_1",
+      fullName: "Ada Lovelace",
+      emailVerifiedAt: new Date(),
+      updatedAt: new Date("2026-01-10T00:00:00.000Z"),
+    })
+
+    const result = await syncProfileFromClerk(
+      clerkUser({ updated_at: Date.parse("2026-01-01T00:00:00.000Z") }),
+      { allowCreate: false, authoritative: true },
+    )
+
+    expect(result).toEqual({ action: "synced", userId: "local_1" })
+    expect(userUpdate).toHaveBeenCalledOnce()
+  })
+
   it("does not look for an adoptable row when there is no email to match", async () => {
     userFindFirst.mockResolvedValue(null)
 
