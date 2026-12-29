@@ -62,8 +62,11 @@ export async function syncProfileFromClerk(
 
   if (candidate) {
     try {
-      await prisma.user.update({
-        where: { id: candidate.id },
+      // Conditional on the row still being unlinked: an unconditional update
+      // would let two racing Clerk identities overwrite each other's claim
+      // instead of one of them conflicting.
+      const { count } = await prisma.user.updateMany({
+        where: { id: candidate.id, clerkUserId: null, deletedAt: null },
         data: {
           clerkUserId: user.id,
           deletedAt: null,
@@ -74,6 +77,13 @@ export async function syncProfileFromClerk(
             : {}),
         },
       })
+      if (count === 0) {
+        const winner = await prisma.user.findFirst({
+          where: { clerkUserId: user.id },
+          select: { id: true, fullName: true, emailVerifiedAt: true },
+        })
+        return winner ? applyClerkFields(winner, user) : { action: "noop" }
+      }
     } catch (err) {
       if (conflictsOn(err, "clerkUserId")) {
         const winner = await prisma.user.findFirst({

@@ -54,6 +54,14 @@ const userUpdate = vi.fn(async (args: { where: { id: string }; data: Partial<Row
   return row
 })
 
+const userUpdateMany = vi.fn(async (args: { where: Record<string, unknown>; data: Partial<Row> }) => {
+  const targets = rows.filter(
+    (row) => (args.where.id === undefined || row.id === args.where.id) && matches(row, args.where),
+  )
+  for (const row of targets) Object.assign(row, args.data)
+  return { count: targets.length }
+})
+
 const authAuditLogCreate = vi.fn(async (args: { data: { event: string } }) => {
   auditEvents.push(args.data.event)
   return args.data
@@ -65,6 +73,7 @@ vi.mock("../../lib/prisma.js", () => ({
       findFirst: (...a: unknown[]) => userFindFirst(...(a as [never])),
       create: (...a: unknown[]) => userCreate(...(a as [never])),
       update: (...a: unknown[]) => userUpdate(...(a as [never])),
+      updateMany: (...a: unknown[]) => userUpdateMany(...(a as [never])),
     },
     authAuditLog: { create: (...a: unknown[]) => authAuditLogCreate(...(a as [never])) },
   },
@@ -195,6 +204,13 @@ describe("ensureAuthProfile", () => {
     await ensureAuthProfile(CLERK_ID)
 
     expect(rows[0]?.fullName).toBe("Aman R. Singh")
+  })
+
+  it("refuses a Clerk payload whose id does not match the requested user", async () => {
+    clerkGetUser.mockResolvedValue(googleUser({ id: "user_someone_else" }))
+
+    await expect(ensureAuthProfile(CLERK_ID)).resolves.toBeNull()
+    expect(rows).toHaveLength(0)
   })
 
   it("returns null when Clerk no longer has the user", async () => {

@@ -9,6 +9,7 @@ import type { ClerkUserData } from "../services/webhook-verify.js"
 const userFindFirst = vi.fn()
 const userCreate = vi.fn()
 const userUpdate = vi.fn()
+const userUpdateMany = vi.fn()
 const auditCreate = vi.fn()
 const transaction = vi.fn(async (ops: unknown[]) => Promise.all(ops as Promise<unknown>[]))
 
@@ -18,6 +19,7 @@ vi.mock("../../lib/prisma.js", () => ({
       findFirst: (...args: unknown[]) => userFindFirst(...args),
       create: (...args: unknown[]) => userCreate(...args),
       update: (...args: unknown[]) => userUpdate(...args),
+      updateMany: (...args: unknown[]) => userUpdateMany(...args),
     },
     authAuditLog: { create: (...args: unknown[]) => auditCreate(...args) },
     $transaction: (ops: unknown[]) => transaction(ops),
@@ -54,6 +56,7 @@ beforeEach(() => {
   vi.clearAllMocks()
   userCreate.mockResolvedValue({ id: "local_1" })
   userUpdate.mockResolvedValue({})
+  userUpdateMany.mockResolvedValue({ count: 1 })
   auditCreate.mockResolvedValue({})
 })
 
@@ -98,10 +101,31 @@ describe("syncProfileFromClerk", () => {
 
     expect(result).toEqual({ action: "relinked", userId: "local_old" })
     expect(userCreate).not.toHaveBeenCalled()
-    expect(userUpdate).toHaveBeenCalledWith(
+    // Adoption must be conditional on the row still being unlinked and not
+    // tombstoned at write time, so a racing claim cannot be overwritten.
+    expect(userUpdateMany).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: { id: "local_old" },
+        where: { id: "local_old", clerkUserId: null, deletedAt: null },
         data: expect.objectContaining({ clerkUserId: "user_abc", deletedAt: null }),
+      }),
+    )
+    expect(userUpdate).not.toHaveBeenCalled()
+  })
+
+  it("does not overwrite a legacy row claimed concurrently by another Clerk user", async () => {
+    userFindFirst
+      .mockResolvedValueOnce(null) // no row with this clerkUserId
+      .mockResolvedValueOnce({ id: "local_old", fullName: null, emailVerifiedAt: null }) // adoptable at read time
+      .mockResolvedValueOnce(null) // after losing the race: not linked to us
+    userUpdateMany.mockResolvedValueOnce({ count: 0 })
+
+    const result = await syncProfileFromClerk(clerkUser(), { allowCreate: true })
+
+    expect(result).toEqual({ action: "noop" })
+    expect(userCreate).not.toHaveBeenCalled()
+    expect(auditCreate).not.toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ event: "profile_relinked" }),
       }),
     )
   })

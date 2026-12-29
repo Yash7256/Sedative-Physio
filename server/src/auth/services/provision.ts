@@ -42,6 +42,9 @@ export async function ensureAuthProfile(clerkUserId: string) {
 export async function readClerkUser(clerkUserId: string): Promise<ClerkUserData | null> {
   try {
     const user = await getClerkClient().users.getUser(clerkUserId)
+    // The payload must describe the user we asked for; anything else is not
+    // evidence about this session's identity and must not provision a row.
+    if (!user.id || user.id !== clerkUserId) return null
     return toSyncData(user)
   } catch (err) {
     if (isClerkNotFound(err)) return null
