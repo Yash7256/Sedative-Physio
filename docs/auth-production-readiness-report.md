@@ -127,3 +127,19 @@ rows (suggested: delete `processed` rows older than 90 days via operations;
 the "needs migration" residual in §E.1. Real-database concurrency proof
 belongs to the remediation plan's Phase 3 (integration tests against
 PostgreSQL); Phase 2 tests are mocked-Prisma unit tests.
+
+**Phase 3 (database integration tests, `test/auth-database-integration`):**
+real-PostgreSQL integration suite (`auth-integration.int.test.ts`, 10 tests)
+running against an ephemeral embedded PGlite instance (declared devDeps;
+schema synced via `prisma db push` at test setup — migration-history replay
+diverges from the shipped schema, and Prisma Migrate's AI-consent gate for
+`db push` was explicitly consented to for this ephemeral-only use). Covers
+first-login provisioning, repeated provisioning, 8-way concurrent
+provisioning, legacy adoption incl. a two-identity race, tombstone
+non-revival, anonymisation with order preservation, cross-user isolation,
+unique constraints, and concurrent webhook-ledger claims. Two real bugs
+were found and fixed: (1) the adoption-race loser was left with no profile
+(`noop`) instead of a fresh row; (2) `conflictsOn` did not recognise Prisma
+7's driver-adapter error shape (`meta.driverAdapterError.cause.constraint
+.index`), so real email-conflict fallbacks never fired. Server suite:
+388 tests green, typecheck/lint/build green, audits 0.

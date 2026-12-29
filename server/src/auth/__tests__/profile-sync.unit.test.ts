@@ -121,8 +121,11 @@ describe("syncProfileFromClerk", () => {
 
     const result = await syncProfileFromClerk(clerkUser(), { allowCreate: true })
 
-    expect(result).toEqual({ action: "noop" })
-    expect(userCreate).not.toHaveBeenCalled()
+    // The loser never overwrites the winner's claim, but a valid session
+    // must still end up with its own profile: fall through to creation
+    // (which resolves the now-taken email via its P2002 fallback).
+    expect(result).toEqual({ action: "created", userId: "local_1" })
+    expect(userCreate).toHaveBeenCalled()
     expect(auditCreate).not.toHaveBeenCalledWith(
       expect.objectContaining({
         data: expect.objectContaining({ event: "profile_relinked" }),
@@ -433,6 +436,23 @@ describe("F-04/F-05: PII clearing, tombstones and race-safe create", () => {
     expect(conflictsOn({ code: "P2002", meta: { target: ["clerkUserId"] } }, "clerkUserId")).toBe(true)
     expect(conflictsOn({ code: "P2002", meta: { target: "User_email_key" } }, "email")).toBe(true)
     expect(conflictsOn({ code: "P2002", meta: { target: "User_email_key" } }, "clerkUserId")).toBe(false)
+    // Prisma 7 driver-adapter shape (seen against a real database): the
+    // constraint name lives at meta.driverAdapterError.cause.constraint.index.
+    const driverShaped = {
+      code: "P2002",
+      meta: {
+        driverAdapterError: { cause: { constraint: { index: "User_email_key" }, table: "User" } },
+        modelName: "User",
+      },
+    }
+    expect(conflictsOn(driverShaped, "email")).toBe(true)
+    expect(conflictsOn(driverShaped, "clerkUserId")).toBe(false)
+    expect(
+      conflictsOn(
+        { code: "P2002", meta: { driverAdapterError: { cause: { constraint: { index: "User_clerkUserId_key" } } } } },
+        "clerkUserId",
+      ),
+    ).toBe(true)
   })
 })
 
