@@ -33,6 +33,7 @@ import { healthRouter, readinessReport } from "../health.js"
 const complete: Record<string, string> = {
   DATABASE_URL: "postgres://db.internal/private",
   CLERK_SECRET_KEY: "secret-value",
+  CLERK_WEBHOOK_SECRET: "webhook-secret-value",
   CLERK_PUBLISHABLE_KEY: "pk_test_ZXhhbXBsZSQ",
   UPSTASH_REDIS_REST_URL: "https://redis.internal/private",
   UPSTASH_REDIS_REST_TOKEN: "redis-token",
@@ -89,6 +90,7 @@ describe("health and readiness", () => {
         checks: {
           database: true,
           clerk: true,
+          clerkWebhook: true,
           redis: true,
           storage: true,
           payments: true,
@@ -109,6 +111,14 @@ describe("health and readiness", () => {
       expect((await readinessReport()).checks).toMatchObject({ payments: false, storage: false })
       expect((await readinessReport()).status).toBe("unavailable")
     })
+  })
+
+  it("reports unavailable when the webhook secret is not configured", async () => {
+    delete process.env.CLERK_WEBHOOK_SECRET
+
+    const report = await readinessReport()
+    expect(report.checks).toMatchObject({ clerkWebhook: false })
+    expect(report.status).toBe("unavailable")
   })
 
   it("reports an unreachable database as unavailable", async () => {

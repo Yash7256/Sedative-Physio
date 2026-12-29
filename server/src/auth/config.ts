@@ -21,7 +21,12 @@ function parseOrigins(raw: string, label: string): string[] {
   return normalizeOrigins(raw).map((entry, index) => {
     let origin: string
     try {
-      origin = new URL(entry).origin
+      const url = new URL(entry)
+      // A wildcard host is not an exact origin and must never be trusted.
+      if (url.hostname.includes("*")) {
+        throw new Error("wildcard host")
+      }
+      origin = url.origin
     } catch {
       throw new Error(`${label} ${index + 1} is not a valid origin.`)
     }
@@ -80,12 +85,20 @@ export function assertProductionConfig(env: NodeJS.ProcessEnv = process.env): vo
     throw new Error("Production requires at least one authorized browser origin.")
   }
   if (parties.some(isLocalOrigin)) {
-    console.warn("Production authorized origins include localhost; remove it after verification.")
+    throw new Error("Production authorized origins must not include localhost.")
   }
 
   if (!isPublishableKeyConfigured(getClerkPublishableKey(env))) {
     // Public message names neither the variable nor its value; the operator
     // context is in the message itself, so nothing needs to be logged.
     throw new Error("Production requires a valid publishable key configuration.")
+  }
+
+  // Presence only: secret values are never inspected, logged or echoed.
+  if (!env.CLERK_SECRET_KEY?.trim()) {
+    throw new Error("Production requires a Clerk secret key configuration.")
+  }
+  if (!env.CLERK_WEBHOOK_SECRET?.trim()) {
+    throw new Error("Production requires a webhook secret configuration.")
   }
 }

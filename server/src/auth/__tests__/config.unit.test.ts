@@ -120,6 +120,55 @@ describe("CORS origin config", () => {
     } as unknown as NodeJS.ProcessEnv)).toThrow(/localhost/i)
   })
 
+  it("rejects wildcard origins", async () => {
+    const { getAuthorizedParties, getAllowedOrigins } = await import("../config.js")
+
+    expect(() => getAuthorizedParties({
+      CLERK_AUTHORIZED_PARTIES: "https://*.example.com",
+    } as unknown as NodeJS.ProcessEnv)).toThrow(/1/)
+    expect(() => getAllowedOrigins({
+      CORS_ALLOWED_ORIGINS: "https://*",
+    } as unknown as NodeJS.ProcessEnv)).toThrow(/1/)
+  })
+
+  it("production requires the Clerk secret and webhook secret", async () => {
+    const { assertProductionConfig } = await import("../config.js")
+    const completeProd = {
+      NODE_ENV: "production",
+      CLERK_PUBLISHABLE_KEY: livePublishableKey,
+      CLERK_SECRET_KEY: secretLikeKey,
+      CLERK_WEBHOOK_SECRET: "whsec_fixture",
+      CORS_ALLOWED_ORIGINS: "https://example.com",
+      CLERK_AUTHORIZED_PARTIES: "https://example.com",
+    } as unknown as NodeJS.ProcessEnv
+
+    expect(() => assertProductionConfig(completeProd)).not.toThrow()
+
+    for (const missing of ["CLERK_SECRET_KEY", "CLERK_WEBHOOK_SECRET"]) {
+      let message = ""
+      try {
+        assertProductionConfig({ ...completeProd, [missing]: "" })
+      } catch (err) {
+        message = err instanceof Error ? err.message : String(err)
+      }
+      expect(message).toMatch(/secret/i)
+      expect(message).not.toMatch(/CLERK_|VITE_|\.env/)
+    }
+  })
+
+  it("production refuses localhost authorized parties", async () => {
+    const { assertProductionConfig } = await import("../config.js")
+
+    expect(() => assertProductionConfig({
+      NODE_ENV: "production",
+      CLERK_PUBLISHABLE_KEY: livePublishableKey,
+      CLERK_SECRET_KEY: secretLikeKey,
+      CLERK_WEBHOOK_SECRET: "whsec_fixture",
+      CORS_ALLOWED_ORIGINS: "https://example.com",
+      CLERK_AUTHORIZED_PARTIES: "http://localhost:5173",
+    } as unknown as NodeJS.ProcessEnv)).toThrow(/localhost/i)
+  })
+
   it("production accepts exact origins while keeping authorized-party validation", async () => {
     const { assertProductionConfig } = await import("../config.js")
     const env = {

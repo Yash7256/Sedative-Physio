@@ -21,6 +21,7 @@ export interface ReadinessReport {
   checks: {
     database: boolean
     clerk: boolean
+    clerkWebhook: boolean
     redis: boolean
     storage: boolean
     payments: boolean
@@ -77,7 +78,8 @@ export async function readinessReport(env: NodeJS.ProcessEnv = process.env): Pro
 
   const checks = {
     database,
-    clerk: Boolean(env.CLERK_SECRET_KEY) && isPublishableKeyConfigured(getClerkPublishableKey(env)),
+    clerk: Boolean(env.CLERK_SECRET_KEY?.trim()) && isPublishableKeyConfigured(getClerkPublishableKey(env)),
+    clerkWebhook: Boolean(env.CLERK_WEBHOOK_SECRET?.trim()),
     redis,
     storage,
     payments,
