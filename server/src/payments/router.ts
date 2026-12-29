@@ -176,8 +176,19 @@ paymentsRouter.post("/free-enroll", freeEnrollLimiter, async (req, res) => {
   }
 })
 
+// Flood guard ahead of signature verification, mirroring the Clerk webhook:
+// generous enough that real Razorpay retries/bursts never approach it, but a
+// caller posting junk still stops costing an HMAC check and a DB round-trip
+// once exhausted. Fail-closed like the other payment limiters.
+const razorpayWebhookLimiter = createLimiter({
+  prefix: "razorpay-webhook",
+  windowMs: 60 * 1000,
+  limit: 300,
+  failClosed: true,
+})
+
 // POST /api/payments/webhook — Razorpay webhook listener for asynchronous confirmation
-paymentsRouter.post("/webhook", async (req, res) => {
+paymentsRouter.post("/webhook", razorpayWebhookLimiter, async (req, res) => {
   try {
     const rawBody = (req as unknown as { rawBody?: string }).rawBody
     const signature = req.headers["x-razorpay-signature"] as string | undefined
