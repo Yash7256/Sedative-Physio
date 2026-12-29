@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { useAuth } from "@clerk/clerk-react"
 import { QueryClientContext } from "@tanstack/react-query"
 
-import { ApiError, apiJson } from "./api"
+import { ApiError, apiJson, isRetryableApiError } from "./api"
 
 /**
  * The app's own profile, as returned by `GET /api/auth/me`.
@@ -55,15 +55,15 @@ export interface ProfileUpdate {
 const AuthContext = createContext<AuthContextValue | null>(null)
 
 /**
- * Backoff for the "signed in, profile not there yet" case.
+ * Backoff for transient profile-load failures only.
  *
- * The server now creates a missing profile from Clerk on the spot, so a 401 no
- * longer means "the webhook has not landed" — it means Clerk itself no longer
- * has the user. A small retry window is still kept, for the one case that is
- * genuinely transient: the very first `/api/auth/me` can be answered by a
- * request that provisions the row, and a second attempt should not be needed but
- * costs nothing if it is. The window stays short because past a few seconds the
- * answer is not going to change, and pretending otherwise just delays the error.
+ * A 401 is never retried: it means Clerk no longer backs this session
+ * (expired, revoked or deleted user), and the server provisions a missing
+ * profile on the spot, so a 401 cannot be the transient "webhook has not
+ * landed" case. Repeating the identical request only delays the terminal
+ * state. Retryable failures (5xx, 408/429, network, timeout — classified by
+ * `isRetryableApiError`, the same policy React Query uses) get this short
+ * bounded window; past a few seconds the answer is not going to change.
  */
 const PROFILE_RETRY_DELAYS_MS = [400, 800, 1600, 3200]
 
@@ -136,16 +136,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       } catch (err) {
         if (cancelled) return
 
-        if (err instanceof ApiError && err.isUnauthorized && delays.length > 0) {
+        if (isRetryableApiError(err) && delays.length > 0) {
           const [delay, ...rest] = delays
           timer = setTimeout(() => void attempt(rest), delay)
           return
         }
 
         setProfile(null)
-        // An unresolved 401 is the webhook genuinely not having landed, which is
-        // a real state but not an error string — the UI shows it as pending
-        // rather than as a failure.
+        // A terminal 401 means there is no valid Clerk session behind this
+        // profile load. It is a real state but not an error string — the UI
+        // shows no profile rather than a failure the user cannot act on.
         setError(
           err instanceof ApiError && err.isUnauthorized
             ? null
