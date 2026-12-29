@@ -3,6 +3,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 const userFindFirst = vi.fn()
 const userUpdate = vi.fn()
 const clerkUpdateUser = vi.fn()
+const recordAuditEventSafely = vi.fn()
+
+vi.mock("../services/audit.js", () => ({
+  recordAuditEventSafely: (...args: unknown[]) => recordAuditEventSafely(...args),
+}))
 
 vi.mock("../../lib/prisma.js", () => ({
   prisma: {
@@ -71,6 +76,20 @@ describe("updateAuthProfile", () => {
       lastName: "Lovelace",
     })
     expect(updateData()).toEqual({ fullName: "Ada Lovelace", collegeName: "King's College" })
+    expect(recordAuditEventSafely).toHaveBeenCalledWith(
+      expect.objectContaining({
+        userId: LOCAL_ID,
+        event: "profile_updated",
+        metadata: expect.objectContaining({ fullNameChanged: true, collegeNameChanged: true }),
+      }),
+    )
+  })
+
+  it("does not audit a rejected update", async () => {
+    await expect(
+      updateAuthProfile(CLERK_ID, { fullName: "x".repeat(121) }),
+    ).rejects.toThrow(/120 characters/)
+    expect(recordAuditEventSafely).not.toHaveBeenCalled()
   })
 
   it("writes the name to Clerk first, or the webhook reverts the local edit", async () => {

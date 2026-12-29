@@ -4,6 +4,8 @@ import type { Store } from "express-rate-limit"
 import { BadRequestError, handleError } from "../lib/errors.js"
 import { createLimiter } from "../lib/rate-limit.js"
 import { requestContext, runWithRequestContext } from "./context.js"
+import { AUDIT_EVENT } from "./constants.js"
+import { recordAuditEventSafely } from "./services/audit.js"
 import { anonymiseProfile, syncProfileFromClerk } from "./services/profile-sync.js"
 import { ensureAuthProfile, readClerkUser } from "./services/provision.js"
 import { classifyClerkEvent, verifyClerkEvent } from "./services/webhook-verify.js"
@@ -95,7 +97,21 @@ clerkWebhookRouter.post("/", perIp, globalCeiling, (req: Request, res: Response)
   runWithRequestContext(requestContext(req), async () => {
     try {
       const rawBody = readRawBody(req)
-      const event = classifyClerkEvent(verifyClerkEvent(rawBody, req.headers))
+      let event: ReturnType<typeof classifyClerkEvent>
+      try {
+        event = classifyClerkEvent(verifyClerkEvent(rawBody, req.headers))
+      } catch (err) {
+        // Verification failures are the signal an attacker (or a rotated
+        // secret) is probing this endpoint. Record the error *name* only —
+        // never the payload, headers or signature values.
+        await recordAuditEventSafely({
+          userId: null,
+          event: AUDIT_EVENT.WEBHOOK_VERIFICATION_FAILED,
+          context: requestContext(req),
+          metadata: { errorName: err instanceof Error ? err.name : "Unknown" },
+        })
+        throw err
+      }
 
       switch (event.kind) {
         case "upsert": {

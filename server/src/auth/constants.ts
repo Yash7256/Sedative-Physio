@@ -33,6 +33,9 @@ export const AUDIT_EVENT = {
   PROFILE_ANONYMISED: "profile_anonymised",
   PROFILE_ROLE_CHANGED: "profile_role_changed",
   PROFILE_EMAIL_CONFLICT: "profile_email_conflict",
+  PROFILE_UPDATED: "profile_updated",
+  CACHE_PURGED: "cache_purged",
+  WEBHOOK_VERIFICATION_FAILED: "webhook_verification_failed",
 } as const
 
 export type AuditEvent = (typeof AUDIT_EVENT)[keyof typeof AUDIT_EVENT]

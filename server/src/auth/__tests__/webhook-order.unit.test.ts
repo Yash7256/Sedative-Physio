@@ -4,6 +4,11 @@ const syncProfileFromClerk = vi.fn()
 const anonymiseProfile = vi.fn()
 const ensureAuthProfile = vi.fn()
 const readClerkUser = vi.fn()
+const recordAuditEventSafely = vi.fn()
+
+vi.mock("../services/audit.js", () => ({
+  recordAuditEventSafely: (...args: unknown[]) => recordAuditEventSafely(...args),
+}))
 const classifyClerkEvent = vi.fn()
 const verifyClerkEvent = vi.fn()
 
@@ -130,5 +135,29 @@ describe("webhook dispatch order (ORDER)", () => {
     expect(readClerkUser).toHaveBeenCalledWith("user_x")
     expect(syncProfileFromClerk).toHaveBeenLastCalledWith(fresh, { allowCreate: false, authoritative: true })
     expect(ensureAuthProfile).not.toHaveBeenCalled()
+  })
+
+  it("audits a verification failure without leaking the payload", async () => {
+    verifyClerkEvent.mockImplementation(() => {
+      throw new Error("signature mismatch")
+    })
+
+    const res = await withServer(app(), (baseUrl) =>
+      fetch(`${baseUrl}/webhook`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ type: "user.updated", data: { id: "user_x" } }),
+      }),
+    )
+
+    expect(res.status).toBe(500)
+    expect(recordAuditEventSafely).toHaveBeenCalledWith(
+      expect.objectContaining({
+        userId: null,
+        event: "webhook_verification_failed",
+        metadata: expect.objectContaining({ errorName: "Error" }),
+      }),
+    )
+    expect(syncProfileFromClerk).not.toHaveBeenCalled()
   })
 })

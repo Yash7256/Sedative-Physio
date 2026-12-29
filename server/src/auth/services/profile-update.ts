@@ -1,7 +1,9 @@
 import { BadRequestError, GatewayError, NotFoundError } from "../../lib/errors.js"
 import { getClerkClient } from "../../lib/clerk.js"
 import { prisma } from "../../lib/prisma.js"
-import { COLLEGE_NAME_MAX_LENGTH, FULL_NAME_MAX_LENGTH } from "../constants.js"
+import { currentRequestContext } from "../context.js"
+import { AUDIT_EVENT, COLLEGE_NAME_MAX_LENGTH, FULL_NAME_MAX_LENGTH } from "../constants.js"
+import { recordAuditEventSafely } from "./audit.js"
 import { getAuthProfile, type AuthProfile } from "./me.js"
 
 export interface ProfileUpdate {
@@ -68,6 +70,16 @@ export async function updateAuthProfile(
       // `undefined` leaves the column alone; `null` clears it.
       ...(fullName !== undefined ? { fullName } : {}),
       ...(collegeName !== undefined ? { collegeName } : {}),
+    },
+  })
+
+  await recordAuditEventSafely({
+    userId: existing.id,
+    event: AUDIT_EVENT.PROFILE_UPDATED,
+    context: currentRequestContext(),
+    metadata: {
+      fullNameChanged: fullName !== undefined,
+      collegeNameChanged: collegeName !== undefined,
     },
   })
 
