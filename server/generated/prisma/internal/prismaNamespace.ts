@@ -16,10 +16,10 @@
  */
 
 import * as runtime from "@prisma/client/runtime/client"
-import type * as Prisma from "../models"
-import { type PrismaClient } from "./class"
+import type * as Prisma from "../models.js"
+import { type PrismaClient } from "./class.js"
 
-export type * from '../models'
+export type * from '../models.js'
 
 export type DMMF = typeof runtime.DMMF
 
@@ -80,12 +80,12 @@ export type PrismaVersion = {
 }
 
 /**
- * Prisma Client JS version: 7.10.0
- * Query Engine version: 0edf323efd1d98336f3f0a68684b56f689b900d3
+ * Prisma Client JS version: 7.10.1
+ * Query Engine version: d1b3f377ca835d73fd50954a5e22128b9ebdd6b8
  */
 export const prismaVersion: PrismaVersion = {
-  client: "7.10.0",
-  engine: "0edf323efd1d98336f3f0a68684b56f689b900d3"
+  client: "7.10.1",
+  engine: "d1b3f377ca835d73fd50954a5e22128b9ebdd6b8"
 }
 
 /**
@@ -399,6 +399,7 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 export const ModelName = {
   User: 'User',
   AuthAuditLog: 'AuthAuditLog',
+  ClerkWebhookEvent: 'ClerkWebhookEvent',
   Note: 'Note',
   Model3D: 'Model3D',
   Tutor: 'Tutor',
@@ -422,7 +423,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "authAuditLog" | "note" | "model3D" | "tutor" | "course" | "courseSection" | "lesson" | "order" | "enrollment"
+    modelProps: "user" | "authAuditLog" | "clerkWebhookEvent" | "note" | "model3D" | "tutor" | "course" | "courseSection" | "lesson" | "order" | "enrollment"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -571,6 +572,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.AuthAuditLogCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.AuthAuditLogCountAggregateOutputType> | number
+        }
+      }
+    }
+    ClerkWebhookEvent: {
+      payload: Prisma.$ClerkWebhookEventPayload<ExtArgs>
+      fields: Prisma.ClerkWebhookEventFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ClerkWebhookEventFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClerkWebhookEventPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ClerkWebhookEventFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClerkWebhookEventPayload>
+        }
+        findFirst: {
+          args: Prisma.ClerkWebhookEventFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClerkWebhookEventPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ClerkWebhookEventFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClerkWebhookEventPayload>
+        }
+        findMany: {
+          args: Prisma.ClerkWebhookEventFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClerkWebhookEventPayload>[]
+        }
+        create: {
+          args: Prisma.ClerkWebhookEventCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClerkWebhookEventPayload>
+        }
+        createMany: {
+          args: Prisma.ClerkWebhookEventCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ClerkWebhookEventCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClerkWebhookEventPayload>[]
+        }
+        delete: {
+          args: Prisma.ClerkWebhookEventDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClerkWebhookEventPayload>
+        }
+        update: {
+          args: Prisma.ClerkWebhookEventUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClerkWebhookEventPayload>
+        }
+        deleteMany: {
+          args: Prisma.ClerkWebhookEventDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ClerkWebhookEventUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ClerkWebhookEventUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClerkWebhookEventPayload>[]
+        }
+        upsert: {
+          args: Prisma.ClerkWebhookEventUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClerkWebhookEventPayload>
+        }
+        aggregate: {
+          args: Prisma.ClerkWebhookEventAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateClerkWebhookEvent>
+        }
+        groupBy: {
+          args: Prisma.ClerkWebhookEventGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ClerkWebhookEventGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ClerkWebhookEventCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ClerkWebhookEventCountAggregateOutputType> | number
         }
       }
     }
@@ -1233,6 +1308,20 @@ export const AuthAuditLogScalarFieldEnum = {
 export type AuthAuditLogScalarFieldEnum = (typeof AuthAuditLogScalarFieldEnum)[keyof typeof AuthAuditLogScalarFieldEnum]
 
 
+export const ClerkWebhookEventScalarFieldEnum = {
+  id: 'id',
+  svixId: 'svixId',
+  eventType: 'eventType',
+  status: 'status',
+  errorName: 'errorName',
+  receivedAt: 'receivedAt',
+  processedAt: 'processedAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ClerkWebhookEventScalarFieldEnum = (typeof ClerkWebhookEventScalarFieldEnum)[keyof typeof ClerkWebhookEventScalarFieldEnum]
+
+
 export const NoteScalarFieldEnum = {
   id: 'id',
   title: 'title',
@@ -1660,7 +1749,7 @@ export interface PrismaClientOptionsWithAdapter extends PrismaClientBaseOptions 
    * @example
    * ```ts
    * import { PrismaPg } from '@prisma/adapter-pg'
-   * import { PrismaClient } from './generated/prisma/client'
+   * import { PrismaClient } from './generated/prisma/client.js'
    * 
    * const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL })
    * const prisma = new PrismaClient({ adapter })
@@ -1681,6 +1770,7 @@ export type PrismaClientOptions = PrismaClientOptionsWithAccelerateUrl | PrismaC
 export type GlobalOmitConfig = {
   user?: Prisma.UserOmit
   authAuditLog?: Prisma.AuthAuditLogOmit
+  clerkWebhookEvent?: Prisma.ClerkWebhookEventOmit
   note?: Prisma.NoteOmit
   model3D?: Prisma.Model3DOmit
   tutor?: Prisma.TutorOmit
