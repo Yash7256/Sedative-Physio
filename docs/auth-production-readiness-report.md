@@ -113,18 +113,36 @@ green; overrides identical). No new dependencies were added.
 
 ## Remediation-plan status addendum
 
-- **Phase 2 (webhook idempotency): Option A implemented** on branch
-  `fix/auth-webhook-idempotency` (supersedes §E.1): persistent
-  `ClerkWebhookEvent` ledger keyed by unique Svix delivery id, atomic
-  claim, failed-delivery reclaim on Clerk retry, stale-claim reclaim after
-  10 minutes, no payload/PII stored. Retention: prune `processed` rows
-  older than 90 days via operations; keep `failed` until resolved.
-- **Phase 3 (database integration tests): implemented** on branch
-  `test/auth-database-integration`: real-PostgreSQL suite (embedded
-  PGlite) covering provisioning races, adoption, tombstones, isolation,
-  constraints and ledger concurrency. Found and fixed: adoption-race
-  loser left profile-less, and `conflictsOn` missing Prisma 7's
-  driver-adapter error shape.
+<**Decision record — webhook idempotency: Option A approved by the repository
+owner.** A persistent `ClerkWebhookEvent` ledger (Prisma model +
+migration `20261229000000_add_clerk_webhook_events`) keyed by the unique
+Svix delivery id. The handler claims a delivery by inserting a `processing`
+row before any side effect; duplicates are acknowledged without
+re-executing. Failure transitions to `failed` (error name only) and Clerk's
+retry reclaims it atomically; a `processing` row abandoned for >10 minutes
+(crashed handler) is reclaimable the same way. No payload/PII is stored.
+Retention: `processedAt`/`receivedAt` indexes support pruning terminal
+rows (suggested: delete `processed` rows older than 90 days via operations;
+`failed` rows are retained until a retry resolves them). This supersedes
+the "needs migration" residual in §E.1. Real-database concurrency proof
+belongs to the remediation plan's Phase 3 (integration tests against
+PostgreSQL); Phase 2 tests are mocked-Prisma unit tests.
+
+**Phase 3 (database integration tests, `test/auth-database-integration`):**
+real-PostgreSQL integration suite (`auth-integration.int.test.ts`, 10 tests)
+running against an ephemeral embedded PGlite instance (declared devDeps;
+schema synced via `prisma db push` at test setup — migration-history replay
+diverges from the shipped schema, and Prisma Migrate's AI-consent gate for
+`db push` was explicitly consented to for this ephemeral-only use). Covers
+first-login provisioning, repeated provisioning, 8-way concurrent
+provisioning, legacy adoption incl. a two-identity race, tombstone
+non-revival, anonymisation with order preservation, cross-user isolation,
+unique constraints, and concurrent webhook-ledger claims. Two real bugs
+were found and fixed: (1) the adoption-race loser was left with no profile
+(`noop`) instead of a fresh row; (2) `conflictsOn` did not recognise Prisma
+7's driver-adapter error shape (`meta.driverAdapterError.cause.constraint
+.index`), so real email-conflict fallbacks never fired. Server suite:
+388 tests green, typecheck/lint/build green, audits 0.
 - **Phase 4 (live Clerk staging verification): BLOCKED — NOT VERIFIED.**
   No staging Clerk instance, staging deployment, test database or Redis
   credentials exist in the development environment, and production secrets

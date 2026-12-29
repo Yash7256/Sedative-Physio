@@ -90,11 +90,18 @@ export async function syncProfileFromClerk(
         },
       })
       if (count === 0) {
+        // Another identity claimed the row first (or a concurrent sync for
+        // *this* identity did). If the winner is us, sync onto it; otherwise
+        // fall through to creating this user's own fresh profile — a valid
+        // Clerk session must never be left profile-less because it lost an
+        // adoption race. `createProfile` handles the now-taken email via its
+        // P2002 fallback (fresh row with `email = null`).
         const winner = await prisma.user.findFirst({
           where: { clerkUserId: user.id },
           select: { id: true, fullName: true, emailVerifiedAt: true, updatedAt: true },
         })
-        return winner ? applyClerkFields(winner, user) : { action: "noop" }
+        if (winner) return applyClerkFields(winner, user)
+        return createProfile(user)
       }
     } catch (err) {
       if (conflictsOn(err, "clerkUserId")) {
@@ -287,13 +294,29 @@ function isUniqueViolation(err: unknown): boolean {
 
 export function conflictsOn(err: unknown, field: "email" | "clerkUserId"): boolean {
   if (!isUniqueViolation(err)) return false
-  const target = (err as { meta?: { target?: unknown } }).meta?.target
-  if (Array.isArray(target)) return target.includes(field)
-  if (typeof target === "string") {
-    if (field === "email") return target.includes("email")
-    if (field === "clerkUserId") return target.includes("clerkUserId")
+  // Real PostgreSQL errors name the constraint ("User_email_key",
+  // "User_clerkUserId_key") rather than the field. Depending on Prisma
+  // version/driver it appears as `meta.target` (string or string[]) or,
+  // with the driver-adapter error shape in Prisma 7, at
+  // `meta.driverAdapterError.cause.constraint.index`. Match by substring
+  // across all of those, never by exact equality.
+  const meta = (err as { meta?: Record<string, unknown> }).meta
+  const candidates: string[] = []
+
+  const target = meta?.["target"]
+  if (typeof target === "string") candidates.push(target)
+  if (Array.isArray(target)) {
+    for (const t of target) if (typeof t === "string") candidates.push(t)
   }
-  return false
+
+  const cause = (meta?.["driverAdapterError"] as { cause?: Record<string, unknown> } | undefined)?.cause
+  const constraint = cause?.["constraint"] as { index?: unknown; fields?: unknown } | undefined
+  if (typeof constraint?.index === "string") candidates.push(constraint.index)
+  if (Array.isArray(constraint?.fields)) {
+    for (const f of constraint.fields) if (typeof f === "string") candidates.push(f)
+  }
+
+  return candidates.some((c) => c.includes(field))
 }
 
 async function recordProfileEvent(
