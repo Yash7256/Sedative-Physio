@@ -4,7 +4,7 @@ New design in progress.
 
 ## Security hardening
 
-Current plan, environment-variable list, human-only P0 runbook, and phase status: `implmentation/OPENCODE_IMPLEMENTATION_PLAN.md` and `docs/security.md`. Parts A/B of `implmentation/Auth.md` are historical context only.
+Current plan, environment-variable list, human-only P0 runbook, and phase status: `implmentation/OPENCODE_IMPLEMENTATION_PLAN.md` and `docs/security-operations.md`. Parts A/B of `implmentation/Auth.md` are historical context only.
 
 ## Course preview images
 
@@ -69,11 +69,11 @@ The purge endpoint fails closed unless these are configured in the environment:
 | `VERCEL_PROJECT_ID` (or `VERCEL_PROJECT_NAME`) | Target Vercel project |
 | `VERCEL_TEAM_ID` | Optional team id when the project belongs to a team |
 
-Catalog versions are already shared in Upstash Redis; each API instance refreshes its local copy at most once per second, so a purge converges across instances. See `docs/security.md` for the required variables, `docs/api-latency.md` for staleness/timing and the cache-before-limiter contract, and `docs/resource-flow-analytics.md` for the anonymous resource-page event contract.
+Catalog versions are already shared in Upstash Redis; each API instance refreshes its local copy at most once per second, so a purge converges across instances. See `docs/security-operations.md` for the required variables.
 
 ## Note files
 
-`GET /api/notes` is a public, cached catalog, and note previews are public too: `GET /api/notes/:id/file` streams the PDF inline without a Clerk session. File reads require the R2 configuration listed in `docs/security.md`; the browser never needs direct R2 access. There is no download endpoint or download button — opening a note previews it in the app.
+`GET /api/notes` is a public, cached catalog, and note previews are public too: `GET /api/notes/:id/file` streams the PDF inline without a Clerk session. File reads require the R2 configuration listed in `docs/security-operations.md` (§2); the browser never needs direct R2 access. There is no download endpoint or download button — opening a note previews it in the app.
 
 ## Deploy verification
 
