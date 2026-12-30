@@ -291,3 +291,32 @@ reported rather than silently weakening the control.
 Measured against the running app: a flood rotating `X-Forwarded-For` on every
 request is cut off at request #3001 by the ceiling, where the per-IP limiter
 alone would have let all of it through.
+
+## LMS endpoints (P1–P7)
+
+Full model map: `implmentation/LMS_DATABASE_ARCHITECTURE.md`. Migration
+rules: `implmentation/LMS_MIGRATION_POLICY.md`.
+
+- `GET /api/courses`, `GET /api/courses/:slug` — published catalogue
+  (active curriculum version's sections only); `GET /api/courses/:slug/curriculum`
+  — `{ courseId, activeVersionId, sections }`
+- `POST /api/payments/create-order` / `verify` / `webhook` — relational
+  commerce (OrderItems, Payment + Refund records, ledgered webhook);
+  `GET /api/payments/my-orders` (includes `items`), `/my-enrollments`
+- `GET /api/batches`, `GET /api/batches/:id`, `GET /api/batches/course/:courseId`
+  — public batches; `POST /api/batches/:id/register-included`,
+  `POST /api/batches/:id/checkout`, `GET /api/batches/mine` (auth);
+  `GET /api/batches/:id/sessions` (enrolled only, meeting links included);
+  `POST /api/batches/sessions/:sessionId/attendance` (instructor/admin)
+- `GET /api/learning/lessons/:lessonId/access|progress`,
+  `PUT /api/learning/lessons/:lessonId/progress`,
+  `GET /api/learning/courses/:courseId/progress`,
+  `GET /api/learning/assets/:assetId/download` (signed URL after access check),
+  `GET /api/learning/batches/:batchId/attendance/me`
+- `POST /api/assessments/quizzes` + questions/publish (admin);
+  `GET /api/assessments/quizzes/:quizId`, `POST …/attempts`,
+  `POST /api/assessments/attempts/:attemptId/submit` (server-graded),
+  `GET /api/assessments/attempts/:attemptId` (own result);
+  assignments + submissions + review under the same prefix
+- `GET /api/certificates/verify/:verificationId` (public, minimal fields);
+  `GET /api/certificates/mine`; admin issue/revoke under the same prefix

@@ -12,6 +12,14 @@ const { mockTx, mockPrisma } = vi.hoisted(() => {
       upsert: vi.fn().mockResolvedValue({}),
       deleteMany: vi.fn().mockResolvedValue({ count: 1 }),
     },
+    courseEnrollment: {
+      upsert: vi.fn().mockResolvedValue({}),
+      updateMany: vi.fn().mockResolvedValue({ count: 1 }),
+    },
+    orderItem: {
+      findMany: vi.fn().mockResolvedValue([]),
+      createMany: vi.fn().mockResolvedValue({ count: 1 }),
+    },
   }
 
   const mockPrisma = {
@@ -208,7 +216,9 @@ describe("payments order state machine", () => {
     expect(mockTx.order.update).toHaveBeenCalledWith(
       expect.objectContaining({ data: expect.objectContaining({ status: "REFUNDED" }) }),
     )
-    expect(mockTx.enrollment.deleteMany).toHaveBeenCalledTimes(1)
+    expect(mockTx.courseEnrollment.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({ data: { status: "REVOKED" } }),
+    )
 
     vi.clearAllMocks()
     mockTx.order.updateMany.mockResolvedValue({ count: 1 })
@@ -220,7 +230,7 @@ describe("payments order state machine", () => {
     expect(mockTx.order.updateMany).toHaveBeenCalledWith(
       expect.objectContaining({ data: { status: "REFUNDED" } }),
     )
-    expect(mockTx.enrollment.deleteMany).not.toHaveBeenCalled()
+    expect(mockTx.courseEnrollment.updateMany).not.toHaveBeenCalled()
     expect(mockTx.enrollment.upsert).not.toHaveBeenCalled()
   })
 
@@ -237,7 +247,7 @@ describe("payments order state machine", () => {
     expect(result.processed).toBe(true)
     expect(mockTx.order.update).not.toHaveBeenCalled()
     expect(mockTx.order.updateMany).not.toHaveBeenCalled()
-    expect(mockTx.enrollment.deleteMany).not.toHaveBeenCalled()
+    expect(mockTx.courseEnrollment.updateMany).not.toHaveBeenCalled()
   })
 
   it("legacy order with userId == null is refused with 403", async () => {
@@ -247,7 +257,7 @@ describe("payments order state machine", () => {
   })
 
   it("misconfigured course pricing is a 409 from create-order and free-enroll", async () => {
-    mockPrisma.course.findMany.mockResolvedValue([{ id: "course_bad", price: 5000, isFree: true }])
+    mockPrisma.course.findMany.mockResolvedValue([{ id: "course_bad", prices: [{ amountMinor: -5 }] }])
     await expect(
       createRazorpayOrder({ courseIds: ["course_bad"], localUserId: LOCAL_USER }),
     ).rejects.toThrow("Course pricing is misconfigured.")

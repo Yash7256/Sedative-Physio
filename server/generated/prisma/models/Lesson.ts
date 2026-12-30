@@ -42,11 +42,8 @@ export type LessonMinAggregateOutputType = {
   title: string | null
   slug: string | null
   type: $Enums.LessonType | null
-  content: string | null
-  videoUrl: string | null
   duration: number | null
   isPreview: boolean | null
-  isPublished: boolean | null
   status: $Enums.LessonStatus | null
   archivedAt: Date | null
   order: number | null
@@ -60,11 +57,8 @@ export type LessonMaxAggregateOutputType = {
   title: string | null
   slug: string | null
   type: $Enums.LessonType | null
-  content: string | null
-  videoUrl: string | null
   duration: number | null
   isPreview: boolean | null
-  isPublished: boolean | null
   status: $Enums.LessonStatus | null
   archivedAt: Date | null
   order: number | null
@@ -78,11 +72,8 @@ export type LessonCountAggregateOutputType = {
   title: number
   slug: number
   type: number
-  content: number
-  videoUrl: number
   duration: number
   isPreview: number
-  isPublished: number
   status: number
   archivedAt: number
   order: number
@@ -108,11 +99,8 @@ export type LessonMinAggregateInputType = {
   title?: true
   slug?: true
   type?: true
-  content?: true
-  videoUrl?: true
   duration?: true
   isPreview?: true
-  isPublished?: true
   status?: true
   archivedAt?: true
   order?: true
@@ -126,11 +114,8 @@ export type LessonMaxAggregateInputType = {
   title?: true
   slug?: true
   type?: true
-  content?: true
-  videoUrl?: true
   duration?: true
   isPreview?: true
-  isPublished?: true
   status?: true
   archivedAt?: true
   order?: true
@@ -144,11 +129,8 @@ export type LessonCountAggregateInputType = {
   title?: true
   slug?: true
   type?: true
-  content?: true
-  videoUrl?: true
   duration?: true
   isPreview?: true
-  isPublished?: true
   status?: true
   archivedAt?: true
   order?: true
@@ -249,11 +231,8 @@ export type LessonGroupByOutputType = {
   title: string
   slug: string
   type: $Enums.LessonType
-  content: string | null
-  videoUrl: string | null
   duration: number | null
   isPreview: boolean
-  isPublished: boolean
   status: $Enums.LessonStatus
   archivedAt: Date | null
   order: number
@@ -290,11 +269,8 @@ export type LessonWhereInput = {
   title?: Prisma.StringFilter<"Lesson"> | string
   slug?: Prisma.StringFilter<"Lesson"> | string
   type?: Prisma.EnumLessonTypeFilter<"Lesson"> | $Enums.LessonType
-  content?: Prisma.StringNullableFilter<"Lesson"> | string | null
-  videoUrl?: Prisma.StringNullableFilter<"Lesson"> | string | null
   duration?: Prisma.IntNullableFilter<"Lesson"> | number | null
   isPreview?: Prisma.BoolFilter<"Lesson"> | boolean
-  isPublished?: Prisma.BoolFilter<"Lesson"> | boolean
   status?: Prisma.EnumLessonStatusFilter<"Lesson"> | $Enums.LessonStatus
   archivedAt?: Prisma.DateTimeNullableFilter<"Lesson"> | Date | string | null
   order?: Prisma.IntFilter<"Lesson"> | number
@@ -316,11 +292,8 @@ export type LessonOrderByWithRelationInput = {
   title?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   type?: Prisma.SortOrder
-  content?: Prisma.SortOrderInput | Prisma.SortOrder
-  videoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   duration?: Prisma.SortOrderInput | Prisma.SortOrder
   isPreview?: Prisma.SortOrder
-  isPublished?: Prisma.SortOrder
   status?: Prisma.SortOrder
   archivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   order?: Prisma.SortOrder
@@ -347,11 +320,8 @@ export type LessonWhereUniqueInput = Prisma.AtLeast<{
   title?: Prisma.StringFilter<"Lesson"> | string
   slug?: Prisma.StringFilter<"Lesson"> | string
   type?: Prisma.EnumLessonTypeFilter<"Lesson"> | $Enums.LessonType
-  content?: Prisma.StringNullableFilter<"Lesson"> | string | null
-  videoUrl?: Prisma.StringNullableFilter<"Lesson"> | string | null
   duration?: Prisma.IntNullableFilter<"Lesson"> | number | null
   isPreview?: Prisma.BoolFilter<"Lesson"> | boolean
-  isPublished?: Prisma.BoolFilter<"Lesson"> | boolean
   status?: Prisma.EnumLessonStatusFilter<"Lesson"> | $Enums.LessonStatus
   archivedAt?: Prisma.DateTimeNullableFilter<"Lesson"> | Date | string | null
   order?: Prisma.IntFilter<"Lesson"> | number
@@ -373,11 +343,8 @@ export type LessonOrderByWithAggregationInput = {
   title?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   type?: Prisma.SortOrder
-  content?: Prisma.SortOrderInput | Prisma.SortOrder
-  videoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   duration?: Prisma.SortOrderInput | Prisma.SortOrder
   isPreview?: Prisma.SortOrder
-  isPublished?: Prisma.SortOrder
   status?: Prisma.SortOrder
   archivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   order?: Prisma.SortOrder
@@ -399,11 +366,8 @@ export type LessonScalarWhereWithAggregatesInput = {
   title?: Prisma.StringWithAggregatesFilter<"Lesson"> | string
   slug?: Prisma.StringWithAggregatesFilter<"Lesson"> | string
   type?: Prisma.EnumLessonTypeWithAggregatesFilter<"Lesson"> | $Enums.LessonType
-  content?: Prisma.StringNullableWithAggregatesFilter<"Lesson"> | string | null
-  videoUrl?: Prisma.StringNullableWithAggregatesFilter<"Lesson"> | string | null
   duration?: Prisma.IntNullableWithAggregatesFilter<"Lesson"> | number | null
   isPreview?: Prisma.BoolWithAggregatesFilter<"Lesson"> | boolean
-  isPublished?: Prisma.BoolWithAggregatesFilter<"Lesson"> | boolean
   status?: Prisma.EnumLessonStatusWithAggregatesFilter<"Lesson"> | $Enums.LessonStatus
   archivedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Lesson"> | Date | string | null
   order?: Prisma.IntWithAggregatesFilter<"Lesson"> | number
@@ -416,11 +380,8 @@ export type LessonCreateInput = {
   title: string
   slug: string
   type: $Enums.LessonType
-  content?: string | null
-  videoUrl?: string | null
   duration?: number | null
   isPreview?: boolean
-  isPublished?: boolean
   status?: $Enums.LessonStatus
   archivedAt?: Date | string | null
   order: number
@@ -442,11 +403,8 @@ export type LessonUncheckedCreateInput = {
   title: string
   slug: string
   type: $Enums.LessonType
-  content?: string | null
-  videoUrl?: string | null
   duration?: number | null
   isPreview?: boolean
-  isPublished?: boolean
   status?: $Enums.LessonStatus
   archivedAt?: Date | string | null
   order: number
@@ -466,11 +424,8 @@ export type LessonUpdateInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumLessonTypeFieldUpdateOperationsInput | $Enums.LessonType
-  content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isPreview?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumLessonStatusFieldUpdateOperationsInput | $Enums.LessonStatus
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   order?: Prisma.IntFieldUpdateOperationsInput | number
@@ -492,11 +447,8 @@ export type LessonUncheckedUpdateInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumLessonTypeFieldUpdateOperationsInput | $Enums.LessonType
-  content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isPreview?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumLessonStatusFieldUpdateOperationsInput | $Enums.LessonStatus
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   order?: Prisma.IntFieldUpdateOperationsInput | number
@@ -517,11 +469,8 @@ export type LessonCreateManyInput = {
   title: string
   slug: string
   type: $Enums.LessonType
-  content?: string | null
-  videoUrl?: string | null
   duration?: number | null
   isPreview?: boolean
-  isPublished?: boolean
   status?: $Enums.LessonStatus
   archivedAt?: Date | string | null
   order: number
@@ -534,11 +483,8 @@ export type LessonUpdateManyMutationInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumLessonTypeFieldUpdateOperationsInput | $Enums.LessonType
-  content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isPreview?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumLessonStatusFieldUpdateOperationsInput | $Enums.LessonStatus
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   order?: Prisma.IntFieldUpdateOperationsInput | number
@@ -552,11 +498,8 @@ export type LessonUncheckedUpdateManyInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumLessonTypeFieldUpdateOperationsInput | $Enums.LessonType
-  content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isPreview?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumLessonStatusFieldUpdateOperationsInput | $Enums.LessonStatus
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   order?: Prisma.IntFieldUpdateOperationsInput | number
@@ -590,11 +533,8 @@ export type LessonCountOrderByAggregateInput = {
   title?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   type?: Prisma.SortOrder
-  content?: Prisma.SortOrder
-  videoUrl?: Prisma.SortOrder
   duration?: Prisma.SortOrder
   isPreview?: Prisma.SortOrder
-  isPublished?: Prisma.SortOrder
   status?: Prisma.SortOrder
   archivedAt?: Prisma.SortOrder
   order?: Prisma.SortOrder
@@ -613,11 +553,8 @@ export type LessonMaxOrderByAggregateInput = {
   title?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   type?: Prisma.SortOrder
-  content?: Prisma.SortOrder
-  videoUrl?: Prisma.SortOrder
   duration?: Prisma.SortOrder
   isPreview?: Prisma.SortOrder
-  isPublished?: Prisma.SortOrder
   status?: Prisma.SortOrder
   archivedAt?: Prisma.SortOrder
   order?: Prisma.SortOrder
@@ -631,11 +568,8 @@ export type LessonMinOrderByAggregateInput = {
   title?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   type?: Prisma.SortOrder
-  content?: Prisma.SortOrder
-  videoUrl?: Prisma.SortOrder
   duration?: Prisma.SortOrder
   isPreview?: Prisma.SortOrder
-  isPublished?: Prisma.SortOrder
   status?: Prisma.SortOrder
   archivedAt?: Prisma.SortOrder
   order?: Prisma.SortOrder
@@ -817,11 +751,8 @@ export type LessonCreateWithoutSectionInput = {
   title: string
   slug: string
   type: $Enums.LessonType
-  content?: string | null
-  videoUrl?: string | null
   duration?: number | null
   isPreview?: boolean
-  isPublished?: boolean
   status?: $Enums.LessonStatus
   archivedAt?: Date | string | null
   order: number
@@ -841,11 +772,8 @@ export type LessonUncheckedCreateWithoutSectionInput = {
   title: string
   slug: string
   type: $Enums.LessonType
-  content?: string | null
-  videoUrl?: string | null
   duration?: number | null
   isPreview?: boolean
-  isPublished?: boolean
   status?: $Enums.LessonStatus
   archivedAt?: Date | string | null
   order: number
@@ -895,11 +823,8 @@ export type LessonScalarWhereInput = {
   title?: Prisma.StringFilter<"Lesson"> | string
   slug?: Prisma.StringFilter<"Lesson"> | string
   type?: Prisma.EnumLessonTypeFilter<"Lesson"> | $Enums.LessonType
-  content?: Prisma.StringNullableFilter<"Lesson"> | string | null
-  videoUrl?: Prisma.StringNullableFilter<"Lesson"> | string | null
   duration?: Prisma.IntNullableFilter<"Lesson"> | number | null
   isPreview?: Prisma.BoolFilter<"Lesson"> | boolean
-  isPublished?: Prisma.BoolFilter<"Lesson"> | boolean
   status?: Prisma.EnumLessonStatusFilter<"Lesson"> | $Enums.LessonStatus
   archivedAt?: Prisma.DateTimeNullableFilter<"Lesson"> | Date | string | null
   order?: Prisma.IntFilter<"Lesson"> | number
@@ -912,11 +837,8 @@ export type LessonCreateWithoutVideoContentInput = {
   title: string
   slug: string
   type: $Enums.LessonType
-  content?: string | null
-  videoUrl?: string | null
   duration?: number | null
   isPreview?: boolean
-  isPublished?: boolean
   status?: $Enums.LessonStatus
   archivedAt?: Date | string | null
   order: number
@@ -937,11 +859,8 @@ export type LessonUncheckedCreateWithoutVideoContentInput = {
   title: string
   slug: string
   type: $Enums.LessonType
-  content?: string | null
-  videoUrl?: string | null
   duration?: number | null
   isPreview?: boolean
-  isPublished?: boolean
   status?: $Enums.LessonStatus
   archivedAt?: Date | string | null
   order: number
@@ -976,11 +895,8 @@ export type LessonUpdateWithoutVideoContentInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumLessonTypeFieldUpdateOperationsInput | $Enums.LessonType
-  content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isPreview?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumLessonStatusFieldUpdateOperationsInput | $Enums.LessonStatus
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   order?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1001,11 +917,8 @@ export type LessonUncheckedUpdateWithoutVideoContentInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumLessonTypeFieldUpdateOperationsInput | $Enums.LessonType
-  content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isPreview?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumLessonStatusFieldUpdateOperationsInput | $Enums.LessonStatus
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   order?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1024,11 +937,8 @@ export type LessonCreateWithoutArticleContentInput = {
   title: string
   slug: string
   type: $Enums.LessonType
-  content?: string | null
-  videoUrl?: string | null
   duration?: number | null
   isPreview?: boolean
-  isPublished?: boolean
   status?: $Enums.LessonStatus
   archivedAt?: Date | string | null
   order: number
@@ -1049,11 +959,8 @@ export type LessonUncheckedCreateWithoutArticleContentInput = {
   title: string
   slug: string
   type: $Enums.LessonType
-  content?: string | null
-  videoUrl?: string | null
   duration?: number | null
   isPreview?: boolean
-  isPublished?: boolean
   status?: $Enums.LessonStatus
   archivedAt?: Date | string | null
   order: number
@@ -1088,11 +995,8 @@ export type LessonUpdateWithoutArticleContentInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumLessonTypeFieldUpdateOperationsInput | $Enums.LessonType
-  content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isPreview?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumLessonStatusFieldUpdateOperationsInput | $Enums.LessonStatus
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   order?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1113,11 +1017,8 @@ export type LessonUncheckedUpdateWithoutArticleContentInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumLessonTypeFieldUpdateOperationsInput | $Enums.LessonType
-  content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isPreview?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumLessonStatusFieldUpdateOperationsInput | $Enums.LessonStatus
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   order?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1136,11 +1037,8 @@ export type LessonCreateWithoutAssetsInput = {
   title: string
   slug: string
   type: $Enums.LessonType
-  content?: string | null
-  videoUrl?: string | null
   duration?: number | null
   isPreview?: boolean
-  isPublished?: boolean
   status?: $Enums.LessonStatus
   archivedAt?: Date | string | null
   order: number
@@ -1161,11 +1059,8 @@ export type LessonUncheckedCreateWithoutAssetsInput = {
   title: string
   slug: string
   type: $Enums.LessonType
-  content?: string | null
-  videoUrl?: string | null
   duration?: number | null
   isPreview?: boolean
-  isPublished?: boolean
   status?: $Enums.LessonStatus
   archivedAt?: Date | string | null
   order: number
@@ -1200,11 +1095,8 @@ export type LessonUpdateWithoutAssetsInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumLessonTypeFieldUpdateOperationsInput | $Enums.LessonType
-  content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isPreview?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumLessonStatusFieldUpdateOperationsInput | $Enums.LessonStatus
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   order?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1225,11 +1117,8 @@ export type LessonUncheckedUpdateWithoutAssetsInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumLessonTypeFieldUpdateOperationsInput | $Enums.LessonType
-  content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isPreview?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumLessonStatusFieldUpdateOperationsInput | $Enums.LessonStatus
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   order?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1248,11 +1137,8 @@ export type LessonCreateWithoutProgressInput = {
   title: string
   slug: string
   type: $Enums.LessonType
-  content?: string | null
-  videoUrl?: string | null
   duration?: number | null
   isPreview?: boolean
-  isPublished?: boolean
   status?: $Enums.LessonStatus
   archivedAt?: Date | string | null
   order: number
@@ -1273,11 +1159,8 @@ export type LessonUncheckedCreateWithoutProgressInput = {
   title: string
   slug: string
   type: $Enums.LessonType
-  content?: string | null
-  videoUrl?: string | null
   duration?: number | null
   isPreview?: boolean
-  isPublished?: boolean
   status?: $Enums.LessonStatus
   archivedAt?: Date | string | null
   order: number
@@ -1312,11 +1195,8 @@ export type LessonUpdateWithoutProgressInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumLessonTypeFieldUpdateOperationsInput | $Enums.LessonType
-  content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isPreview?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumLessonStatusFieldUpdateOperationsInput | $Enums.LessonStatus
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   order?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1337,11 +1217,8 @@ export type LessonUncheckedUpdateWithoutProgressInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumLessonTypeFieldUpdateOperationsInput | $Enums.LessonType
-  content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isPreview?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumLessonStatusFieldUpdateOperationsInput | $Enums.LessonStatus
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   order?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1360,11 +1237,8 @@ export type LessonCreateWithoutActivitiesInput = {
   title: string
   slug: string
   type: $Enums.LessonType
-  content?: string | null
-  videoUrl?: string | null
   duration?: number | null
   isPreview?: boolean
-  isPublished?: boolean
   status?: $Enums.LessonStatus
   archivedAt?: Date | string | null
   order: number
@@ -1385,11 +1259,8 @@ export type LessonUncheckedCreateWithoutActivitiesInput = {
   title: string
   slug: string
   type: $Enums.LessonType
-  content?: string | null
-  videoUrl?: string | null
   duration?: number | null
   isPreview?: boolean
-  isPublished?: boolean
   status?: $Enums.LessonStatus
   archivedAt?: Date | string | null
   order: number
@@ -1424,11 +1295,8 @@ export type LessonUpdateWithoutActivitiesInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumLessonTypeFieldUpdateOperationsInput | $Enums.LessonType
-  content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isPreview?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumLessonStatusFieldUpdateOperationsInput | $Enums.LessonStatus
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   order?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1449,11 +1317,8 @@ export type LessonUncheckedUpdateWithoutActivitiesInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumLessonTypeFieldUpdateOperationsInput | $Enums.LessonType
-  content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isPreview?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumLessonStatusFieldUpdateOperationsInput | $Enums.LessonStatus
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   order?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1472,11 +1337,8 @@ export type LessonCreateWithoutQuizzesInput = {
   title: string
   slug: string
   type: $Enums.LessonType
-  content?: string | null
-  videoUrl?: string | null
   duration?: number | null
   isPreview?: boolean
-  isPublished?: boolean
   status?: $Enums.LessonStatus
   archivedAt?: Date | string | null
   order: number
@@ -1497,11 +1359,8 @@ export type LessonUncheckedCreateWithoutQuizzesInput = {
   title: string
   slug: string
   type: $Enums.LessonType
-  content?: string | null
-  videoUrl?: string | null
   duration?: number | null
   isPreview?: boolean
-  isPublished?: boolean
   status?: $Enums.LessonStatus
   archivedAt?: Date | string | null
   order: number
@@ -1536,11 +1395,8 @@ export type LessonUpdateWithoutQuizzesInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumLessonTypeFieldUpdateOperationsInput | $Enums.LessonType
-  content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isPreview?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumLessonStatusFieldUpdateOperationsInput | $Enums.LessonStatus
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   order?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1561,11 +1417,8 @@ export type LessonUncheckedUpdateWithoutQuizzesInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumLessonTypeFieldUpdateOperationsInput | $Enums.LessonType
-  content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isPreview?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumLessonStatusFieldUpdateOperationsInput | $Enums.LessonStatus
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   order?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1584,11 +1437,8 @@ export type LessonCreateWithoutAssignmentsInput = {
   title: string
   slug: string
   type: $Enums.LessonType
-  content?: string | null
-  videoUrl?: string | null
   duration?: number | null
   isPreview?: boolean
-  isPublished?: boolean
   status?: $Enums.LessonStatus
   archivedAt?: Date | string | null
   order: number
@@ -1609,11 +1459,8 @@ export type LessonUncheckedCreateWithoutAssignmentsInput = {
   title: string
   slug: string
   type: $Enums.LessonType
-  content?: string | null
-  videoUrl?: string | null
   duration?: number | null
   isPreview?: boolean
-  isPublished?: boolean
   status?: $Enums.LessonStatus
   archivedAt?: Date | string | null
   order: number
@@ -1648,11 +1495,8 @@ export type LessonUpdateWithoutAssignmentsInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumLessonTypeFieldUpdateOperationsInput | $Enums.LessonType
-  content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isPreview?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumLessonStatusFieldUpdateOperationsInput | $Enums.LessonStatus
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   order?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1673,11 +1517,8 @@ export type LessonUncheckedUpdateWithoutAssignmentsInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumLessonTypeFieldUpdateOperationsInput | $Enums.LessonType
-  content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isPreview?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumLessonStatusFieldUpdateOperationsInput | $Enums.LessonStatus
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   order?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1696,11 +1537,8 @@ export type LessonCreateManySectionInput = {
   title: string
   slug: string
   type: $Enums.LessonType
-  content?: string | null
-  videoUrl?: string | null
   duration?: number | null
   isPreview?: boolean
-  isPublished?: boolean
   status?: $Enums.LessonStatus
   archivedAt?: Date | string | null
   order: number
@@ -1713,11 +1551,8 @@ export type LessonUpdateWithoutSectionInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumLessonTypeFieldUpdateOperationsInput | $Enums.LessonType
-  content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isPreview?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumLessonStatusFieldUpdateOperationsInput | $Enums.LessonStatus
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   order?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1737,11 +1572,8 @@ export type LessonUncheckedUpdateWithoutSectionInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumLessonTypeFieldUpdateOperationsInput | $Enums.LessonType
-  content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isPreview?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumLessonStatusFieldUpdateOperationsInput | $Enums.LessonStatus
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   order?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1761,11 +1593,8 @@ export type LessonUncheckedUpdateManyWithoutSectionInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumLessonTypeFieldUpdateOperationsInput | $Enums.LessonType
-  content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isPreview?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumLessonStatusFieldUpdateOperationsInput | $Enums.LessonStatus
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   order?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1846,11 +1675,8 @@ export type LessonSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   title?: boolean
   slug?: boolean
   type?: boolean
-  content?: boolean
-  videoUrl?: boolean
   duration?: boolean
   isPreview?: boolean
-  isPublished?: boolean
   status?: boolean
   archivedAt?: boolean
   order?: boolean
@@ -1873,11 +1699,8 @@ export type LessonSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   title?: boolean
   slug?: boolean
   type?: boolean
-  content?: boolean
-  videoUrl?: boolean
   duration?: boolean
   isPreview?: boolean
-  isPublished?: boolean
   status?: boolean
   archivedAt?: boolean
   order?: boolean
@@ -1892,11 +1715,8 @@ export type LessonSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   title?: boolean
   slug?: boolean
   type?: boolean
-  content?: boolean
-  videoUrl?: boolean
   duration?: boolean
   isPreview?: boolean
-  isPublished?: boolean
   status?: boolean
   archivedAt?: boolean
   order?: boolean
@@ -1911,11 +1731,8 @@ export type LessonSelectScalar = {
   title?: boolean
   slug?: boolean
   type?: boolean
-  content?: boolean
-  videoUrl?: boolean
   duration?: boolean
   isPreview?: boolean
-  isPublished?: boolean
   status?: boolean
   archivedAt?: boolean
   order?: boolean
@@ -1923,7 +1740,7 @@ export type LessonSelectScalar = {
   updatedAt?: boolean
 }
 
-export type LessonOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "sectionId" | "title" | "slug" | "type" | "content" | "videoUrl" | "duration" | "isPreview" | "isPublished" | "status" | "archivedAt" | "order" | "createdAt" | "updatedAt", ExtArgs["result"]["lesson"]>
+export type LessonOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "sectionId" | "title" | "slug" | "type" | "duration" | "isPreview" | "status" | "archivedAt" | "order" | "createdAt" | "updatedAt", ExtArgs["result"]["lesson"]>
 export type LessonInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   section?: boolean | Prisma.CourseSectionDefaultArgs<ExtArgs>
   videoContent?: boolean | Prisma.Lesson$videoContentArgs<ExtArgs>
@@ -1960,11 +1777,8 @@ export type $LessonPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     title: string
     slug: string
     type: $Enums.LessonType
-    content: string | null
-    videoUrl: string | null
     duration: number | null
     isPreview: boolean
-    isPublished: boolean
     status: $Enums.LessonStatus
     archivedAt: Date | null
     order: number
@@ -2406,11 +2220,8 @@ export interface LessonFieldRefs {
   readonly title: Prisma.FieldRef<"Lesson", 'String'>
   readonly slug: Prisma.FieldRef<"Lesson", 'String'>
   readonly type: Prisma.FieldRef<"Lesson", 'LessonType'>
-  readonly content: Prisma.FieldRef<"Lesson", 'String'>
-  readonly videoUrl: Prisma.FieldRef<"Lesson", 'String'>
   readonly duration: Prisma.FieldRef<"Lesson", 'Int'>
   readonly isPreview: Prisma.FieldRef<"Lesson", 'Boolean'>
-  readonly isPublished: Prisma.FieldRef<"Lesson", 'Boolean'>
   readonly status: Prisma.FieldRef<"Lesson", 'LessonStatus'>
   readonly archivedAt: Prisma.FieldRef<"Lesson", 'DateTime'>
   readonly order: Prisma.FieldRef<"Lesson", 'Int'>

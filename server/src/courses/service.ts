@@ -59,6 +59,39 @@ export const MAX_DETAIL_SECTIONS = 20
 export const MAX_DETAIL_LESSONS_PER_SECTION = 50
 export const MAX_DETAIL_LESSONS_TOTAL = 200
 
+const ACTIVE_PRICE_SELECT = {
+  where: { isActive: true },
+  take: 1,
+  select: { amountMinor: true },
+} as const
+
+function toSummary(row: {
+  id: string
+  title: string
+  slug: string
+  shortDescription: string | null
+  thumbnail: string | null
+  level: string
+  language: string
+  estimatedHours: number | null
+  prices?: Array<{ amountMinor: number }>
+}): CourseSummary {
+  const amountMinor = row.prices?.[0]?.amountMinor ?? 0
+  classifyCoursePricing({ id: row.id, amountMinor })
+  return {
+    id: row.id,
+    title: row.title,
+    slug: row.slug,
+    shortDescription: row.shortDescription,
+    thumbnail: row.thumbnail,
+    level: row.level,
+    language: row.language,
+    estimatedHours: row.estimatedHours,
+    price: amountMinor,
+    isFree: amountMinor === 0,
+  }
+}
+
 export async function listCourses(
   pageRequest: PageRequest = { limit: DEFAULT_PAGE_SIZE, cursorId: null },
 ): Promise<Page<CourseSummary>> {
@@ -66,7 +99,7 @@ export async function listCourses(
   let cursorCreatedAt = pageRequest.cursorCreatedAt ?? null
   if (cursorId && !cursorCreatedAt) {
     const anchor = await withDeadline(prisma.course.findFirst({
-      where: { id: cursorId, isPublished: true },
+      where: { id: cursorId, status: "PUBLISHED" },
       select: { createdAt: true },
     }))
     if (!anchor) throw new BadRequestError("Invalid cursor")
@@ -75,7 +108,7 @@ export async function listCourses(
 
   const rows = await withDeadline(prisma.course.findMany({
     where: {
-      isPublished: true,
+      status: "PUBLISHED",
       ...(cursorId && cursorCreatedAt
         ? olderThan({ createdAt: cursorCreatedAt, id: cursorId })
         : {}),
@@ -92,26 +125,15 @@ export async function listCourses(
       level: true,
       language: true,
       estimatedHours: true,
-      price: true,
-      isFree: true,
+      prices: ACTIVE_PRICE_SELECT,
     },
   }))
-  for (const row of rows) classifyCoursePricing(row)
-  return pageResult(rows, pageRequest.limit)
+  return pageResult(rows, pageRequest.limit, toSummary)
 }
 
 export async function getCourseBySlug(slug: string): Promise<CourseDetail | null> {
-  // Version-aware detail (LMS P1): when the course has an active published
-  // version, only its sections are served; legacy catalogue rows without
-  // any published version keep serving all of their sections unchanged.
-  const activeVersion = await withDeadline(prisma.courseVersion.findFirst({
-    where: { course: { slug, isPublished: true }, status: "PUBLISHED" },
-    orderBy: { versionNumber: "desc" },
-    select: { id: true },
-  }))
-
   const course = await withDeadline(prisma.course.findFirst({
-    where: { slug, isPublished: true },
+    where: { slug, status: "PUBLISHED" },
     select: {
       id: true,
       title: true,
@@ -122,8 +144,7 @@ export async function getCourseBySlug(slug: string): Promise<CourseDetail | null
       language: true,
       estimatedHours: true,
       highlights: true,
-      price: true,
-      isFree: true,
+      prices: ACTIVE_PRICE_SELECT,
       tutor: {
         select: {
           id: true,
@@ -133,8 +154,33 @@ export async function getCourseBySlug(slug: string): Promise<CourseDetail | null
           bio: true,
         },
       },
-      sections: {
-        where: activeVersion ? { courseVersionId: activeVersion.id } : {},
+    },
+  }))
+  if (!course) return null
+
+  const summary = toSummary(course)
+
+  // Version-aware curriculum (LMS P1/P7): serve the active published
+  // version's sections; fall back to the earliest version for legacy rows
+  // that predate publication tracking. No version ⇒ no sections (the P1
+  // backfill guarantees a version for every real course).
+  const activeVersion = await withDeadline(prisma.courseVersion.findFirst({
+    where: { courseId: course.id, status: "PUBLISHED" },
+    orderBy: { versionNumber: "desc" },
+    select: { id: true },
+  }))
+  const fallbackVersion = activeVersion
+    ? null
+    : await withDeadline(prisma.courseVersion.findFirst({
+        where: { courseId: course.id },
+        orderBy: { versionNumber: "asc" },
+        select: { id: true },
+      }))
+  const versionId = activeVersion?.id ?? fallbackVersion?.id ?? null
+
+  const rawSections = versionId
+    ? await withDeadline(prisma.courseSection.findMany({
+        where: { courseVersionId: versionId },
         orderBy: { order: "asc" },
         take: MAX_DETAIL_SECTIONS,
         select: {
@@ -143,7 +189,7 @@ export async function getCourseBySlug(slug: string): Promise<CourseDetail | null
           description: true,
           order: true,
           lessons: {
-            where: { isPublished: true },
+            where: { status: "PUBLISHED" },
             orderBy: { order: "asc" },
             take: MAX_DETAIL_LESSONS_PER_SECTION,
             select: {
@@ -156,18 +202,14 @@ export async function getCourseBySlug(slug: string): Promise<CourseDetail | null
             },
           },
         },
-      },
-    },
-  }))
-  if (!course) return null
-
-  classifyCoursePricing(course)
+      }))
+    : []
 
   let remaining = MAX_DETAIL_LESSONS_TOTAL
-  const sections = course.sections.slice(0, MAX_DETAIL_SECTIONS).map((section) => {
+  const sections = rawSections.slice(0, MAX_DETAIL_SECTIONS).map((section) => {
     const lessons = section.lessons.slice(0, remaining)
     remaining -= lessons.length
     return { ...section, lessons }
   })
-  return { ...course, sections }
+  return { ...summary, highlights: course.highlights, sections, tutor: course.tutor }
 }

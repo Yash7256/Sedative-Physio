@@ -149,7 +149,6 @@ model User {
   updatedAt       DateTime  @updatedAt
 
   orders        Order[]
-  enrollments   Enrollment[]
   courseEnrollments CourseEnrollment[]
   batchEnrollments  BatchEnrollment[]
   sessionAttendance SessionAttendance[]
@@ -268,17 +267,12 @@ model Course {
   language         String         @default("English")
   estimatedHours   Int?
   highlights       String[]       @default([])
-  price            Int            @default(0) // in paise; 0 = free (legacy mirror of the active CoursePrice row until P7)
-  isFree           Boolean        @default(true)
-  isPublished      Boolean        @default(false) // legacy visibility flag; mirrored from Course.status until P7
   status           CourseStatus   @default(DRAFT)
   archivedAt       DateTime?
   categoryId       String?
   category         CourseCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   tutorId          String?
   tutor            Tutor?         @relation(fields: [tutorId], references: [id], onDelete: SetNull)
-  sections         CourseSection[]
-  enrollments      Enrollment[]
   versions         CourseVersion[]
   instructors      CourseInstructor[]
   tagAssignments   CourseTagAssignment[]
@@ -294,14 +288,12 @@ model Course {
   createdAt        DateTime       @default(now())
   updatedAt        DateTime       @updatedAt
 
-  @@index([isPublished, createdAt, id])
+  @@index([status, createdAt, id])
   @@index([categoryId])
 }
 
 model CourseSection {
   id              String        @id @default(cuid())
-  courseId        String
-  course          Course        @relation(fields: [courseId], references: [id], onDelete: Cascade)
   courseVersionId String?
   courseVersion   CourseVersion? @relation(fields: [courseVersionId], references: [id], onDelete: Cascade)
   title           String
@@ -312,7 +304,6 @@ model CourseSection {
   updatedAt       DateTime      @updatedAt
 
   @@unique([courseVersionId, order])
-  @@index([courseId, order])
 }
 
 model Lesson {
@@ -322,11 +313,8 @@ model Lesson {
   title       String
   slug        String
   type        LessonType
-  content     String?       @db.Text
-  videoUrl    String?
   duration    Int?
   isPreview   Boolean       @default(false)
-  isPublished Boolean       @default(false) // legacy mirror of status until P7
   status      LessonStatus  @default(DRAFT)
   archivedAt  DateTime?
   order       Int
@@ -475,7 +463,6 @@ model Order {
   razorpayOrderId   String      @unique
   razorpayPaymentId String?
   razorpaySignature String?
-  courseIds         String[] // legacy; replaced by OrderItem rows (removed in P7)
   items             OrderItem[]
   payments          Payment[]
   createdAt         DateTime    @default(now())
@@ -580,18 +567,7 @@ model CourseEnrollment {
   @@index([courseId])
 }
 
-model Enrollment {
-  id        String   @id @default(cuid())
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  courseId  String
-  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  createdAt DateTime @default(now())
 
-  @@unique([userId, courseId])
-  @@index([userId])
-  @@index([courseId])
-}
 
 // ============ LIVE BATCHES (LMS P3) ============
 

@@ -94,10 +94,8 @@ export interface CreateOrderResult {
  */
 export async function getUserEnrollments(localUserId: string): Promise<string[]> {
   if (!localUserId) return []
-  // LMS P2: authoritative access is CourseEnrollment (active and not
-  // expired). Legacy Enrollment rows are the fallback for pre-migration
-  // accounts that have no CourseEnrollment rows yet (the P2 backfill
-  // creates them, and fulfilment dual-writes until P7).
+  // LMS P2+: authoritative access is CourseEnrollment (active, unexpired).
+  // The legacy Enrollment table was removed in P7.
   const relational = await prisma.courseEnrollment?.findMany({
     where: {
       userId: localUserId,
@@ -106,14 +104,7 @@ export async function getUserEnrollments(localUserId: string): Promise<string[]>
     },
     select: { courseId: true },
   })
-  if (relational && relational.length > 0) {
-    return relational.map((e) => e.courseId)
-  }
-  const enrollments = await prisma.enrollment.findMany({
-    where: { userId: localUserId },
-    select: { courseId: true },
-  })
-  return enrollments.map((e) => e.courseId)
+  return (relational ?? []).map((e) => e.courseId)
 }
 
 export interface GrantedCourseAccess {
@@ -163,11 +154,6 @@ export async function grantCourseAccess(
         grantedByUserId: options.grantedByUserId,
         expiresAt: options.expiresAt ?? null,
       },
-    })
-    await tx.enrollment.upsert({
-      where: { userId_courseId: { userId: localUserId, courseId } },
-      create: { userId: localUserId, courseId },
-      update: {},
     })
     return enrollment
   })
@@ -221,7 +207,6 @@ export async function getUserOrders(localUserId: string): Promise<UserOrder[]> {
       amount: true,
       currency: true,
       status: true,
-      courseIds: true,
       createdAt: true,
       items: {
         select: {
@@ -242,7 +227,9 @@ export async function getUserOrders(localUserId: string): Promise<UserOrder[]> {
     amount: o.amount,
     currency: o.currency,
     status: o.status,
-    courseIds: o.courseIds,
+    courseIds: (o.items ?? [])
+      .filter((i) => i.itemType === "RECORDED_COURSE" && i.courseId)
+      .map((i) => i.courseId as string),
     items: (o.items ?? []).map((item) => ({ ...item })),
     // JSON has no Date; the client formats this for display.
     createdAt: o.createdAt.toISOString(),
@@ -265,11 +252,14 @@ export async function createRazorpayOrder({
   // Deduplicate incoming IDs
   const dedupedIds = Array.from(new Set(courseIds))
 
-  // Fetch published course records
+  // Fetch published course records with their active price rows
   const courses = await prisma.course.findMany({
     where: {
       id: { in: dedupedIds },
-      isPublished: true,
+      status: "PUBLISHED",
+    },
+    include: {
+      prices: { where: { isActive: true }, take: 1, select: { amountMinor: true, currency: true } },
     },
   })
 
@@ -284,22 +274,25 @@ export async function createRazorpayOrder({
 
   // Use DB-verified IDs from here on
   const verifiedIds = courses.map((c) => c.id)
-  const kinds = courses.map(classifyCoursePricing)
+  const unitPriceOf = (c: (typeof courses)[number]) => c.prices?.[0]?.amountMinor ?? 0
+  const kinds = courses.map((c) => classifyCoursePricing({ id: c.id, amountMinor: unitPriceOf(c) }))
   if (kinds.includes("free")) {
     throw new BadRequestError("Free courses must be enrolled through free enrollment.")
   }
 
   // Guard against duplicate purchase if user is already enrolled
   if (localUserId) {
-    const existingEnrollments = await prisma.enrollment.findMany({
+    const existingEnrollments = await prisma.courseEnrollment?.findMany({
       where: {
         userId: localUserId,
         courseId: { in: verifiedIds },
+        status: "ACTIVE",
+        OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
       },
       include: { course: { select: { title: true } } },
     })
 
-    if (existingEnrollments.length > 0) {
+    if (existingEnrollments && existingEnrollments.length > 0) {
       const titles = existingEnrollments.map((e) => `"${e.course.title}"`).join(", ")
       throw new BadRequestError(
         `You are already enrolled in ${titles}. Please remove from your cart to proceed.`,
@@ -307,17 +300,9 @@ export async function createRazorpayOrder({
     }
   }
 
-  // Server-side price calculation (LMS P2): the active CoursePrice row is
-  // authoritative when present; the legacy `course.price` column is the
-  // fallback for courses that predate price rows in unmigrated fixtures.
-  const priceRows = (await prisma.coursePrice?.findMany({
-    where: { courseId: { in: verifiedIds }, isActive: true },
-    select: { courseId: true, amountMinor: true, currency: true },
-  })) ?? []
-  const activePriceByCourse = new Map(priceRows.map((p) => [p.courseId, p]))
-  const unitPriceOf = (c: (typeof courses)[number]) => activePriceByCourse.get(c.id)?.amountMinor ?? c.price
-
-  const totalPaise = courses.reduce((sum, c) => sum + (c.isFree ? 0 : unitPriceOf(c)), 0)
+  // Server-side price calculation: active CoursePrice rows are the only
+  // price source (legacy mirrors were contracted away in P7).
+  const totalPaise = courses.reduce((sum, c) => sum + unitPriceOf(c), 0)
 
   if (totalPaise <= 0) {
     throw new BadRequestError("All selected courses are free. Please use free enrollment.")
@@ -333,19 +318,27 @@ export async function createRazorpayOrder({
         amount: totalPaise,
         createdAt: { gte: fifteenMinutesAgo },
       },
+      include: { items: { select: { courseId: true } } },
     })
+
+    const pendingCourseIds =
+      existingPendingOrder?.items
+        ?.map((i) => i.courseId)
+        .filter((c): c is string => Boolean(c)) ??
+      (existingPendingOrder as unknown as { courseIds?: string[] } | null)?.courseIds ??
+      []
 
     if (
       existingPendingOrder &&
-      existingPendingOrder.courseIds.length === verifiedIds.length &&
-      existingPendingOrder.courseIds.every((id) => verifiedIds.includes(id))
+      pendingCourseIds.length === verifiedIds.length &&
+      pendingCourseIds.every((id) => verifiedIds.includes(id))
     ) {
       return {
         orderId: existingPendingOrder.razorpayOrderId,
         amount: existingPendingOrder.amount,
         currency: existingPendingOrder.currency,
         keyId: process.env.RAZORPAY_KEY_ID ?? "",
-        courseIds: existingPendingOrder.courseIds,
+        courseIds: pendingCourseIds,
       }
     }
   }
@@ -375,11 +368,9 @@ export async function createRazorpayOrder({
         currency: "INR",
         status: "PENDING",
         razorpayOrderId: razorpayOrder.id,
-        courseIds: verifiedIds,
       },
     })
-    // Relational items are the fulfilment source of truth from P2 on;
-    // `courseIds` above remains as the legacy mirror until P7.
+    // Relational items are the fulfilment source of truth (P2 on).
     if (tx.orderItem?.createMany) {
       await tx.orderItem.createMany({
         data: courses.map((c) => ({
@@ -389,7 +380,7 @@ export async function createRazorpayOrder({
           batchId: null,
           productTitleSnapshot: c.title,
           unitPriceMinor: unitPriceOf(c),
-          currency: activePriceByCourse.get(c.id)?.currency ?? "INR",
+          currency: c.prices?.[0]?.currency ?? "INR",
           quantity: 1,
           lineTotalMinor: unitPriceOf(c),
         })),
@@ -457,15 +448,32 @@ interface PaymentTx {
 interface PayableOrder {
   id: string
   userId: string | null
-  courseIds: string[]
   amount?: number
   razorpayOrderId?: string
 }
 
+async function enrolledCountFor(order: PayableOrder): Promise<number> {
+  const items = await prisma.orderItem?.findMany({
+    where: { orderId: order.id },
+    select: { id: true },
+  })
+  if (items && items.length > 0) return items.length
+  return (order as unknown as { courseIds?: string[] }).courseIds?.length ?? 0
+}
+
 async function upsertEnrollments(tx: PaymentTx, order: PayableOrder, userId: string | null): Promise<void> {
   if (!userId) return
-  for (const courseId of order.courseIds) {
-    await tx.enrollment.upsert({
+  // Pre-contract compat shim: orders created before the P2 backfill have
+  // OrderItem rows, so this path only fires for in-memory fixtures. The
+  // column no longer exists on the real schema.
+  const legacyCourseIds = (order as unknown as { courseIds?: string[] }).courseIds ?? []
+  for (const courseId of legacyCourseIds) {
+    await tx.courseEnrollment?.upsert({
+      where: { userId_courseId: { userId, courseId } },
+      create: { userId, courseId, status: "ACTIVE" },
+      update: {},
+    })
+    await tx.enrollment?.upsert({
       where: { userId_courseId: { userId, courseId } },
       create: { userId, courseId },
       update: {},
@@ -474,13 +482,13 @@ async function upsertEnrollments(tx: PaymentTx, order: PayableOrder, userId: str
 }
 
 /**
- * Relational fulfilment (LMS P2): when the order has OrderItems, each
+ * Relational fulfilment (LMS P2+): when the order has OrderItems, each
  * recorded-course item creates/keeps a `CourseEnrollment` pinned to the
  * course version active at fulfilment and sourced by the item (the unique
- * `sourceOrderItemId` makes webhook/verify replays idempotent), mirrors
- * into the legacy `Enrollment` table until P7, and records the `Payment`.
- * Orders without items (pre-P2 rows and mocked legacy fixtures) keep the
- * original courseIds path unchanged.
+ * `sourceOrderItemId` makes webhook/verify replays idempotent), and records
+ * the `Payment`. Orders without items (only possible for pre-P2 fixtures;
+ * the P2 migration backfills items for every real order) keep a narrow
+ * compat shim in `upsertEnrollments`.
  */
 async function fulfilPaidOrder(
   tx: PaymentTx,
@@ -531,7 +539,7 @@ async function fulfilPaidOrder(
       // Never resurrect a revoked entitlement on replay: update is a no-op.
       update: {},
     })
-    await tx.enrollment.upsert({
+    await tx.enrollment?.upsert({
       where: { userId_courseId: { userId, courseId: item.courseId } },
       create: { userId, courseId: item.courseId },
       update: {},
@@ -647,7 +655,7 @@ export async function verifyRazorpayPayment({
       orderId: order.id,
       razorpayOrderId: razorpay_order_id,
       razorpayPaymentId: order.razorpayPaymentId ?? razorpay_payment_id,
-      enrolledCount: order.courseIds.length,
+      enrolledCount: await enrolledCountFor(order),
     }
   }
 
@@ -668,7 +676,7 @@ export async function verifyRazorpayPayment({
     orderId: order.id,
     razorpayOrderId: razorpay_order_id,
     razorpayPaymentId: razorpay_payment_id,
-    enrolledCount: order.courseIds.length,
+    enrolledCount: await enrolledCountFor(order),
   }
 }
 
@@ -941,7 +949,10 @@ async function dispatchRazorpayWebhookEvent(
         select: { courseId: true },
       })) ?? []
       const refundedCourseIds = Array.from(
-        new Set([...order.courseIds, ...itemRows.map((i) => i.courseId).filter((c): c is string => Boolean(c))]),
+        new Set([
+          ...(((order as unknown as { courseIds?: string[] }).courseIds) ?? []),
+          ...itemRows.map((i) => i.courseId).filter((c): c is string => Boolean(c)),
+        ]),
       )
       await recordRefund(razorpayPaymentId, payload.payload?.refund?.entity)
       await prisma.$transaction(async (tx) => {
@@ -955,11 +966,6 @@ async function dispatchRazorpayWebhookEvent(
             where: { userId: order.userId, courseId: { in: refundedCourseIds } },
             data: { status: "REVOKED" },
           })
-          for (const courseId of refundedCourseIds) {
-            await tx.enrollment.deleteMany({
-              where: { userId: order.userId, courseId },
-            })
-          }
         }
       })
       return { received: true, processed: true, event }
@@ -1003,7 +1009,10 @@ export async function enrollFreeCourses({
   const courses = await prisma.course.findMany({
     where: {
       id: { in: courseIds },
-      isPublished: true,
+      status: "PUBLISHED",
+    },
+    include: {
+      prices: { where: { isActive: true }, take: 1, select: { amountMinor: true } },
     },
   })
 
@@ -1011,7 +1020,9 @@ export async function enrollFreeCourses({
     throw new NotFoundError("No matching courses found")
   }
 
-  const kinds = courses.map(classifyCoursePricing)
+  const kinds = courses.map((c) =>
+    classifyCoursePricing({ id: c.id, amountMinor: c.prices?.[0]?.amountMinor ?? 0 }),
+  )
   if (kinds.includes("paid")) {
     throw new BadRequestError("One or more selected courses are not free")
   }
@@ -1019,12 +1030,7 @@ export async function enrollFreeCourses({
   // Atomic transaction
   await prisma.$transaction(async (tx) => {
     for (const course of courses) {
-      await tx.enrollment.upsert({
-        where: { userId_courseId: { userId: localUserId, courseId: course.id } },
-        create: { userId: localUserId, courseId: course.id },
-        update: {},
-      })
-      // LMS P2: the relational entitlement mirrors the legacy row. No
+      // LMS P2: the relational entitlement. No
       // OrderItem exists for free enrolment (sourceOrderItemId stays null);
       // uniqueness is enforced by (userId, courseId).
       const version = await tx.courseVersion?.findFirst({

@@ -11,7 +11,7 @@ const payments = await import("../../payments/service.js")
 const assessments = await import("../service.js")
 
 async function truncate() {
-  await prisma.$executeRaw`TRUNCATE TABLE "SubmissionReview", "Submission", "Assignment", "QuizAnswer", "QuizAttempt", "QuizOption", "Question", "Quiz", "LessonProgress", "LearningActivity", "Enrollment", "CourseEnrollment", "Lesson", "CourseSection", "CourseVersion", "CourseInstructor", "Course", "Tutor", "User" CASCADE`
+  await prisma.$executeRaw`TRUNCATE TABLE "SubmissionReview", "Submission", "Assignment", "QuizAnswer", "QuizAttempt", "QuizOption", "Question", "Quiz", "LessonProgress", "LearningActivity", "CourseEnrollment", "Lesson", "CourseSection", "CourseVersion", "CourseInstructor", "Course", "Tutor", "User" CASCADE`
 }
 
 beforeEach(async () => {
@@ -20,15 +20,15 @@ beforeEach(async () => {
 
 async function setupCourse() {
   const course = await prisma.course.create({
-    data: { title: "Cardio", slug: "cardio-p5", price: 0, isFree: true, isPublished: true, status: "PUBLISHED" },
+    data: { title: "Cardio", slug: "cardio-p5", status: "PUBLISHED" },
   })
   const version = await catalogue.createCourseVersion(course.id, {})
   await catalogue.publishCourseVersion(version.id)
   const section = await prisma.courseSection.create({
-    data: { courseId: course.id, courseVersionId: version.id, title: "Week 1", order: 1 },
+    data: { courseVersionId: version.id, title: "Week 1", order: 1 },
   })
   const lesson = await prisma.lesson.create({
-    data: { sectionId: section.id, title: "L1", slug: "l1", type: "VIDEO", order: 1, isPublished: true, status: "PUBLISHED" },
+    data: { sectionId: section.id, title: "L1", slug: "l1", type: "VIDEO", order: 1, status: "PUBLISHED" },
   })
   return { course, version, section, lesson }
 }

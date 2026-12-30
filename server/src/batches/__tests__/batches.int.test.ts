@@ -29,7 +29,7 @@ const catalogue = await import("../../courses/catalogue.js")
 const payments = await import("../../payments/service.js")
 
 async function truncate() {
-  await prisma.$executeRaw`TRUNCATE TABLE "SessionAttendance", "LiveSession", "BatchEnrollment", "CourseBatchOffer", "BatchInstructor", "CourseBatch", "Enrollment", "CourseEnrollment", "Refund", "Payment", "PaymentWebhookEvent", "OrderItem", "Order", "Lesson", "CourseSection", "CourseVersion", "Course", "Tutor", "User" CASCADE`
+  await prisma.$executeRaw`TRUNCATE TABLE "SessionAttendance", "LiveSession", "BatchEnrollment", "CourseBatchOffer", "BatchInstructor", "CourseBatch", "CourseEnrollment", "Refund", "Payment", "PaymentWebhookEvent", "OrderItem", "Order", "Lesson", "CourseSection", "CourseVersion", "Course", "Tutor", "User" CASCADE`
 }
 
 beforeEach(async () => {
@@ -43,7 +43,7 @@ const now = () => new Date()
 
 async function makeCourseWithVersion() {
   const course = await prisma.course.create({
-    data: { title: "Cardio", slug: "cardio-live", price: 49900, isFree: false, isPublished: true, status: "PUBLISHED" },
+    data: { title: "Cardio", slug: "cardio-live", status: "PUBLISHED" },
   })
   const version = await catalogue.createCourseVersion(course.id, {})
   await catalogue.publishCourseVersion(version.id)
@@ -140,7 +140,7 @@ describe("included-batch registration", () => {
 
     const other = await makeUser("other@example.com")
     const otherCourse = await prisma.course.create({
-      data: { title: "Other", slug: "other", isPublished: true },
+      data: { title: "Other", slug: "other" },
     })
     await prisma.courseEnrollment.create({ data: { userId: other.id, courseId: otherCourse.id } })
     await expect(batches.registerForIncludedBatch(other.id, batch.id)).rejects.toMatchObject({ statusCode: 403 })

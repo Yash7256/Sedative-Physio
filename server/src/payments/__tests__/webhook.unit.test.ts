@@ -405,8 +405,10 @@ describe("processRazorpayWebhook", () => {
     expect(mockTx.order.update).toHaveBeenCalledWith(
       expect.objectContaining({ data: expect.objectContaining({ status: "REFUNDED" }) }),
     )
-    // Enrollments must be deleted for a full refund
-    expect(mockTx.enrollment.deleteMany).toHaveBeenCalledTimes(2)
+    // Relational enrollments are revoked (never deleted) for a full refund
+    expect(mockTx.courseEnrollment.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({ data: { status: "REVOKED" } }),
+    )
   })
 
   it("refund.processed partial refund does NOT change order status", async () => {
@@ -545,7 +547,7 @@ describe("createRazorpayOrder", () => {
 
   it("re-reads the price from the database rather than trusting a cached catalogue body", async () => {
     mockPrisma.course.findMany.mockResolvedValue([
-      { id: "course_1", price: 7777, isFree: false },
+      { id: "course_1", title: "Course 1", prices: [{ amountMinor: 7777, currency: "INR" }] },
     ])
     mockRazorpayOrdersCreate.mockClear()
 

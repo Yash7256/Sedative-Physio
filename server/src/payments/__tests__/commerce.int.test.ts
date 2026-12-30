@@ -15,7 +15,7 @@ const svc = await import("../service.js")
 const catalogue = await import("../../courses/catalogue.js")
 
 async function truncate() {
-  await prisma.$executeRaw`TRUNCATE TABLE "Enrollment", "CourseEnrollment", "Refund", "Payment", "PaymentWebhookEvent", "OrderItem", "Order", "Lesson", "CourseSection", "CourseVersion", "CoursePrice", "Course", "User" CASCADE`
+  await prisma.$executeRaw`TRUNCATE TABLE "CourseEnrollment", "Refund", "Payment", "PaymentWebhookEvent", "OrderItem", "Order", "Lesson", "CourseSection", "CourseVersion", "CoursePrice", "Course", "User" CASCADE`
 }
 
 beforeEach(async () => {
@@ -28,7 +28,7 @@ async function makeUser(email = "student@example.com") {
 
 async function makePublishedCourse(slug = "cardio-basics", price = 49900) {
   const course = await prisma.course.create({
-    data: { title: "Cardio Basics", slug, price, isFree: price === 0, isPublished: true, status: "PUBLISHED" },
+    data: { title: "Cardio Basics", slug, status: "PUBLISHED" },
   })
   const version = await catalogue.createCourseVersion(course.id, {})
   await catalogue.publishCourseVersion(version.id)
@@ -44,7 +44,6 @@ async function makeOrderWithItems(userId: string, courseId: string, razorpayOrde
       currency: "INR",
       status: "PENDING",
       razorpayOrderId,
-      courseIds: [],
       items: {
         create: {
           itemType: "RECORDED_COURSE",
@@ -102,7 +101,6 @@ describe("payment fulfilment via order items", () => {
       sourceOrderItemId: item.id,
       status: "ACTIVE",
     })
-    expect(await prisma.enrollment.findFirst({ where: { userId: user.id, courseId: course.id } })).not.toBeNull()
     const payment = await prisma.payment.findFirstOrThrow({ where: { providerPaymentId: "pay_1" } })
     expect(payment).toMatchObject({ status: "PAID", amountMinor: 49900, providerOrderId: "order_rzp_1" })
   })
@@ -125,24 +123,26 @@ describe("payment fulfilment via order items", () => {
     expect(await prisma.payment.count({ where: { providerPaymentId: "pay_2" } })).toBe(1)
   })
 
-  it("legacy orders without items still enrol via courseIds (compat fallback)", async () => {
+  it("orders without items fulfil to no enrolment (items are the only source after P7)", async () => {
     const user = await makeUser()
-    const { course } = await makePublishedCourse()
+    await makePublishedCourse()
     await prisma.order.create({
       data: {
         userId: user.id, amount: 49900, currency: "INR", status: "PENDING",
-        razorpayOrderId: "order_legacy", courseIds: [course.id],
+        razorpayOrderId: "order_no_items",
       },
     })
 
-    await svc.verifyRazorpayPayment({
-      razorpay_order_id: "order_legacy",
-      razorpay_payment_id: "pay_legacy",
-      razorpay_signature: sign("order_legacy", "pay_legacy"),
+    const result = await svc.verifyRazorpayPayment({
+      razorpay_order_id: "order_no_items",
+      razorpay_payment_id: "pay_no_items",
+      razorpay_signature: sign("order_no_items", "pay_no_items"),
       localUserId: user.id,
     })
 
-    expect(await prisma.enrollment.findFirst({ where: { userId: user.id, courseId: course.id } })).not.toBeNull()
+    expect(result.success).toBe(true)
+    expect(result.enrolledCount).toBe(0)
+    expect(await prisma.courseEnrollment.count({ where: { userId: user.id } })).toBe(0)
   })
 })
 
@@ -209,7 +209,6 @@ describe("refunds", () => {
     expect(result.processed).toBe(true)
     const enrollment = await prisma.courseEnrollment.findFirstOrThrow({ where: { userId: user.id } })
     expect(enrollment.status).toBe("REVOKED")
-    expect(await prisma.enrollment.count({ where: { userId: user.id } })).toBe(0)
     expect(await prisma.refund.count({ where: { providerRefundId: "rfnd_1" } })).toBe(1)
     expect(await prisma.order.findFirstOrThrow({ where: { razorpayOrderId: "order_rzp_5" } })).toMatchObject({ status: "REFUNDED" })
 
