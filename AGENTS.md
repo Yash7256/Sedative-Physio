@@ -13,3 +13,17 @@ Read `implmentation/OPENCODE_IMPLEMENTATION_PLAN.md` before any auth-hardening w
 8. Smallest diff that meets the acceptance criteria. No drive-by refactors.
 9. Do not push, rotate keys, rewrite history, or touch Clerk/Vercel/Razorpay/Upstash/GitHub settings.
 10. When context gets long, start a fresh session with `AGENTS.md`, the phase section, and `git diff main...HEAD`.
+
+## LMS implementation (scoped authorization)
+
+For the LMS project (`implmentation/LMS_IMPLEMENTATION_PLAN.md`, branches
+`lms/p0-*` … `lms/p7-*`) only, the following are authorized:
+
+- Prisma schema changes and **new migrations under `server/prisma/migrations/`** for LMS models, following `implmentation/LMS_MIGRATION_POLICY.md` (expand-and-contract; additive first).
+- Regenerating the Prisma client through the supported command (`prisma generate` + the repo patch script) — never hand-editing `server/generated/**`.
+- Applying migrations only to **disposable local/test databases** (e.g. the embedded PGlite harness) for validation.
+- Git commits, branch pushes, and GitHub PR creation for LMS phase branches (stacked PRs per the plan).
+
+Everything else above still applies without exception: keep Clerk (no custom auth/JWT/session code), never read `.env*`, never log/print secrets or PII, no new dependencies without approval (client/server parity + `npm run check:deploy`), fail closed, smallest diff.
+
+Still prohibited for LMS work: running migrations or `db push` against any production/shared database, destructive resets or seed deletions against real data, rewriting git history, merging PRs without owner authorization, and touching Clerk/Vercel/Razorpay/Upstash/GitHub settings.
