@@ -113,6 +113,22 @@ enum LessonProgressStatus {
   COMPLETED
 }
 
+enum QuestionType {
+  SINGLE_CHOICE
+  MULTIPLE_CHOICE
+  TRUE_FALSE
+}
+
+enum QuizAttemptStatus {
+  IN_PROGRESS
+  SUBMITTED
+}
+
+enum SubmissionStatus {
+  SUBMITTED
+  REVIEWED
+}
+
 // ============ AUTH & USERS ============
 //
 // Clerk owns identity: credentials, sessions, email/phone verification and
@@ -139,6 +155,8 @@ model User {
   sessionAttendance SessionAttendance[]
   lessonProgress    LessonProgress[]
   learningActivities LearningActivity[]
+  quizAttempts      QuizAttempt[]
+  submissions       Submission[]
   authAuditLogs AuthAuditLog[]
 }
 
@@ -231,6 +249,7 @@ model Tutor {
   courses     Course[]
   courseLinks CourseInstructor[]
   batchLinks  BatchInstructor[]
+  submissionReviews SubmissionReview[]
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
@@ -314,6 +333,8 @@ model Lesson {
   assets         LessonAsset[]
   progress       LessonProgress[]
   activities     LearningActivity[]
+  quizzes        Quiz[]
+  assignments    Assignment[]
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
 
@@ -337,6 +358,8 @@ model CourseVersion {
   batches           CourseBatch[]
   createdAt         DateTime            @default(now())
   updatedAt         DateTime            @updatedAt
+  quizzes           Quiz[]
+  assignments       Assignment[]
 
   @@unique([courseId, versionNumber])
   @@index([courseId, status])
@@ -714,4 +737,134 @@ model SessionAttendance {
   createdAt         DateTime    @default(now())
 
   @@unique([liveSessionId, userId])
+}
+
+// ============ ASSESSMENTS (LMS P5) ============
+
+model Quiz {
+  id                String      @id @default(cuid())
+  courseVersionId   String
+  courseVersion     CourseVersion @relation(fields: [courseVersionId], references: [id], onDelete: Cascade)
+  lessonId          String?
+  lesson            Lesson?     @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  title             String
+  description       String?     @db.Text
+  passingScore      Int         @default(60) // percent 0..100
+  timeLimitSeconds  Int?
+  maxAttempts       Int?
+  isPublished       Boolean     @default(false)
+  questions         Question[]
+  attempts          QuizAttempt[]
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  @@index([courseVersionId])
+}
+
+model Question {
+  id            String       @id @default(cuid())
+  quizId        String
+  quiz          Quiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  questionText  String       @db.Text
+  questionType  QuestionType
+  points        Int          @default(1)
+  order         Int
+  explanation   String?      @db.Text
+  options       QuizOption[]
+  answers       QuizAnswer[]
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  @@unique([quizId, order])
+}
+
+model QuizOption {
+  id         String   @id @default(cuid())
+  questionId String
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  optionText String
+  order      Int
+  isCorrect  Boolean  @default(false)
+
+  @@unique([questionId, order])
+}
+
+model QuizAttempt {
+  id            String            @id @default(cuid())
+  quizId        String
+  quiz          Quiz              @relation(fields: [quizId], references: [id], onDelete: Restrict)
+  userId        String
+  user          User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  attemptNumber Int
+  status        QuizAttemptStatus @default(IN_PROGRESS)
+  score         Int?
+  percentage    Int?
+  passed        Boolean?
+  startedAt     DateTime          @default(now())
+  submittedAt   DateTime?
+  answers       QuizAnswer[]
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  @@unique([quizId, userId, attemptNumber])
+  @@index([userId])
+}
+
+model QuizAnswer {
+  id            String      @id @default(cuid())
+  attemptId     String
+  attempt       QuizAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  questionId    String
+  question      Question    @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  answerData    Json
+  pointsAwarded Int         @default(0)
+  isCorrect     Boolean     @default(false)
+  createdAt     DateTime    @default(now())
+
+  @@unique([attemptId, questionId])
+}
+
+model Assignment {
+  id              String      @id @default(cuid())
+  courseVersionId String
+  courseVersion   CourseVersion @relation(fields: [courseVersionId], references: [id], onDelete: Cascade)
+  lessonId        String?
+  lesson          Lesson?     @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  title           String
+  instructions    String?     @db.Text
+  dueAt           DateTime?
+  maxPoints       Int
+  isPublished     Boolean     @default(false)
+  submissions     Submission[]
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  @@index([courseVersionId])
+}
+
+model Submission {
+  id             String           @id @default(cuid())
+  assignmentId   String
+  assignment     Assignment       @relation(fields: [assignmentId], references: [id], onDelete: Restrict)
+  userId         String
+  user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  submissionText String?          @db.Text
+  status         SubmissionStatus @default(SUBMITTED)
+  submittedAt    DateTime         @default(now())
+  review         SubmissionReview?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  @@unique([assignmentId, userId])
+}
+
+model SubmissionReview {
+  id            String   @id @default(cuid())
+  submissionId  String   @unique
+  submission    Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  reviewerId    String
+  reviewer      Tutor    @relation(fields: [reviewerId], references: [id], onDelete: Restrict)
+  score         Int
+  feedback      String?  @db.Text
+  reviewedAt    DateTime @default(now())
 }

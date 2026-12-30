@@ -201,6 +201,7 @@ export type TutorWhereInput = {
   courses?: Prisma.CourseListRelationFilter
   courseLinks?: Prisma.CourseInstructorListRelationFilter
   batchLinks?: Prisma.BatchInstructorListRelationFilter
+  submissionReviews?: Prisma.SubmissionReviewListRelationFilter
 }
 
 export type TutorOrderByWithRelationInput = {
@@ -214,6 +215,7 @@ export type TutorOrderByWithRelationInput = {
   courses?: Prisma.CourseOrderByRelationAggregateInput
   courseLinks?: Prisma.CourseInstructorOrderByRelationAggregateInput
   batchLinks?: Prisma.BatchInstructorOrderByRelationAggregateInput
+  submissionReviews?: Prisma.SubmissionReviewOrderByRelationAggregateInput
 }
 
 export type TutorWhereUniqueInput = Prisma.AtLeast<{
@@ -230,6 +232,7 @@ export type TutorWhereUniqueInput = Prisma.AtLeast<{
   courses?: Prisma.CourseListRelationFilter
   courseLinks?: Prisma.CourseInstructorListRelationFilter
   batchLinks?: Prisma.BatchInstructorListRelationFilter
+  submissionReviews?: Prisma.SubmissionReviewListRelationFilter
 }, "id">
 
 export type TutorOrderByWithAggregationInput = {
@@ -269,6 +272,7 @@ export type TutorCreateInput = {
   courses?: Prisma.CourseCreateNestedManyWithoutTutorInput
   courseLinks?: Prisma.CourseInstructorCreateNestedManyWithoutInstructorInput
   batchLinks?: Prisma.BatchInstructorCreateNestedManyWithoutInstructorInput
+  submissionReviews?: Prisma.SubmissionReviewCreateNestedManyWithoutReviewerInput
 }
 
 export type TutorUncheckedCreateInput = {
@@ -282,6 +286,7 @@ export type TutorUncheckedCreateInput = {
   courses?: Prisma.CourseUncheckedCreateNestedManyWithoutTutorInput
   courseLinks?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutInstructorInput
   batchLinks?: Prisma.BatchInstructorUncheckedCreateNestedManyWithoutInstructorInput
+  submissionReviews?: Prisma.SubmissionReviewUncheckedCreateNestedManyWithoutReviewerInput
 }
 
 export type TutorUpdateInput = {
@@ -295,6 +300,7 @@ export type TutorUpdateInput = {
   courses?: Prisma.CourseUpdateManyWithoutTutorNestedInput
   courseLinks?: Prisma.CourseInstructorUpdateManyWithoutInstructorNestedInput
   batchLinks?: Prisma.BatchInstructorUpdateManyWithoutInstructorNestedInput
+  submissionReviews?: Prisma.SubmissionReviewUpdateManyWithoutReviewerNestedInput
 }
 
 export type TutorUncheckedUpdateInput = {
@@ -308,6 +314,7 @@ export type TutorUncheckedUpdateInput = {
   courses?: Prisma.CourseUncheckedUpdateManyWithoutTutorNestedInput
   courseLinks?: Prisma.CourseInstructorUncheckedUpdateManyWithoutInstructorNestedInput
   batchLinks?: Prisma.BatchInstructorUncheckedUpdateManyWithoutInstructorNestedInput
+  submissionReviews?: Prisma.SubmissionReviewUncheckedUpdateManyWithoutReviewerNestedInput
 }
 
 export type TutorCreateManyInput = {
@@ -424,6 +431,20 @@ export type TutorUpdateOneRequiredWithoutBatchLinksNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.TutorUpdateToOneWithWhereWithoutBatchLinksInput, Prisma.TutorUpdateWithoutBatchLinksInput>, Prisma.TutorUncheckedUpdateWithoutBatchLinksInput>
 }
 
+export type TutorCreateNestedOneWithoutSubmissionReviewsInput = {
+  create?: Prisma.XOR<Prisma.TutorCreateWithoutSubmissionReviewsInput, Prisma.TutorUncheckedCreateWithoutSubmissionReviewsInput>
+  connectOrCreate?: Prisma.TutorCreateOrConnectWithoutSubmissionReviewsInput
+  connect?: Prisma.TutorWhereUniqueInput
+}
+
+export type TutorUpdateOneRequiredWithoutSubmissionReviewsNestedInput = {
+  create?: Prisma.XOR<Prisma.TutorCreateWithoutSubmissionReviewsInput, Prisma.TutorUncheckedCreateWithoutSubmissionReviewsInput>
+  connectOrCreate?: Prisma.TutorCreateOrConnectWithoutSubmissionReviewsInput
+  upsert?: Prisma.TutorUpsertWithoutSubmissionReviewsInput
+  connect?: Prisma.TutorWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TutorUpdateToOneWithWhereWithoutSubmissionReviewsInput, Prisma.TutorUpdateWithoutSubmissionReviewsInput>, Prisma.TutorUncheckedUpdateWithoutSubmissionReviewsInput>
+}
+
 export type TutorCreateWithoutCoursesInput = {
   id?: string
   name: string
@@ -434,6 +455,7 @@ export type TutorCreateWithoutCoursesInput = {
   updatedAt?: Date | string
   courseLinks?: Prisma.CourseInstructorCreateNestedManyWithoutInstructorInput
   batchLinks?: Prisma.BatchInstructorCreateNestedManyWithoutInstructorInput
+  submissionReviews?: Prisma.SubmissionReviewCreateNestedManyWithoutReviewerInput
 }
 
 export type TutorUncheckedCreateWithoutCoursesInput = {
@@ -446,6 +468,7 @@ export type TutorUncheckedCreateWithoutCoursesInput = {
   updatedAt?: Date | string
   courseLinks?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutInstructorInput
   batchLinks?: Prisma.BatchInstructorUncheckedCreateNestedManyWithoutInstructorInput
+  submissionReviews?: Prisma.SubmissionReviewUncheckedCreateNestedManyWithoutReviewerInput
 }
 
 export type TutorCreateOrConnectWithoutCoursesInput = {
@@ -474,6 +497,7 @@ export type TutorUpdateWithoutCoursesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   courseLinks?: Prisma.CourseInstructorUpdateManyWithoutInstructorNestedInput
   batchLinks?: Prisma.BatchInstructorUpdateManyWithoutInstructorNestedInput
+  submissionReviews?: Prisma.SubmissionReviewUpdateManyWithoutReviewerNestedInput
 }
 
 export type TutorUncheckedUpdateWithoutCoursesInput = {
@@ -486,6 +510,7 @@ export type TutorUncheckedUpdateWithoutCoursesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   courseLinks?: Prisma.CourseInstructorUncheckedUpdateManyWithoutInstructorNestedInput
   batchLinks?: Prisma.BatchInstructorUncheckedUpdateManyWithoutInstructorNestedInput
+  submissionReviews?: Prisma.SubmissionReviewUncheckedUpdateManyWithoutReviewerNestedInput
 }
 
 export type TutorCreateWithoutCourseLinksInput = {
@@ -498,6 +523,7 @@ export type TutorCreateWithoutCourseLinksInput = {
   updatedAt?: Date | string
   courses?: Prisma.CourseCreateNestedManyWithoutTutorInput
   batchLinks?: Prisma.BatchInstructorCreateNestedManyWithoutInstructorInput
+  submissionReviews?: Prisma.SubmissionReviewCreateNestedManyWithoutReviewerInput
 }
 
 export type TutorUncheckedCreateWithoutCourseLinksInput = {
@@ -510,6 +536,7 @@ export type TutorUncheckedCreateWithoutCourseLinksInput = {
   updatedAt?: Date | string
   courses?: Prisma.CourseUncheckedCreateNestedManyWithoutTutorInput
   batchLinks?: Prisma.BatchInstructorUncheckedCreateNestedManyWithoutInstructorInput
+  submissionReviews?: Prisma.SubmissionReviewUncheckedCreateNestedManyWithoutReviewerInput
 }
 
 export type TutorCreateOrConnectWithoutCourseLinksInput = {
@@ -538,6 +565,7 @@ export type TutorUpdateWithoutCourseLinksInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   courses?: Prisma.CourseUpdateManyWithoutTutorNestedInput
   batchLinks?: Prisma.BatchInstructorUpdateManyWithoutInstructorNestedInput
+  submissionReviews?: Prisma.SubmissionReviewUpdateManyWithoutReviewerNestedInput
 }
 
 export type TutorUncheckedUpdateWithoutCourseLinksInput = {
@@ -550,6 +578,7 @@ export type TutorUncheckedUpdateWithoutCourseLinksInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   courses?: Prisma.CourseUncheckedUpdateManyWithoutTutorNestedInput
   batchLinks?: Prisma.BatchInstructorUncheckedUpdateManyWithoutInstructorNestedInput
+  submissionReviews?: Prisma.SubmissionReviewUncheckedUpdateManyWithoutReviewerNestedInput
 }
 
 export type TutorCreateWithoutBatchLinksInput = {
@@ -562,6 +591,7 @@ export type TutorCreateWithoutBatchLinksInput = {
   updatedAt?: Date | string
   courses?: Prisma.CourseCreateNestedManyWithoutTutorInput
   courseLinks?: Prisma.CourseInstructorCreateNestedManyWithoutInstructorInput
+  submissionReviews?: Prisma.SubmissionReviewCreateNestedManyWithoutReviewerInput
 }
 
 export type TutorUncheckedCreateWithoutBatchLinksInput = {
@@ -574,6 +604,7 @@ export type TutorUncheckedCreateWithoutBatchLinksInput = {
   updatedAt?: Date | string
   courses?: Prisma.CourseUncheckedCreateNestedManyWithoutTutorInput
   courseLinks?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutInstructorInput
+  submissionReviews?: Prisma.SubmissionReviewUncheckedCreateNestedManyWithoutReviewerInput
 }
 
 export type TutorCreateOrConnectWithoutBatchLinksInput = {
@@ -602,6 +633,7 @@ export type TutorUpdateWithoutBatchLinksInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   courses?: Prisma.CourseUpdateManyWithoutTutorNestedInput
   courseLinks?: Prisma.CourseInstructorUpdateManyWithoutInstructorNestedInput
+  submissionReviews?: Prisma.SubmissionReviewUpdateManyWithoutReviewerNestedInput
 }
 
 export type TutorUncheckedUpdateWithoutBatchLinksInput = {
@@ -614,6 +646,75 @@ export type TutorUncheckedUpdateWithoutBatchLinksInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   courses?: Prisma.CourseUncheckedUpdateManyWithoutTutorNestedInput
   courseLinks?: Prisma.CourseInstructorUncheckedUpdateManyWithoutInstructorNestedInput
+  submissionReviews?: Prisma.SubmissionReviewUncheckedUpdateManyWithoutReviewerNestedInput
+}
+
+export type TutorCreateWithoutSubmissionReviewsInput = {
+  id?: string
+  name: string
+  designation?: string | null
+  image?: string | null
+  bio?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  courses?: Prisma.CourseCreateNestedManyWithoutTutorInput
+  courseLinks?: Prisma.CourseInstructorCreateNestedManyWithoutInstructorInput
+  batchLinks?: Prisma.BatchInstructorCreateNestedManyWithoutInstructorInput
+}
+
+export type TutorUncheckedCreateWithoutSubmissionReviewsInput = {
+  id?: string
+  name: string
+  designation?: string | null
+  image?: string | null
+  bio?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  courses?: Prisma.CourseUncheckedCreateNestedManyWithoutTutorInput
+  courseLinks?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutInstructorInput
+  batchLinks?: Prisma.BatchInstructorUncheckedCreateNestedManyWithoutInstructorInput
+}
+
+export type TutorCreateOrConnectWithoutSubmissionReviewsInput = {
+  where: Prisma.TutorWhereUniqueInput
+  create: Prisma.XOR<Prisma.TutorCreateWithoutSubmissionReviewsInput, Prisma.TutorUncheckedCreateWithoutSubmissionReviewsInput>
+}
+
+export type TutorUpsertWithoutSubmissionReviewsInput = {
+  update: Prisma.XOR<Prisma.TutorUpdateWithoutSubmissionReviewsInput, Prisma.TutorUncheckedUpdateWithoutSubmissionReviewsInput>
+  create: Prisma.XOR<Prisma.TutorCreateWithoutSubmissionReviewsInput, Prisma.TutorUncheckedCreateWithoutSubmissionReviewsInput>
+  where?: Prisma.TutorWhereInput
+}
+
+export type TutorUpdateToOneWithWhereWithoutSubmissionReviewsInput = {
+  where?: Prisma.TutorWhereInput
+  data: Prisma.XOR<Prisma.TutorUpdateWithoutSubmissionReviewsInput, Prisma.TutorUncheckedUpdateWithoutSubmissionReviewsInput>
+}
+
+export type TutorUpdateWithoutSubmissionReviewsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  designation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  courses?: Prisma.CourseUpdateManyWithoutTutorNestedInput
+  courseLinks?: Prisma.CourseInstructorUpdateManyWithoutInstructorNestedInput
+  batchLinks?: Prisma.BatchInstructorUpdateManyWithoutInstructorNestedInput
+}
+
+export type TutorUncheckedUpdateWithoutSubmissionReviewsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  designation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  courses?: Prisma.CourseUncheckedUpdateManyWithoutTutorNestedInput
+  courseLinks?: Prisma.CourseInstructorUncheckedUpdateManyWithoutInstructorNestedInput
+  batchLinks?: Prisma.BatchInstructorUncheckedUpdateManyWithoutInstructorNestedInput
 }
 
 
@@ -625,12 +726,14 @@ export type TutorCountOutputType = {
   courses: number
   courseLinks: number
   batchLinks: number
+  submissionReviews: number
 }
 
 export type TutorCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   courses?: boolean | TutorCountOutputTypeCountCoursesArgs
   courseLinks?: boolean | TutorCountOutputTypeCountCourseLinksArgs
   batchLinks?: boolean | TutorCountOutputTypeCountBatchLinksArgs
+  submissionReviews?: boolean | TutorCountOutputTypeCountSubmissionReviewsArgs
 }
 
 /**
@@ -664,6 +767,13 @@ export type TutorCountOutputTypeCountBatchLinksArgs<ExtArgs extends runtime.Type
   where?: Prisma.BatchInstructorWhereInput
 }
 
+/**
+ * TutorCountOutputType without action
+ */
+export type TutorCountOutputTypeCountSubmissionReviewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SubmissionReviewWhereInput
+}
+
 
 export type TutorSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -676,6 +786,7 @@ export type TutorSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   courses?: boolean | Prisma.Tutor$coursesArgs<ExtArgs>
   courseLinks?: boolean | Prisma.Tutor$courseLinksArgs<ExtArgs>
   batchLinks?: boolean | Prisma.Tutor$batchLinksArgs<ExtArgs>
+  submissionReviews?: boolean | Prisma.Tutor$submissionReviewsArgs<ExtArgs>
   _count?: boolean | Prisma.TutorCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["tutor"]>
 
@@ -714,6 +825,7 @@ export type TutorInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   courses?: boolean | Prisma.Tutor$coursesArgs<ExtArgs>
   courseLinks?: boolean | Prisma.Tutor$courseLinksArgs<ExtArgs>
   batchLinks?: boolean | Prisma.Tutor$batchLinksArgs<ExtArgs>
+  submissionReviews?: boolean | Prisma.Tutor$submissionReviewsArgs<ExtArgs>
   _count?: boolean | Prisma.TutorCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type TutorIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -725,6 +837,7 @@ export type $TutorPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     courses: Prisma.$CoursePayload<ExtArgs>[]
     courseLinks: Prisma.$CourseInstructorPayload<ExtArgs>[]
     batchLinks: Prisma.$BatchInstructorPayload<ExtArgs>[]
+    submissionReviews: Prisma.$SubmissionReviewPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1131,6 +1244,7 @@ export interface Prisma__TutorClient<T, Null = never, ExtArgs extends runtime.Ty
   courses<T extends Prisma.Tutor$coursesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tutor$coursesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CoursePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   courseLinks<T extends Prisma.Tutor$courseLinksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tutor$courseLinksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CourseInstructorPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   batchLinks<T extends Prisma.Tutor$batchLinksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tutor$batchLinksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BatchInstructorPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  submissionReviews<T extends Prisma.Tutor$submissionReviewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tutor$submissionReviewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SubmissionReviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1629,6 +1743,30 @@ export type Tutor$batchLinksArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   distinct?: Prisma.BatchInstructorScalarFieldEnum | Prisma.BatchInstructorScalarFieldEnum[]
+}
+
+/**
+ * Tutor.submissionReviews
+ */
+export type Tutor$submissionReviewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SubmissionReview
+   */
+  select?: Prisma.SubmissionReviewSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SubmissionReview
+   */
+  omit?: Prisma.SubmissionReviewOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SubmissionReviewInclude<ExtArgs> | null
+  where?: Prisma.SubmissionReviewWhereInput
+  orderBy?: Prisma.SubmissionReviewOrderByWithRelationInput | Prisma.SubmissionReviewOrderByWithRelationInput[]
+  cursor?: Prisma.SubmissionReviewWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SubmissionReviewScalarFieldEnum | Prisma.SubmissionReviewScalarFieldEnum[]
 }
 
 /**

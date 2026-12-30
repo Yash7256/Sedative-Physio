@@ -21,6 +21,7 @@ export default defineConfig({
           // sequentially: they share one test database, so parallel
           // truncates would delete each other's rows mid-test.
           globalSetup: ["./src/test/pglite-global-setup.ts"],
+          setupFiles: ["./src/test/pglite-retry-setup.ts"],
           fileParallelism: false,
         },
       },
