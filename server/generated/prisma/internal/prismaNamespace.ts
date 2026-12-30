@@ -422,7 +422,6 @@ export const ModelName = {
   Refund: 'Refund',
   PaymentWebhookEvent: 'PaymentWebhookEvent',
   CourseEnrollment: 'CourseEnrollment',
-  Enrollment: 'Enrollment',
   CourseBatch: 'CourseBatch',
   BatchInstructor: 'BatchInstructor',
   BatchEnrollment: 'BatchEnrollment',
@@ -456,7 +455,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "authAuditLog" | "clerkWebhookEvent" | "note" | "model3D" | "tutor" | "course" | "courseSection" | "lesson" | "courseVersion" | "courseInstructor" | "courseCategory" | "courseTag" | "courseTagAssignment" | "coursePrerequisite" | "coursePrice" | "videoContent" | "articleContent" | "lessonAsset" | "order" | "orderItem" | "payment" | "refund" | "paymentWebhookEvent" | "courseEnrollment" | "enrollment" | "courseBatch" | "batchInstructor" | "batchEnrollment" | "courseBatchOffer" | "liveSession" | "lessonProgress" | "learningActivity" | "sessionAttendance" | "quiz" | "question" | "quizOption" | "quizAttempt" | "quizAnswer" | "assignment" | "submission" | "submissionReview" | "certificateTemplate" | "certificate"
+    modelProps: "user" | "authAuditLog" | "clerkWebhookEvent" | "note" | "model3D" | "tutor" | "course" | "courseSection" | "lesson" | "courseVersion" | "courseInstructor" | "courseCategory" | "courseTag" | "courseTagAssignment" | "coursePrerequisite" | "coursePrice" | "videoContent" | "articleContent" | "lessonAsset" | "order" | "orderItem" | "payment" | "refund" | "paymentWebhookEvent" | "courseEnrollment" | "courseBatch" | "batchInstructor" | "batchEnrollment" | "courseBatchOffer" | "liveSession" | "lessonProgress" | "learningActivity" | "sessionAttendance" | "quiz" | "question" | "quizOption" | "quizAttempt" | "quizAnswer" | "assignment" | "submission" | "submissionReview" | "certificateTemplate" | "certificate"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2310,80 +2309,6 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
-    Enrollment: {
-      payload: Prisma.$EnrollmentPayload<ExtArgs>
-      fields: Prisma.EnrollmentFieldRefs
-      operations: {
-        findUnique: {
-          args: Prisma.EnrollmentFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$EnrollmentPayload> | null
-        }
-        findUniqueOrThrow: {
-          args: Prisma.EnrollmentFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$EnrollmentPayload>
-        }
-        findFirst: {
-          args: Prisma.EnrollmentFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$EnrollmentPayload> | null
-        }
-        findFirstOrThrow: {
-          args: Prisma.EnrollmentFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$EnrollmentPayload>
-        }
-        findMany: {
-          args: Prisma.EnrollmentFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$EnrollmentPayload>[]
-        }
-        create: {
-          args: Prisma.EnrollmentCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$EnrollmentPayload>
-        }
-        createMany: {
-          args: Prisma.EnrollmentCreateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        createManyAndReturn: {
-          args: Prisma.EnrollmentCreateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$EnrollmentPayload>[]
-        }
-        delete: {
-          args: Prisma.EnrollmentDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$EnrollmentPayload>
-        }
-        update: {
-          args: Prisma.EnrollmentUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$EnrollmentPayload>
-        }
-        deleteMany: {
-          args: Prisma.EnrollmentDeleteManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateMany: {
-          args: Prisma.EnrollmentUpdateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateManyAndReturn: {
-          args: Prisma.EnrollmentUpdateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$EnrollmentPayload>[]
-        }
-        upsert: {
-          args: Prisma.EnrollmentUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$EnrollmentPayload>
-        }
-        aggregate: {
-          args: Prisma.EnrollmentAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateEnrollment>
-        }
-        groupBy: {
-          args: Prisma.EnrollmentGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.EnrollmentGroupByOutputType>[]
-        }
-        count: {
-          args: Prisma.EnrollmentCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.EnrollmentCountAggregateOutputType> | number
-        }
-      }
-    }
     CourseBatch: {
       payload: Prisma.$CourseBatchPayload<ExtArgs>
       fields: Prisma.CourseBatchFieldRefs
@@ -3856,9 +3781,6 @@ export const CourseScalarFieldEnum = {
   language: 'language',
   estimatedHours: 'estimatedHours',
   highlights: 'highlights',
-  price: 'price',
-  isFree: 'isFree',
-  isPublished: 'isPublished',
   status: 'status',
   archivedAt: 'archivedAt',
   categoryId: 'categoryId',
@@ -3872,7 +3794,6 @@ export type CourseScalarFieldEnum = (typeof CourseScalarFieldEnum)[keyof typeof 
 
 export const CourseSectionScalarFieldEnum = {
   id: 'id',
-  courseId: 'courseId',
   courseVersionId: 'courseVersionId',
   title: 'title',
   description: 'description',
@@ -3890,11 +3811,8 @@ export const LessonScalarFieldEnum = {
   title: 'title',
   slug: 'slug',
   type: 'type',
-  content: 'content',
-  videoUrl: 'videoUrl',
   duration: 'duration',
   isPreview: 'isPreview',
-  isPublished: 'isPublished',
   status: 'status',
   archivedAt: 'archivedAt',
   order: 'order',
@@ -4027,7 +3945,6 @@ export const OrderScalarFieldEnum = {
   razorpayOrderId: 'razorpayOrderId',
   razorpayPaymentId: 'razorpayPaymentId',
   razorpaySignature: 'razorpaySignature',
-  courseIds: 'courseIds',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -4115,16 +4032,6 @@ export const CourseEnrollmentScalarFieldEnum = {
 } as const
 
 export type CourseEnrollmentScalarFieldEnum = (typeof CourseEnrollmentScalarFieldEnum)[keyof typeof CourseEnrollmentScalarFieldEnum]
-
-
-export const EnrollmentScalarFieldEnum = {
-  id: 'id',
-  userId: 'userId',
-  courseId: 'courseId',
-  createdAt: 'createdAt'
-} as const
-
-export type EnrollmentScalarFieldEnum = (typeof EnrollmentScalarFieldEnum)[keyof typeof EnrollmentScalarFieldEnum]
 
 
 export const CourseBatchScalarFieldEnum = {
@@ -4973,7 +4880,6 @@ export type GlobalOmitConfig = {
   refund?: Prisma.RefundOmit
   paymentWebhookEvent?: Prisma.PaymentWebhookEventOmit
   courseEnrollment?: Prisma.CourseEnrollmentOmit
-  enrollment?: Prisma.EnrollmentOmit
   courseBatch?: Prisma.CourseBatchOmit
   batchInstructor?: Prisma.BatchInstructorOmit
   batchEnrollment?: Prisma.BatchEnrollmentOmit

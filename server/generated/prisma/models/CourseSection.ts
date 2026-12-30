@@ -36,7 +36,6 @@ export type CourseSectionSumAggregateOutputType = {
 
 export type CourseSectionMinAggregateOutputType = {
   id: string | null
-  courseId: string | null
   courseVersionId: string | null
   title: string | null
   description: string | null
@@ -47,7 +46,6 @@ export type CourseSectionMinAggregateOutputType = {
 
 export type CourseSectionMaxAggregateOutputType = {
   id: string | null
-  courseId: string | null
   courseVersionId: string | null
   title: string | null
   description: string | null
@@ -58,7 +56,6 @@ export type CourseSectionMaxAggregateOutputType = {
 
 export type CourseSectionCountAggregateOutputType = {
   id: number
-  courseId: number
   courseVersionId: number
   title: number
   description: number
@@ -79,7 +76,6 @@ export type CourseSectionSumAggregateInputType = {
 
 export type CourseSectionMinAggregateInputType = {
   id?: true
-  courseId?: true
   courseVersionId?: true
   title?: true
   description?: true
@@ -90,7 +86,6 @@ export type CourseSectionMinAggregateInputType = {
 
 export type CourseSectionMaxAggregateInputType = {
   id?: true
-  courseId?: true
   courseVersionId?: true
   title?: true
   description?: true
@@ -101,7 +96,6 @@ export type CourseSectionMaxAggregateInputType = {
 
 export type CourseSectionCountAggregateInputType = {
   id?: true
-  courseId?: true
   courseVersionId?: true
   title?: true
   description?: true
@@ -199,7 +193,6 @@ export type CourseSectionGroupByArgs<ExtArgs extends runtime.Types.Extensions.In
 
 export type CourseSectionGroupByOutputType = {
   id: string
-  courseId: string
   courseVersionId: string | null
   title: string
   description: string | null
@@ -233,28 +226,24 @@ export type CourseSectionWhereInput = {
   OR?: Prisma.CourseSectionWhereInput[]
   NOT?: Prisma.CourseSectionWhereInput | Prisma.CourseSectionWhereInput[]
   id?: Prisma.StringFilter<"CourseSection"> | string
-  courseId?: Prisma.StringFilter<"CourseSection"> | string
   courseVersionId?: Prisma.StringNullableFilter<"CourseSection"> | string | null
   title?: Prisma.StringFilter<"CourseSection"> | string
   description?: Prisma.StringNullableFilter<"CourseSection"> | string | null
   order?: Prisma.IntFilter<"CourseSection"> | number
   createdAt?: Prisma.DateTimeFilter<"CourseSection"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CourseSection"> | Date | string
-  course?: Prisma.XOR<Prisma.CourseScalarRelationFilter, Prisma.CourseWhereInput>
   courseVersion?: Prisma.XOR<Prisma.CourseVersionNullableScalarRelationFilter, Prisma.CourseVersionWhereInput> | null
   lessons?: Prisma.LessonListRelationFilter
 }
 
 export type CourseSectionOrderByWithRelationInput = {
   id?: Prisma.SortOrder
-  courseId?: Prisma.SortOrder
   courseVersionId?: Prisma.SortOrderInput | Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   order?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-  course?: Prisma.CourseOrderByWithRelationInput
   courseVersion?: Prisma.CourseVersionOrderByWithRelationInput
   lessons?: Prisma.LessonOrderByRelationAggregateInput
 }
@@ -265,21 +254,18 @@ export type CourseSectionWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.CourseSectionWhereInput | Prisma.CourseSectionWhereInput[]
   OR?: Prisma.CourseSectionWhereInput[]
   NOT?: Prisma.CourseSectionWhereInput | Prisma.CourseSectionWhereInput[]
-  courseId?: Prisma.StringFilter<"CourseSection"> | string
   courseVersionId?: Prisma.StringNullableFilter<"CourseSection"> | string | null
   title?: Prisma.StringFilter<"CourseSection"> | string
   description?: Prisma.StringNullableFilter<"CourseSection"> | string | null
   order?: Prisma.IntFilter<"CourseSection"> | number
   createdAt?: Prisma.DateTimeFilter<"CourseSection"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CourseSection"> | Date | string
-  course?: Prisma.XOR<Prisma.CourseScalarRelationFilter, Prisma.CourseWhereInput>
   courseVersion?: Prisma.XOR<Prisma.CourseVersionNullableScalarRelationFilter, Prisma.CourseVersionWhereInput> | null
   lessons?: Prisma.LessonListRelationFilter
 }, "id" | "courseVersionId_order">
 
 export type CourseSectionOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
-  courseId?: Prisma.SortOrder
   courseVersionId?: Prisma.SortOrderInput | Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -298,7 +284,6 @@ export type CourseSectionScalarWhereWithAggregatesInput = {
   OR?: Prisma.CourseSectionScalarWhereWithAggregatesInput[]
   NOT?: Prisma.CourseSectionScalarWhereWithAggregatesInput | Prisma.CourseSectionScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"CourseSection"> | string
-  courseId?: Prisma.StringWithAggregatesFilter<"CourseSection"> | string
   courseVersionId?: Prisma.StringNullableWithAggregatesFilter<"CourseSection"> | string | null
   title?: Prisma.StringWithAggregatesFilter<"CourseSection"> | string
   description?: Prisma.StringNullableWithAggregatesFilter<"CourseSection"> | string | null
@@ -314,14 +299,12 @@ export type CourseSectionCreateInput = {
   order: number
   createdAt?: Date | string
   updatedAt?: Date | string
-  course: Prisma.CourseCreateNestedOneWithoutSectionsInput
   courseVersion?: Prisma.CourseVersionCreateNestedOneWithoutSectionsInput
   lessons?: Prisma.LessonCreateNestedManyWithoutSectionInput
 }
 
 export type CourseSectionUncheckedCreateInput = {
   id?: string
-  courseId: string
   courseVersionId?: string | null
   title: string
   description?: string | null
@@ -338,14 +321,12 @@ export type CourseSectionUpdateInput = {
   order?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  course?: Prisma.CourseUpdateOneRequiredWithoutSectionsNestedInput
   courseVersion?: Prisma.CourseVersionUpdateOneWithoutSectionsNestedInput
   lessons?: Prisma.LessonUpdateManyWithoutSectionNestedInput
 }
 
 export type CourseSectionUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  courseId?: Prisma.StringFieldUpdateOperationsInput | string
   courseVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -357,7 +338,6 @@ export type CourseSectionUncheckedUpdateInput = {
 
 export type CourseSectionCreateManyInput = {
   id?: string
-  courseId: string
   courseVersionId?: string | null
   title: string
   description?: string | null
@@ -377,23 +357,12 @@ export type CourseSectionUpdateManyMutationInput = {
 
 export type CourseSectionUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  courseId?: Prisma.StringFieldUpdateOperationsInput | string
   courseVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   order?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-}
-
-export type CourseSectionListRelationFilter = {
-  every?: Prisma.CourseSectionWhereInput
-  some?: Prisma.CourseSectionWhereInput
-  none?: Prisma.CourseSectionWhereInput
-}
-
-export type CourseSectionOrderByRelationAggregateInput = {
-  _count?: Prisma.SortOrder
 }
 
 export type CourseSectionCourseVersionIdOrderCompoundUniqueInput = {
@@ -403,7 +372,6 @@ export type CourseSectionCourseVersionIdOrderCompoundUniqueInput = {
 
 export type CourseSectionCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  courseId?: Prisma.SortOrder
   courseVersionId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
@@ -418,7 +386,6 @@ export type CourseSectionAvgOrderByAggregateInput = {
 
 export type CourseSectionMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  courseId?: Prisma.SortOrder
   courseVersionId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
@@ -429,7 +396,6 @@ export type CourseSectionMaxOrderByAggregateInput = {
 
 export type CourseSectionMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  courseId?: Prisma.SortOrder
   courseVersionId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
@@ -447,46 +413,14 @@ export type CourseSectionScalarRelationFilter = {
   isNot?: Prisma.CourseSectionWhereInput
 }
 
-export type CourseSectionCreateNestedManyWithoutCourseInput = {
-  create?: Prisma.XOR<Prisma.CourseSectionCreateWithoutCourseInput, Prisma.CourseSectionUncheckedCreateWithoutCourseInput> | Prisma.CourseSectionCreateWithoutCourseInput[] | Prisma.CourseSectionUncheckedCreateWithoutCourseInput[]
-  connectOrCreate?: Prisma.CourseSectionCreateOrConnectWithoutCourseInput | Prisma.CourseSectionCreateOrConnectWithoutCourseInput[]
-  createMany?: Prisma.CourseSectionCreateManyCourseInputEnvelope
-  connect?: Prisma.CourseSectionWhereUniqueInput | Prisma.CourseSectionWhereUniqueInput[]
+export type CourseSectionListRelationFilter = {
+  every?: Prisma.CourseSectionWhereInput
+  some?: Prisma.CourseSectionWhereInput
+  none?: Prisma.CourseSectionWhereInput
 }
 
-export type CourseSectionUncheckedCreateNestedManyWithoutCourseInput = {
-  create?: Prisma.XOR<Prisma.CourseSectionCreateWithoutCourseInput, Prisma.CourseSectionUncheckedCreateWithoutCourseInput> | Prisma.CourseSectionCreateWithoutCourseInput[] | Prisma.CourseSectionUncheckedCreateWithoutCourseInput[]
-  connectOrCreate?: Prisma.CourseSectionCreateOrConnectWithoutCourseInput | Prisma.CourseSectionCreateOrConnectWithoutCourseInput[]
-  createMany?: Prisma.CourseSectionCreateManyCourseInputEnvelope
-  connect?: Prisma.CourseSectionWhereUniqueInput | Prisma.CourseSectionWhereUniqueInput[]
-}
-
-export type CourseSectionUpdateManyWithoutCourseNestedInput = {
-  create?: Prisma.XOR<Prisma.CourseSectionCreateWithoutCourseInput, Prisma.CourseSectionUncheckedCreateWithoutCourseInput> | Prisma.CourseSectionCreateWithoutCourseInput[] | Prisma.CourseSectionUncheckedCreateWithoutCourseInput[]
-  connectOrCreate?: Prisma.CourseSectionCreateOrConnectWithoutCourseInput | Prisma.CourseSectionCreateOrConnectWithoutCourseInput[]
-  upsert?: Prisma.CourseSectionUpsertWithWhereUniqueWithoutCourseInput | Prisma.CourseSectionUpsertWithWhereUniqueWithoutCourseInput[]
-  createMany?: Prisma.CourseSectionCreateManyCourseInputEnvelope
-  set?: Prisma.CourseSectionWhereUniqueInput | Prisma.CourseSectionWhereUniqueInput[]
-  disconnect?: Prisma.CourseSectionWhereUniqueInput | Prisma.CourseSectionWhereUniqueInput[]
-  delete?: Prisma.CourseSectionWhereUniqueInput | Prisma.CourseSectionWhereUniqueInput[]
-  connect?: Prisma.CourseSectionWhereUniqueInput | Prisma.CourseSectionWhereUniqueInput[]
-  update?: Prisma.CourseSectionUpdateWithWhereUniqueWithoutCourseInput | Prisma.CourseSectionUpdateWithWhereUniqueWithoutCourseInput[]
-  updateMany?: Prisma.CourseSectionUpdateManyWithWhereWithoutCourseInput | Prisma.CourseSectionUpdateManyWithWhereWithoutCourseInput[]
-  deleteMany?: Prisma.CourseSectionScalarWhereInput | Prisma.CourseSectionScalarWhereInput[]
-}
-
-export type CourseSectionUncheckedUpdateManyWithoutCourseNestedInput = {
-  create?: Prisma.XOR<Prisma.CourseSectionCreateWithoutCourseInput, Prisma.CourseSectionUncheckedCreateWithoutCourseInput> | Prisma.CourseSectionCreateWithoutCourseInput[] | Prisma.CourseSectionUncheckedCreateWithoutCourseInput[]
-  connectOrCreate?: Prisma.CourseSectionCreateOrConnectWithoutCourseInput | Prisma.CourseSectionCreateOrConnectWithoutCourseInput[]
-  upsert?: Prisma.CourseSectionUpsertWithWhereUniqueWithoutCourseInput | Prisma.CourseSectionUpsertWithWhereUniqueWithoutCourseInput[]
-  createMany?: Prisma.CourseSectionCreateManyCourseInputEnvelope
-  set?: Prisma.CourseSectionWhereUniqueInput | Prisma.CourseSectionWhereUniqueInput[]
-  disconnect?: Prisma.CourseSectionWhereUniqueInput | Prisma.CourseSectionWhereUniqueInput[]
-  delete?: Prisma.CourseSectionWhereUniqueInput | Prisma.CourseSectionWhereUniqueInput[]
-  connect?: Prisma.CourseSectionWhereUniqueInput | Prisma.CourseSectionWhereUniqueInput[]
-  update?: Prisma.CourseSectionUpdateWithWhereUniqueWithoutCourseInput | Prisma.CourseSectionUpdateWithWhereUniqueWithoutCourseInput[]
-  updateMany?: Prisma.CourseSectionUpdateManyWithWhereWithoutCourseInput | Prisma.CourseSectionUpdateManyWithWhereWithoutCourseInput[]
-  deleteMany?: Prisma.CourseSectionScalarWhereInput | Prisma.CourseSectionScalarWhereInput[]
+export type CourseSectionOrderByRelationAggregateInput = {
+  _count?: Prisma.SortOrder
 }
 
 export type CourseSectionCreateNestedOneWithoutLessonsInput = {
@@ -545,68 +479,6 @@ export type CourseSectionUncheckedUpdateManyWithoutCourseVersionNestedInput = {
   deleteMany?: Prisma.CourseSectionScalarWhereInput | Prisma.CourseSectionScalarWhereInput[]
 }
 
-export type CourseSectionCreateWithoutCourseInput = {
-  id?: string
-  title: string
-  description?: string | null
-  order: number
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  courseVersion?: Prisma.CourseVersionCreateNestedOneWithoutSectionsInput
-  lessons?: Prisma.LessonCreateNestedManyWithoutSectionInput
-}
-
-export type CourseSectionUncheckedCreateWithoutCourseInput = {
-  id?: string
-  courseVersionId?: string | null
-  title: string
-  description?: string | null
-  order: number
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  lessons?: Prisma.LessonUncheckedCreateNestedManyWithoutSectionInput
-}
-
-export type CourseSectionCreateOrConnectWithoutCourseInput = {
-  where: Prisma.CourseSectionWhereUniqueInput
-  create: Prisma.XOR<Prisma.CourseSectionCreateWithoutCourseInput, Prisma.CourseSectionUncheckedCreateWithoutCourseInput>
-}
-
-export type CourseSectionCreateManyCourseInputEnvelope = {
-  data: Prisma.CourseSectionCreateManyCourseInput | Prisma.CourseSectionCreateManyCourseInput[]
-  skipDuplicates?: boolean
-}
-
-export type CourseSectionUpsertWithWhereUniqueWithoutCourseInput = {
-  where: Prisma.CourseSectionWhereUniqueInput
-  update: Prisma.XOR<Prisma.CourseSectionUpdateWithoutCourseInput, Prisma.CourseSectionUncheckedUpdateWithoutCourseInput>
-  create: Prisma.XOR<Prisma.CourseSectionCreateWithoutCourseInput, Prisma.CourseSectionUncheckedCreateWithoutCourseInput>
-}
-
-export type CourseSectionUpdateWithWhereUniqueWithoutCourseInput = {
-  where: Prisma.CourseSectionWhereUniqueInput
-  data: Prisma.XOR<Prisma.CourseSectionUpdateWithoutCourseInput, Prisma.CourseSectionUncheckedUpdateWithoutCourseInput>
-}
-
-export type CourseSectionUpdateManyWithWhereWithoutCourseInput = {
-  where: Prisma.CourseSectionScalarWhereInput
-  data: Prisma.XOR<Prisma.CourseSectionUpdateManyMutationInput, Prisma.CourseSectionUncheckedUpdateManyWithoutCourseInput>
-}
-
-export type CourseSectionScalarWhereInput = {
-  AND?: Prisma.CourseSectionScalarWhereInput | Prisma.CourseSectionScalarWhereInput[]
-  OR?: Prisma.CourseSectionScalarWhereInput[]
-  NOT?: Prisma.CourseSectionScalarWhereInput | Prisma.CourseSectionScalarWhereInput[]
-  id?: Prisma.StringFilter<"CourseSection"> | string
-  courseId?: Prisma.StringFilter<"CourseSection"> | string
-  courseVersionId?: Prisma.StringNullableFilter<"CourseSection"> | string | null
-  title?: Prisma.StringFilter<"CourseSection"> | string
-  description?: Prisma.StringNullableFilter<"CourseSection"> | string | null
-  order?: Prisma.IntFilter<"CourseSection"> | number
-  createdAt?: Prisma.DateTimeFilter<"CourseSection"> | Date | string
-  updatedAt?: Prisma.DateTimeFilter<"CourseSection"> | Date | string
-}
-
 export type CourseSectionCreateWithoutLessonsInput = {
   id?: string
   title: string
@@ -614,13 +486,11 @@ export type CourseSectionCreateWithoutLessonsInput = {
   order: number
   createdAt?: Date | string
   updatedAt?: Date | string
-  course: Prisma.CourseCreateNestedOneWithoutSectionsInput
   courseVersion?: Prisma.CourseVersionCreateNestedOneWithoutSectionsInput
 }
 
 export type CourseSectionUncheckedCreateWithoutLessonsInput = {
   id?: string
-  courseId: string
   courseVersionId?: string | null
   title: string
   description?: string | null
@@ -652,13 +522,11 @@ export type CourseSectionUpdateWithoutLessonsInput = {
   order?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  course?: Prisma.CourseUpdateOneRequiredWithoutSectionsNestedInput
   courseVersion?: Prisma.CourseVersionUpdateOneWithoutSectionsNestedInput
 }
 
 export type CourseSectionUncheckedUpdateWithoutLessonsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  courseId?: Prisma.StringFieldUpdateOperationsInput | string
   courseVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -674,13 +542,11 @@ export type CourseSectionCreateWithoutCourseVersionInput = {
   order: number
   createdAt?: Date | string
   updatedAt?: Date | string
-  course: Prisma.CourseCreateNestedOneWithoutSectionsInput
   lessons?: Prisma.LessonCreateNestedManyWithoutSectionInput
 }
 
 export type CourseSectionUncheckedCreateWithoutCourseVersionInput = {
   id?: string
-  courseId: string
   title: string
   description?: string | null
   order: number
@@ -715,51 +581,21 @@ export type CourseSectionUpdateManyWithWhereWithoutCourseVersionInput = {
   data: Prisma.XOR<Prisma.CourseSectionUpdateManyMutationInput, Prisma.CourseSectionUncheckedUpdateManyWithoutCourseVersionInput>
 }
 
-export type CourseSectionCreateManyCourseInput = {
-  id?: string
-  courseVersionId?: string | null
-  title: string
-  description?: string | null
-  order: number
-  createdAt?: Date | string
-  updatedAt?: Date | string
-}
-
-export type CourseSectionUpdateWithoutCourseInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  title?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  order?: Prisma.IntFieldUpdateOperationsInput | number
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  courseVersion?: Prisma.CourseVersionUpdateOneWithoutSectionsNestedInput
-  lessons?: Prisma.LessonUpdateManyWithoutSectionNestedInput
-}
-
-export type CourseSectionUncheckedUpdateWithoutCourseInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  courseVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  title?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  order?: Prisma.IntFieldUpdateOperationsInput | number
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  lessons?: Prisma.LessonUncheckedUpdateManyWithoutSectionNestedInput
-}
-
-export type CourseSectionUncheckedUpdateManyWithoutCourseInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  courseVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  title?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  order?: Prisma.IntFieldUpdateOperationsInput | number
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+export type CourseSectionScalarWhereInput = {
+  AND?: Prisma.CourseSectionScalarWhereInput | Prisma.CourseSectionScalarWhereInput[]
+  OR?: Prisma.CourseSectionScalarWhereInput[]
+  NOT?: Prisma.CourseSectionScalarWhereInput | Prisma.CourseSectionScalarWhereInput[]
+  id?: Prisma.StringFilter<"CourseSection"> | string
+  courseVersionId?: Prisma.StringNullableFilter<"CourseSection"> | string | null
+  title?: Prisma.StringFilter<"CourseSection"> | string
+  description?: Prisma.StringNullableFilter<"CourseSection"> | string | null
+  order?: Prisma.IntFilter<"CourseSection"> | number
+  createdAt?: Prisma.DateTimeFilter<"CourseSection"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"CourseSection"> | Date | string
 }
 
 export type CourseSectionCreateManyCourseVersionInput = {
   id?: string
-  courseId: string
   title: string
   description?: string | null
   order: number
@@ -774,13 +610,11 @@ export type CourseSectionUpdateWithoutCourseVersionInput = {
   order?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  course?: Prisma.CourseUpdateOneRequiredWithoutSectionsNestedInput
   lessons?: Prisma.LessonUpdateManyWithoutSectionNestedInput
 }
 
 export type CourseSectionUncheckedUpdateWithoutCourseVersionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  courseId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   order?: Prisma.IntFieldUpdateOperationsInput | number
@@ -791,7 +625,6 @@ export type CourseSectionUncheckedUpdateWithoutCourseVersionInput = {
 
 export type CourseSectionUncheckedUpdateManyWithoutCourseVersionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  courseId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   order?: Prisma.IntFieldUpdateOperationsInput | number
@@ -832,14 +665,12 @@ export type CourseSectionCountOutputTypeCountLessonsArgs<ExtArgs extends runtime
 
 export type CourseSectionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  courseId?: boolean
   courseVersionId?: boolean
   title?: boolean
   description?: boolean
   order?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  course?: boolean | Prisma.CourseDefaultArgs<ExtArgs>
   courseVersion?: boolean | Prisma.CourseSection$courseVersionArgs<ExtArgs>
   lessons?: boolean | Prisma.CourseSection$lessonsArgs<ExtArgs>
   _count?: boolean | Prisma.CourseSectionCountOutputTypeDefaultArgs<ExtArgs>
@@ -847,33 +678,28 @@ export type CourseSectionSelect<ExtArgs extends runtime.Types.Extensions.Interna
 
 export type CourseSectionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  courseId?: boolean
   courseVersionId?: boolean
   title?: boolean
   description?: boolean
   order?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  course?: boolean | Prisma.CourseDefaultArgs<ExtArgs>
   courseVersion?: boolean | Prisma.CourseSection$courseVersionArgs<ExtArgs>
 }, ExtArgs["result"]["courseSection"]>
 
 export type CourseSectionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  courseId?: boolean
   courseVersionId?: boolean
   title?: boolean
   description?: boolean
   order?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  course?: boolean | Prisma.CourseDefaultArgs<ExtArgs>
   courseVersion?: boolean | Prisma.CourseSection$courseVersionArgs<ExtArgs>
 }, ExtArgs["result"]["courseSection"]>
 
 export type CourseSectionSelectScalar = {
   id?: boolean
-  courseId?: boolean
   courseVersionId?: boolean
   title?: boolean
   description?: boolean
@@ -882,32 +708,27 @@ export type CourseSectionSelectScalar = {
   updatedAt?: boolean
 }
 
-export type CourseSectionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "courseId" | "courseVersionId" | "title" | "description" | "order" | "createdAt" | "updatedAt", ExtArgs["result"]["courseSection"]>
+export type CourseSectionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "courseVersionId" | "title" | "description" | "order" | "createdAt" | "updatedAt", ExtArgs["result"]["courseSection"]>
 export type CourseSectionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  course?: boolean | Prisma.CourseDefaultArgs<ExtArgs>
   courseVersion?: boolean | Prisma.CourseSection$courseVersionArgs<ExtArgs>
   lessons?: boolean | Prisma.CourseSection$lessonsArgs<ExtArgs>
   _count?: boolean | Prisma.CourseSectionCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type CourseSectionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  course?: boolean | Prisma.CourseDefaultArgs<ExtArgs>
   courseVersion?: boolean | Prisma.CourseSection$courseVersionArgs<ExtArgs>
 }
 export type CourseSectionIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  course?: boolean | Prisma.CourseDefaultArgs<ExtArgs>
   courseVersion?: boolean | Prisma.CourseSection$courseVersionArgs<ExtArgs>
 }
 
 export type $CourseSectionPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "CourseSection"
   objects: {
-    course: Prisma.$CoursePayload<ExtArgs>
     courseVersion: Prisma.$CourseVersionPayload<ExtArgs> | null
     lessons: Prisma.$LessonPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
-    courseId: string
     courseVersionId: string | null
     title: string
     description: string | null
@@ -1308,7 +1129,6 @@ readonly fields: CourseSectionFieldRefs;
  */
 export interface Prisma__CourseSectionClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  course<T extends Prisma.CourseDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CourseDefaultArgs<ExtArgs>>): Prisma.Prisma__CourseClient<runtime.Types.Result.GetResult<Prisma.$CoursePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   courseVersion<T extends Prisma.CourseSection$courseVersionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CourseSection$courseVersionArgs<ExtArgs>>): Prisma.Prisma__CourseVersionClient<runtime.Types.Result.GetResult<Prisma.$CourseVersionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   lessons<T extends Prisma.CourseSection$lessonsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CourseSection$lessonsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LessonPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
@@ -1341,7 +1161,6 @@ export interface Prisma__CourseSectionClient<T, Null = never, ExtArgs extends ru
  */
 export interface CourseSectionFieldRefs {
   readonly id: Prisma.FieldRef<"CourseSection", 'String'>
-  readonly courseId: Prisma.FieldRef<"CourseSection", 'String'>
   readonly courseVersionId: Prisma.FieldRef<"CourseSection", 'String'>
   readonly title: Prisma.FieldRef<"CourseSection", 'String'>
   readonly description: Prisma.FieldRef<"CourseSection", 'String'>

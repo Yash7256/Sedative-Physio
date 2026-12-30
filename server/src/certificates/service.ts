@@ -67,7 +67,7 @@ async function evaluateRecordedEligibility(userId: string, enrollmentId: string)
   const lessons = await prisma.lesson.findMany({
     where: {
       section: { courseVersionId: versionId },
-      OR: [{ isPublished: true }, { status: "PUBLISHED" }],
+      status: "PUBLISHED",
     },
     select: { id: true },
   })

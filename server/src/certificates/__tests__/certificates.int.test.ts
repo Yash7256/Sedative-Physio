@@ -11,7 +11,7 @@ const learning = await import("../../learning/service.js")
 const certs = await import("../service.js")
 
 async function truncate() {
-  await prisma.$executeRaw`TRUNCATE TABLE "Certificate", "CertificateTemplate", "SubmissionReview", "Submission", "Assignment", "QuizAnswer", "QuizAttempt", "QuizOption", "Question", "Quiz", "SessionAttendance", "LiveSession", "BatchEnrollment", "CourseBatch", "LessonProgress", "LearningActivity", "Enrollment", "CourseEnrollment", "Lesson", "CourseSection", "CourseVersion", "Course", "Tutor", "User" CASCADE`
+  await prisma.$executeRaw`TRUNCATE TABLE "Certificate", "CertificateTemplate", "SubmissionReview", "Submission", "Assignment", "QuizAnswer", "QuizAttempt", "QuizOption", "Question", "Quiz", "SessionAttendance", "LiveSession", "BatchEnrollment", "CourseBatch", "LessonProgress", "LearningActivity", "CourseEnrollment", "Lesson", "CourseSection", "CourseVersion", "Course", "Tutor", "User" CASCADE`
 }
 
 beforeEach(async () => {
@@ -20,15 +20,15 @@ beforeEach(async () => {
 
 async function makeCourseWithLesson() {
   const course = await prisma.course.create({
-    data: { title: "Cardio", slug: "cardio-p6", price: 0, isFree: true, isPublished: true, status: "PUBLISHED" },
+    data: { title: "Cardio", slug: "cardio-p6", status: "PUBLISHED" },
   })
   const version = await catalogue.createCourseVersion(course.id, {})
   await catalogue.publishCourseVersion(version.id)
   const section = await prisma.courseSection.create({
-    data: { courseId: course.id, courseVersionId: version.id, title: "Week 1", order: 1 },
+    data: { courseVersionId: version.id, title: "Week 1", order: 1 },
   })
   const lesson = await prisma.lesson.create({
-    data: { sectionId: section.id, title: "L1", slug: "l1", type: "VIDEO", order: 1, isPublished: true, status: "PUBLISHED" },
+    data: { sectionId: section.id, title: "L1", slug: "l1", type: "VIDEO", order: 1, status: "PUBLISHED" },
   })
   return { course, version, section, lesson }
 }
@@ -62,7 +62,7 @@ describe("templates and issuance", () => {
     await learning.upsertLessonProgress(user.id, lesson.id, { markComplete: true })
 
     const cert = await certs.issueCertificate({ userId: user.id, courseEnrollmentId: enrollment.id, templateId: template.id })
-    expect(cert).toMatchObject({ courseId: course.id, courseVersionId: version.id, revokedAt: null })
+    expect(cert).toMatchObject({ courseVersionId: version.id, revokedAt: null })
     expect(cert.certificateNumber).toMatch(/^CERT-/)
     expect(cert.verificationId.length).toBeGreaterThan(10)
   })
@@ -126,7 +126,7 @@ describe("verification and revocation", () => {
     const { course, cert } = await issuedCertificate()
     await prisma.course.update({
       where: { id: course.id },
-      data: { status: "ARCHIVED", archivedAt: new Date(), isPublished: false },
+      data: { status: "ARCHIVED", archivedAt: new Date() },
     })
 
     const view = await certs.verifyCertificate(cert.verificationId)

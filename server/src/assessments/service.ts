@@ -11,10 +11,10 @@ import { prisma } from "../lib/prisma.js"
 async function assertVersionAccess(userId: string, courseVersionId: string) {
   const version = await prisma.courseVersion.findUnique({
     where: { id: courseVersionId },
-    include: { course: { select: { id: true, isPublished: true, status: true } } },
+    include: { course: { select: { id: true, status: true } } },
   })
   if (!version) throw new NotFoundError("Course version not found.")
-  if (!version.course.isPublished || version.course.status === "ARCHIVED") {
+  if (version.course.status !== "PUBLISHED") {
     throw new ForbiddenError("This course is not available.")
   }
   const enrollment = await prisma.courseEnrollment.findFirst({

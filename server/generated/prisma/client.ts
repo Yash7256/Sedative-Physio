@@ -167,11 +167,6 @@ export type PaymentWebhookEvent = Prisma.PaymentWebhookEventModel
  */
 export type CourseEnrollment = Prisma.CourseEnrollmentModel
 /**
- * Model Enrollment
- * 
- */
-export type Enrollment = Prisma.EnrollmentModel
-/**
  * Model CourseBatch
  * 
  */

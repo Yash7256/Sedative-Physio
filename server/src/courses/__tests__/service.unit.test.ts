@@ -5,8 +5,10 @@ import { decodeCursor, DEFAULT_PAGE_SIZE } from "../../lib/pagination.js"
 
 const prismaMock = vi.hoisted(() => ({
   course: { findMany: vi.fn(), findFirst: vi.fn() },
-  // No active version by default: legacy courses keep serving all sections.
+  // No published version by default: detail falls back to the earliest
+  // version lookup (also null here), yielding no sections.
   courseVersion: { findFirst: vi.fn().mockResolvedValue(null) },
+  courseSection: { findMany: vi.fn().mockResolvedValue([]) },
 }))
 
 vi.mock("../../lib/prisma.js", () => ({ prisma: prismaMock }))
@@ -23,13 +25,14 @@ const createdAt = new Date("2026-01-01T00:00:00.000Z")
 const rows = (count: number) => Array.from({ length: count }, (_, index) => ({
   id: `c${index + 1}`,
   createdAt,
-  isFree: true,
-  price: 0,
+  prices: [{ amountMinor: 0 }],
 }))
 
 beforeEach(() => {
   prismaMock.course.findMany.mockReset()
   prismaMock.course.findFirst.mockReset()
+  prismaMock.courseVersion.findFirst.mockResolvedValue(null)
+  prismaMock.courseSection.findMany.mockResolvedValue([])
 })
 
 describe("listCourses cursor pagination", () => {
@@ -39,7 +42,7 @@ describe("listCourses cursor pagination", () => {
     const page = await listCourses({ limit: DEFAULT_PAGE_SIZE, cursorId: null })
 
     expect(prismaMock.course.findMany).toHaveBeenCalledWith(expect.objectContaining({
-      where: { isPublished: true },
+      where: { status: "PUBLISHED" },
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
       take: DEFAULT_PAGE_SIZE + 1,
     }))
@@ -60,7 +63,7 @@ describe("listCourses cursor pagination", () => {
     expect(prismaMock.course.findFirst).not.toHaveBeenCalled()
     expect(prismaMock.course.findMany).toHaveBeenCalledWith(expect.objectContaining({
       where: {
-        isPublished: true,
+        status: "PUBLISHED",
         OR: [
           { createdAt: { lt: createdAt } },
           { createdAt, id: { lt: "cursor-course" } },
@@ -79,12 +82,12 @@ describe("listCourses cursor pagination", () => {
     const page = await listCourses({ limit: DEFAULT_PAGE_SIZE, cursorId: "legacy-course" })
 
     expect(prismaMock.course.findFirst).toHaveBeenCalledWith({
-      where: { id: "legacy-course", isPublished: true },
+      where: { id: "legacy-course", status: "PUBLISHED" },
       select: { createdAt: true },
     })
     expect(prismaMock.course.findMany).toHaveBeenCalledWith(expect.objectContaining({
       where: {
-        isPublished: true,
+        status: "PUBLISHED",
         OR: [
           { createdAt: { lt: createdAt } },
           { createdAt, id: { lt: "legacy-course" } },
@@ -103,7 +106,7 @@ describe("listCourses cursor pagination", () => {
   })
 
   it("refuses to publish a course with inconsistent pricing", async () => {
-    prismaMock.course.findMany.mockResolvedValue([{ id: "bad", isFree: true, price: 500 }])
+    prismaMock.course.findMany.mockResolvedValue([{ id: "bad", prices: [{ amountMinor: -5 }] }])
 
     await expect(listCourses({ limit: 12, cursorId: null })).rejects.toBeInstanceOf(ConflictError)
   })
@@ -152,24 +155,24 @@ describe("getCourseBySlug payload bounds", () => {
       language: "English",
       estimatedHours: null,
       highlights: [],
-      price: 0,
-      isFree: true,
+      prices: [{ amountMinor: 0 }],
       tutor: null,
-      sections,
     })
+    prismaMock.courseVersion.findFirst.mockResolvedValue({ id: "v1" })
+    prismaMock.courseSection.findMany.mockResolvedValue(sections)
 
     const detail = await getCourseBySlug("course")
 
     expect(prismaMock.course.findFirst).toHaveBeenCalledWith(expect.objectContaining({
+      where: { slug: "course", status: "PUBLISHED" },
+    }))
+    expect(prismaMock.courseSection.findMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: { courseVersionId: "v1" },
+      take: MAX_DETAIL_SECTIONS,
       select: expect.objectContaining({
-        sections: expect.objectContaining({
-          take: MAX_DETAIL_SECTIONS,
-          select: expect.objectContaining({
-            lessons: expect.objectContaining({
-              where: { isPublished: true },
-              take: MAX_DETAIL_LESSONS_PER_SECTION,
-            }),
-          }),
+        lessons: expect.objectContaining({
+          where: { status: "PUBLISHED" },
+          take: MAX_DETAIL_LESSONS_PER_SECTION,
         }),
       }),
     }))

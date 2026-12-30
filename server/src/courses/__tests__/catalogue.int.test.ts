@@ -26,9 +26,7 @@ async function makeCourse(overrides: Record<string, unknown> = {}) {
       title: "Cardio Basics",
       slug: "cardio-basics",
       shortDescription: "Heart foundations",
-      price: 49900,
-      isFree: false,
-      isPublished: true,
+      
       ...overrides,
     },
   })
@@ -64,21 +62,20 @@ describe("course versions", () => {
     const course = await makeCourse()
     const v1 = await catalogue.createCourseVersion(course.id, {})
     const v2 = await catalogue.createCourseVersion(course.id, {})
-    await prisma.courseSection.create({ data: { courseId: course.id, courseVersionId: v1.id, title: "A", order: 1 } })
+    await prisma.courseSection.create({ data: { courseVersionId: v1.id, title: "A", order: 1 } })
 
     await expect(
-      prisma.courseSection.create({ data: { courseId: course.id, courseVersionId: v1.id, title: "dup", order: 1 } }),
+      prisma.courseSection.create({ data: { courseVersionId: v1.id, title: "dup", order: 1 } }),
     ).rejects.toMatchObject({ code: "P2002" })
     // Same order under a different version is a different curriculum slot.
     await expect(
-      prisma.courseSection.create({ data: { courseId: course.id, courseVersionId: v2.id, title: "B", order: 1 } }),
+      prisma.courseSection.create({ data: { courseVersionId: v2.id, title: "B", order: 1 } }),
     ).resolves.toBeTruthy()
   })
 
   it("7: lesson order is unique per section", async () => {
-    const course = await makeCourse()
     const section = await prisma.courseSection.create({
-      data: { courseId: course.id, title: "S", order: 1 },
+      data: { title: "S", order: 1 },
     })
     await prisma.lesson.create({
       data: { sectionId: section.id, title: "L1", slug: "l1", type: "VIDEO", order: 1 },
@@ -124,24 +121,21 @@ describe("instructors, categories, prerequisites", () => {
 })
 
 describe("backfill of legacy catalogue rows", () => {
-  it("11-12: initial version, section links, price and instructor are backfilled; lesson ids preserved", async () => {
+  it("11-12: initial version and instructor link are backfilled; existing price and lesson ids preserved", async () => {
     const tutor = await prisma.tutor.create({ data: { name: "Dr. Rao" } })
     const course = await prisma.course.create({
       data: {
         title: "Legacy Course",
         slug: "legacy-course",
         shortDescription: "pre-versioning row",
-        price: 19900,
-        isFree: false,
-        isPublished: true,
+        status: "PUBLISHED",
         tutorId: tutor.id,
       },
     })
-    const section = await prisma.courseSection.create({
-      data: { courseId: course.id, title: "Foundations", order: 1 },
-    })
-    const lesson = await prisma.lesson.create({
-      data: { sectionId: section.id, title: "Intro", slug: "intro", type: "VIDEO", order: 1, isPublished: true },
+    // Price row as created by the P1 expand backfill (legacy paise source
+    // no longer exists post-contract; backfill must preserve, not duplicate).
+    await prisma.coursePrice.create({
+      data: { courseId: course.id, amountMinor: 19900, currency: "INR", isActive: true },
     })
 
     const counts = await catalogue.backfillCourseCatalogue()
@@ -151,23 +145,27 @@ describe("backfill of legacy catalogue rows", () => {
     expect(version.versionNumber).toBe(1)
     expect(version.status).toBe("PUBLISHED")
 
-    const sectionAfter = await prisma.courseSection.findUniqueOrThrow({ where: { id: section.id } })
-    expect(sectionAfter.courseVersionId).toBe(version.id)
-
-    const lessonAfter = await prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } })
-    expect(lessonAfter.sectionId).toBe(section.id)
-    expect(lessonAfter.status).toBe("PUBLISHED")
+    const section = await prisma.courseSection.create({
+      data: { courseVersionId: version.id, title: "Foundations", order: 1 },
+    })
+    const lesson = await prisma.lesson.create({
+      data: { sectionId: section.id, title: "Intro", slug: "intro", type: "VIDEO", order: 1, status: "PUBLISHED" },
+    })
 
     const price = await prisma.coursePrice.findFirstOrThrow({ where: { courseId: course.id, isActive: true } })
     expect(price.amountMinor).toBe(19900)
+    expect(await prisma.coursePrice.count({ where: { courseId: course.id, isActive: true } })).toBe(1)
 
     const link = await prisma.courseInstructor.findFirst({ where: { courseId: course.id, instructorId: tutor.id } })
     expect(link).not.toBeNull()
 
-    // Idempotent: a second pass changes nothing.
+    // Idempotent: a second pass changes nothing and preserves lesson IDs.
     const again = await catalogue.backfillCourseCatalogue()
     expect(again.coursesVersioned).toBe(0)
     expect(await prisma.courseVersion.count({ where: { courseId: course.id } })).toBe(1)
+    const lessonAfter = await prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } })
+    expect(lessonAfter.sectionId).toBe(section.id)
+    expect(lessonAfter.status).toBe("PUBLISHED")
   })
 })
 
@@ -176,10 +174,10 @@ describe("public catalogue compatibility", () => {
     const course = await makeCourse()
     const v1 = await catalogue.createCourseVersion(course.id, {})
     const v2 = await catalogue.createCourseVersion(course.id, {})
-    await prisma.courseSection.create({ data: { courseId: course.id, courseVersionId: v1.id, title: "Old section", order: 1 } })
-    const s2 = await prisma.courseSection.create({ data: { courseId: course.id, courseVersionId: v2.id, title: "New section", order: 1 } })
+    await prisma.courseSection.create({ data: { courseVersionId: v1.id, title: "Old section", order: 1 } })
+    const s2 = await prisma.courseSection.create({ data: { courseVersionId: v2.id, title: "New section", order: 1 } })
     await prisma.lesson.create({
-      data: { sectionId: s2.id, title: "New lesson", slug: "new-lesson", type: "VIDEO", order: 1, isPublished: true },
+      data: { sectionId: s2.id, title: "New lesson", slug: "new-lesson", type: "VIDEO", order: 1 },
     })
     await catalogue.publishCourseVersion(v1.id)
     await catalogue.publishCourseVersion(v2.id)
@@ -189,7 +187,7 @@ describe("public catalogue compatibility", () => {
   })
 
   it("14: draft courses are not exposed publicly", async () => {
-    await makeCourse({ slug: "draft-course", isPublished: false })
+    await makeCourse({ slug: "draft-course" })
 
     expect(await getCourseBySlug("draft-course")).toBeNull()
     const page = await listCourses()

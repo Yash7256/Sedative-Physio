@@ -12,7 +12,7 @@ const orderFindMany = vi.fn()
 vi.mock("../../lib/prisma.js", () => ({
   prisma: {
     user: { findFirst: (...args: unknown[]) => userFindFirst(...args) },
-    enrollment: { findMany: (...args: unknown[]) => enrollmentFindMany(...args) },
+    courseEnrollment: { findMany: (...args: unknown[]) => enrollmentFindMany(...args) },
     order: { findMany: (...args: unknown[]) => orderFindMany(...args) },
   },
 }))
@@ -77,13 +77,15 @@ describe("resolveLocalUserId", () => {
 })
 
 describe("getUserEnrollments", () => {
-  it("queries by the local id, which is what Enrollment.userId references", async () => {
+  it("queries by the local id, which is what CourseEnrollment.userId references", async () => {
     await expect(getUserEnrollments(LOCAL_ID)).resolves.toEqual(["course_a"])
 
-    expect(enrollmentFindMany).toHaveBeenCalledWith({
-      where: { userId: LOCAL_ID },
-      select: { courseId: true },
-    })
+    expect(enrollmentFindMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ userId: LOCAL_ID, status: "ACTIVE" }),
+        select: { courseId: true },
+      }),
+    )
   })
 
   it("returns nothing rather than querying for a falsy id", async () => {
@@ -100,8 +102,18 @@ describe("getUserOrders", () => {
         amount: 49900,
         currency: "INR",
         status: "PAID",
-        courseIds: ["course_a"],
         createdAt: new Date("2026-01-02T03:04:05.000Z"),
+        items: [
+          {
+            id: "item_1",
+            itemType: "RECORDED_COURSE",
+            courseId: "course_a",
+            batchId: null,
+            productTitleSnapshot: "Course A",
+            unitPriceMinor: 49900,
+            lineTotalMinor: 49900,
+          },
+        ],
       },
     ])
 
@@ -120,7 +132,17 @@ describe("getUserOrders", () => {
         currency: "INR",
         status: "PAID",
         courseIds: ["course_a"],
-        items: [],
+        items: [
+          {
+            id: "item_1",
+            itemType: "RECORDED_COURSE",
+            courseId: "course_a",
+            batchId: null,
+            productTitleSnapshot: "Course A",
+            unitPriceMinor: 49900,
+            lineTotalMinor: 49900,
+          },
+        ],
         // Serialised here so the route never hands a Date to JSON, which would
         // become an ISO string only some clients know to parse back.
         createdAt: "2026-01-02T03:04:05.000Z",

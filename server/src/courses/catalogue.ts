@@ -66,7 +66,7 @@ export async function publishCourseVersion(versionId: string) {
     })
     await tx.course.update({
       where: { id: version.courseId },
-      data: { isPublished: true, status: "PUBLISHED" },
+      data: { status: "PUBLISHED" },
     })
     return published
   })
@@ -190,24 +190,24 @@ export async function setCoursePrice(courseId: string, amountMinor: number, curr
     const created = await tx.coursePrice.create({
       data: { courseId, amountMinor, currency, isActive: true, effectiveFrom: now },
     })
-    await tx.course.update({
-      where: { id: courseId },
-      data: { price: amountMinor, isFree: amountMinor === 0 },
-    })
     return created
   })
 }
 
 /**
  * TS mirror of the migration backfill (idempotent): every course lacking a
- * version 1 gets one (published iff the course is), unlinked sections are
- * attached to it, lesson/course lifecycle statuses are mirrored, and
- * instructor/price rows are created from the legacy relations where
- * missing. Returns counts of courses newly versioned in this pass.
+ * version 1 gets one (published iff the course status is PUBLISHED), and
+ * instructor/price rows are created where missing. Section linking was a
+ * one-time expand step (P1 migration, before the P7 contract removed
+ * `CourseSection.courseId`) and is intentionally not repeated here.
+ * Returns counts of courses newly versioned in this pass.
  */
 export async function backfillCourseCatalogue(): Promise<{ coursesVersioned: number }> {
   const courses = await prisma.course.findMany({
-    select: { id: true, title: true, shortDescription: true, isPublished: true, createdAt: true, tutorId: true, price: true },
+    select: {
+      id: true, title: true, shortDescription: true, status: true, createdAt: true, tutorId: true,
+      prices: { where: { isActive: true }, take: 1, select: { amountMinor: true } },
+    },
   })
 
   let coursesVersioned = 0
@@ -225,18 +225,9 @@ export async function backfillCourseCatalogue(): Promise<{ coursesVersioned: num
           versionNumber: 1,
           titleSnapshot: course.title,
           descriptionSnapshot: course.shortDescription,
-          status: course.isPublished ? "PUBLISHED" : "DRAFT",
-          publishedAt: course.isPublished ? course.createdAt : null,
+          status: course.status === "PUBLISHED" ? "PUBLISHED" : "DRAFT",
+          publishedAt: course.status === "PUBLISHED" ? course.createdAt : null,
         },
-      })
-
-      await tx.courseSection.updateMany({
-        where: { courseId: course.id, courseVersionId: null },
-        data: { courseVersionId: created.id },
-      })
-      await tx.course.update({
-        where: { id: course.id },
-        data: { status: course.isPublished ? "PUBLISHED" : "DRAFT" },
       })
 
       if (course.tutorId) {
@@ -255,7 +246,7 @@ export async function backfillCourseCatalogue(): Promise<{ coursesVersioned: num
         await tx.coursePrice.create({
           data: {
             courseId: course.id,
-            amountMinor: course.price,
+            amountMinor: course.prices[0]?.amountMinor ?? 0,
             currency: "INR",
             isActive: true,
             effectiveFrom: course.createdAt,
@@ -267,10 +258,6 @@ export async function backfillCourseCatalogue(): Promise<{ coursesVersioned: num
     })
     if (version) coursesVersioned += 1
   }
-
-  // Lesson status mirror (idempotent, independent of version creation):
-  // unpublished lessons stay DRAFT; published lessons become PUBLISHED.
-  await prisma.lesson.updateMany({ where: { isPublished: true }, data: { status: "PUBLISHED" } })
 
   return { coursesVersioned }
 }

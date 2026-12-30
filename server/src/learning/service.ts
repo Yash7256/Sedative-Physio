@@ -20,22 +20,27 @@ async function loadLessonForAccess(lessonId: string) {
   const lesson = await prisma.lesson.findUnique({
     where: { id: lessonId },
     include: {
-      section: { include: { course: { select: { id: true, isPublished: true, status: true } } } },
+      section: {
+        include: {
+          courseVersion: { include: { course: { select: { id: true, status: true } } } },
+        },
+      },
     },
   })
   if (!lesson) throw new NotFoundError("Lesson not found.")
   return lesson
 }
 
-function isLessonPublished(lesson: { isPublished: boolean; status: string }): boolean {
-  return lesson.status !== "ARCHIVED" && (lesson.isPublished || lesson.status === "PUBLISHED")
+function isLessonPublished(lesson: { status: string }): boolean {
+  return lesson.status === "PUBLISHED"
 }
 
 export async function assertLessonAccess(userId: string | null, lessonId: string) {
   const lesson = await loadLessonForAccess(lessonId)
-  const course = lesson.section.course
+  const course = lesson.section.courseVersion?.course
+  if (!course) throw new ForbiddenError("This lesson is not available.")
 
-  if (!course.isPublished || course.status === "ARCHIVED") {
+  if (course.status !== "PUBLISHED") {
     throw new ForbiddenError("This course is not available.")
   }
   if (!isLessonPublished(lesson)) {
@@ -133,7 +138,7 @@ export async function upsertLessonProgress(userId: string, lessonId: string, inp
     await tx.learningActivity.create({
       data: {
         userId,
-        courseId: lesson.section.courseId,
+        courseId: lesson.section.courseVersion?.courseId ?? null,
         lessonId,
         activityType: input.markComplete ? "LESSON_COMPLETED" : "LESSON_PROGRESS_UPDATED",
         metadata: { progressPercent: nextPercent, lastPositionSeconds: nextPosition },
@@ -175,8 +180,8 @@ export async function getCourseProgress(userId: string, courseId: string) {
 
   const lessons = await prisma.lesson.findMany({
     where: {
-      section: { courseId, ...(versionId ? { courseVersionId: versionId } : {}) },
-      OR: [{ isPublished: true }, { status: "PUBLISHED" }],
+      section: { courseVersion: { courseId }, ...(versionId ? { courseVersionId: versionId } : {}) },
+      status: "PUBLISHED",
     },
     select: { id: true },
   })
@@ -247,7 +252,7 @@ export async function createLessonAsset(lessonId: string, input: CreateLessonAss
 export async function getLessonAssetDownload(assetId: string, userId: string | null) {
   const asset = await prisma.lessonAsset.findUnique({
     where: { id: assetId },
-    include: { lesson: { select: { id: true, isPreview: true, isPublished: true, status: true } } },
+    include: { lesson: { select: { id: true, isPreview: true, status: true } } },
   })
   if (!asset) throw new NotFoundError("Asset not found.")
 

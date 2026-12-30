@@ -215,7 +215,6 @@ export type UserWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
   orders?: Prisma.OrderListRelationFilter
-  enrollments?: Prisma.EnrollmentListRelationFilter
   courseEnrollments?: Prisma.CourseEnrollmentListRelationFilter
   batchEnrollments?: Prisma.BatchEnrollmentListRelationFilter
   sessionAttendance?: Prisma.SessionAttendanceListRelationFilter
@@ -238,7 +237,6 @@ export type UserOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   orders?: Prisma.OrderOrderByRelationAggregateInput
-  enrollments?: Prisma.EnrollmentOrderByRelationAggregateInput
   courseEnrollments?: Prisma.CourseEnrollmentOrderByRelationAggregateInput
   batchEnrollments?: Prisma.BatchEnrollmentOrderByRelationAggregateInput
   sessionAttendance?: Prisma.SessionAttendanceOrderByRelationAggregateInput
@@ -264,7 +262,6 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
   orders?: Prisma.OrderListRelationFilter
-  enrollments?: Prisma.EnrollmentListRelationFilter
   courseEnrollments?: Prisma.CourseEnrollmentListRelationFilter
   batchEnrollments?: Prisma.BatchEnrollmentListRelationFilter
   sessionAttendance?: Prisma.SessionAttendanceListRelationFilter
@@ -317,7 +314,6 @@ export type UserCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   orders?: Prisma.OrderCreateNestedManyWithoutUserInput
-  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutUserInput
   courseEnrollments?: Prisma.CourseEnrollmentCreateNestedManyWithoutUserInput
   batchEnrollments?: Prisma.BatchEnrollmentCreateNestedManyWithoutUserInput
   sessionAttendance?: Prisma.SessionAttendanceCreateNestedManyWithoutUserInput
@@ -340,7 +336,6 @@ export type UserUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutUserInput
-  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutUserInput
   courseEnrollments?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutUserInput
   batchEnrollments?: Prisma.BatchEnrollmentUncheckedCreateNestedManyWithoutUserInput
   sessionAttendance?: Prisma.SessionAttendanceUncheckedCreateNestedManyWithoutUserInput
@@ -363,7 +358,6 @@ export type UserUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orders?: Prisma.OrderUpdateManyWithoutUserNestedInput
-  enrollments?: Prisma.EnrollmentUpdateManyWithoutUserNestedInput
   courseEnrollments?: Prisma.CourseEnrollmentUpdateManyWithoutUserNestedInput
   batchEnrollments?: Prisma.BatchEnrollmentUpdateManyWithoutUserNestedInput
   sessionAttendance?: Prisma.SessionAttendanceUpdateManyWithoutUserNestedInput
@@ -386,7 +380,6 @@ export type UserUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orders?: Prisma.OrderUncheckedUpdateManyWithoutUserNestedInput
-  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutUserNestedInput
   courseEnrollments?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   batchEnrollments?: Prisma.BatchEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   sessionAttendance?: Prisma.SessionAttendanceUncheckedUpdateManyWithoutUserNestedInput
@@ -542,20 +535,6 @@ export type UserUpdateOneRequiredWithoutCourseEnrollmentsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCourseEnrollmentsInput, Prisma.UserUpdateWithoutCourseEnrollmentsInput>, Prisma.UserUncheckedUpdateWithoutCourseEnrollmentsInput>
 }
 
-export type UserCreateNestedOneWithoutEnrollmentsInput = {
-  create?: Prisma.XOR<Prisma.UserCreateWithoutEnrollmentsInput, Prisma.UserUncheckedCreateWithoutEnrollmentsInput>
-  connectOrCreate?: Prisma.UserCreateOrConnectWithoutEnrollmentsInput
-  connect?: Prisma.UserWhereUniqueInput
-}
-
-export type UserUpdateOneRequiredWithoutEnrollmentsNestedInput = {
-  create?: Prisma.XOR<Prisma.UserCreateWithoutEnrollmentsInput, Prisma.UserUncheckedCreateWithoutEnrollmentsInput>
-  connectOrCreate?: Prisma.UserCreateOrConnectWithoutEnrollmentsInput
-  upsert?: Prisma.UserUpsertWithoutEnrollmentsInput
-  connect?: Prisma.UserWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutEnrollmentsInput, Prisma.UserUpdateWithoutEnrollmentsInput>, Prisma.UserUncheckedUpdateWithoutEnrollmentsInput>
-}
-
 export type UserCreateNestedOneWithoutBatchEnrollmentsInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutBatchEnrollmentsInput, Prisma.UserUncheckedCreateWithoutBatchEnrollmentsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutBatchEnrollmentsInput
@@ -665,7 +644,6 @@ export type UserCreateWithoutAuthAuditLogsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   orders?: Prisma.OrderCreateNestedManyWithoutUserInput
-  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutUserInput
   courseEnrollments?: Prisma.CourseEnrollmentCreateNestedManyWithoutUserInput
   batchEnrollments?: Prisma.BatchEnrollmentCreateNestedManyWithoutUserInput
   sessionAttendance?: Prisma.SessionAttendanceCreateNestedManyWithoutUserInput
@@ -687,7 +665,6 @@ export type UserUncheckedCreateWithoutAuthAuditLogsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutUserInput
-  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutUserInput
   courseEnrollments?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutUserInput
   batchEnrollments?: Prisma.BatchEnrollmentUncheckedCreateNestedManyWithoutUserInput
   sessionAttendance?: Prisma.SessionAttendanceUncheckedCreateNestedManyWithoutUserInput
@@ -725,7 +702,6 @@ export type UserUpdateWithoutAuthAuditLogsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orders?: Prisma.OrderUpdateManyWithoutUserNestedInput
-  enrollments?: Prisma.EnrollmentUpdateManyWithoutUserNestedInput
   courseEnrollments?: Prisma.CourseEnrollmentUpdateManyWithoutUserNestedInput
   batchEnrollments?: Prisma.BatchEnrollmentUpdateManyWithoutUserNestedInput
   sessionAttendance?: Prisma.SessionAttendanceUpdateManyWithoutUserNestedInput
@@ -747,7 +723,6 @@ export type UserUncheckedUpdateWithoutAuthAuditLogsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orders?: Prisma.OrderUncheckedUpdateManyWithoutUserNestedInput
-  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutUserNestedInput
   courseEnrollments?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   batchEnrollments?: Prisma.BatchEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   sessionAttendance?: Prisma.SessionAttendanceUncheckedUpdateManyWithoutUserNestedInput
@@ -768,7 +743,6 @@ export type UserCreateWithoutOrdersInput = {
   deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutUserInput
   courseEnrollments?: Prisma.CourseEnrollmentCreateNestedManyWithoutUserInput
   batchEnrollments?: Prisma.BatchEnrollmentCreateNestedManyWithoutUserInput
   sessionAttendance?: Prisma.SessionAttendanceCreateNestedManyWithoutUserInput
@@ -790,7 +764,6 @@ export type UserUncheckedCreateWithoutOrdersInput = {
   deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutUserInput
   courseEnrollments?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutUserInput
   batchEnrollments?: Prisma.BatchEnrollmentUncheckedCreateNestedManyWithoutUserInput
   sessionAttendance?: Prisma.SessionAttendanceUncheckedCreateNestedManyWithoutUserInput
@@ -828,7 +801,6 @@ export type UserUpdateWithoutOrdersInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  enrollments?: Prisma.EnrollmentUpdateManyWithoutUserNestedInput
   courseEnrollments?: Prisma.CourseEnrollmentUpdateManyWithoutUserNestedInput
   batchEnrollments?: Prisma.BatchEnrollmentUpdateManyWithoutUserNestedInput
   sessionAttendance?: Prisma.SessionAttendanceUpdateManyWithoutUserNestedInput
@@ -850,7 +822,6 @@ export type UserUncheckedUpdateWithoutOrdersInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutUserNestedInput
   courseEnrollments?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   batchEnrollments?: Prisma.BatchEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   sessionAttendance?: Prisma.SessionAttendanceUncheckedUpdateManyWithoutUserNestedInput
@@ -873,7 +844,6 @@ export type UserCreateWithoutCourseEnrollmentsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   orders?: Prisma.OrderCreateNestedManyWithoutUserInput
-  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutUserInput
   batchEnrollments?: Prisma.BatchEnrollmentCreateNestedManyWithoutUserInput
   sessionAttendance?: Prisma.SessionAttendanceCreateNestedManyWithoutUserInput
   lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
@@ -895,7 +865,6 @@ export type UserUncheckedCreateWithoutCourseEnrollmentsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutUserInput
-  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutUserInput
   batchEnrollments?: Prisma.BatchEnrollmentUncheckedCreateNestedManyWithoutUserInput
   sessionAttendance?: Prisma.SessionAttendanceUncheckedCreateNestedManyWithoutUserInput
   lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
@@ -933,7 +902,6 @@ export type UserUpdateWithoutCourseEnrollmentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orders?: Prisma.OrderUpdateManyWithoutUserNestedInput
-  enrollments?: Prisma.EnrollmentUpdateManyWithoutUserNestedInput
   batchEnrollments?: Prisma.BatchEnrollmentUpdateManyWithoutUserNestedInput
   sessionAttendance?: Prisma.SessionAttendanceUpdateManyWithoutUserNestedInput
   lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
@@ -955,111 +923,6 @@ export type UserUncheckedUpdateWithoutCourseEnrollmentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orders?: Prisma.OrderUncheckedUpdateManyWithoutUserNestedInput
-  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutUserNestedInput
-  batchEnrollments?: Prisma.BatchEnrollmentUncheckedUpdateManyWithoutUserNestedInput
-  sessionAttendance?: Prisma.SessionAttendanceUncheckedUpdateManyWithoutUserNestedInput
-  lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
-  learningActivities?: Prisma.LearningActivityUncheckedUpdateManyWithoutUserNestedInput
-  quizAttempts?: Prisma.QuizAttemptUncheckedUpdateManyWithoutUserNestedInput
-  submissions?: Prisma.SubmissionUncheckedUpdateManyWithoutUserNestedInput
-  certificates?: Prisma.CertificateUncheckedUpdateManyWithoutUserNestedInput
-  authAuditLogs?: Prisma.AuthAuditLogUncheckedUpdateManyWithoutUserNestedInput
-}
-
-export type UserCreateWithoutEnrollmentsInput = {
-  id?: string
-  clerkUserId?: string | null
-  email?: string | null
-  emailVerifiedAt?: Date | string | null
-  fullName?: string | null
-  collegeName?: string | null
-  deletedAt?: Date | string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  orders?: Prisma.OrderCreateNestedManyWithoutUserInput
-  courseEnrollments?: Prisma.CourseEnrollmentCreateNestedManyWithoutUserInput
-  batchEnrollments?: Prisma.BatchEnrollmentCreateNestedManyWithoutUserInput
-  sessionAttendance?: Prisma.SessionAttendanceCreateNestedManyWithoutUserInput
-  lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
-  learningActivities?: Prisma.LearningActivityCreateNestedManyWithoutUserInput
-  quizAttempts?: Prisma.QuizAttemptCreateNestedManyWithoutUserInput
-  submissions?: Prisma.SubmissionCreateNestedManyWithoutUserInput
-  certificates?: Prisma.CertificateCreateNestedManyWithoutUserInput
-  authAuditLogs?: Prisma.AuthAuditLogCreateNestedManyWithoutUserInput
-}
-
-export type UserUncheckedCreateWithoutEnrollmentsInput = {
-  id?: string
-  clerkUserId?: string | null
-  email?: string | null
-  emailVerifiedAt?: Date | string | null
-  fullName?: string | null
-  collegeName?: string | null
-  deletedAt?: Date | string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutUserInput
-  courseEnrollments?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutUserInput
-  batchEnrollments?: Prisma.BatchEnrollmentUncheckedCreateNestedManyWithoutUserInput
-  sessionAttendance?: Prisma.SessionAttendanceUncheckedCreateNestedManyWithoutUserInput
-  lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
-  learningActivities?: Prisma.LearningActivityUncheckedCreateNestedManyWithoutUserInput
-  quizAttempts?: Prisma.QuizAttemptUncheckedCreateNestedManyWithoutUserInput
-  submissions?: Prisma.SubmissionUncheckedCreateNestedManyWithoutUserInput
-  certificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutUserInput
-  authAuditLogs?: Prisma.AuthAuditLogUncheckedCreateNestedManyWithoutUserInput
-}
-
-export type UserCreateOrConnectWithoutEnrollmentsInput = {
-  where: Prisma.UserWhereUniqueInput
-  create: Prisma.XOR<Prisma.UserCreateWithoutEnrollmentsInput, Prisma.UserUncheckedCreateWithoutEnrollmentsInput>
-}
-
-export type UserUpsertWithoutEnrollmentsInput = {
-  update: Prisma.XOR<Prisma.UserUpdateWithoutEnrollmentsInput, Prisma.UserUncheckedUpdateWithoutEnrollmentsInput>
-  create: Prisma.XOR<Prisma.UserCreateWithoutEnrollmentsInput, Prisma.UserUncheckedCreateWithoutEnrollmentsInput>
-  where?: Prisma.UserWhereInput
-}
-
-export type UserUpdateToOneWithWhereWithoutEnrollmentsInput = {
-  where?: Prisma.UserWhereInput
-  data: Prisma.XOR<Prisma.UserUpdateWithoutEnrollmentsInput, Prisma.UserUncheckedUpdateWithoutEnrollmentsInput>
-}
-
-export type UserUpdateWithoutEnrollmentsInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  clerkUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  collegeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  orders?: Prisma.OrderUpdateManyWithoutUserNestedInput
-  courseEnrollments?: Prisma.CourseEnrollmentUpdateManyWithoutUserNestedInput
-  batchEnrollments?: Prisma.BatchEnrollmentUpdateManyWithoutUserNestedInput
-  sessionAttendance?: Prisma.SessionAttendanceUpdateManyWithoutUserNestedInput
-  lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
-  learningActivities?: Prisma.LearningActivityUpdateManyWithoutUserNestedInput
-  quizAttempts?: Prisma.QuizAttemptUpdateManyWithoutUserNestedInput
-  submissions?: Prisma.SubmissionUpdateManyWithoutUserNestedInput
-  certificates?: Prisma.CertificateUpdateManyWithoutUserNestedInput
-  authAuditLogs?: Prisma.AuthAuditLogUpdateManyWithoutUserNestedInput
-}
-
-export type UserUncheckedUpdateWithoutEnrollmentsInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  clerkUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  collegeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  orders?: Prisma.OrderUncheckedUpdateManyWithoutUserNestedInput
-  courseEnrollments?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   batchEnrollments?: Prisma.BatchEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   sessionAttendance?: Prisma.SessionAttendanceUncheckedUpdateManyWithoutUserNestedInput
   lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
@@ -1081,7 +944,6 @@ export type UserCreateWithoutBatchEnrollmentsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   orders?: Prisma.OrderCreateNestedManyWithoutUserInput
-  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutUserInput
   courseEnrollments?: Prisma.CourseEnrollmentCreateNestedManyWithoutUserInput
   sessionAttendance?: Prisma.SessionAttendanceCreateNestedManyWithoutUserInput
   lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
@@ -1103,7 +965,6 @@ export type UserUncheckedCreateWithoutBatchEnrollmentsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutUserInput
-  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutUserInput
   courseEnrollments?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutUserInput
   sessionAttendance?: Prisma.SessionAttendanceUncheckedCreateNestedManyWithoutUserInput
   lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
@@ -1141,7 +1002,6 @@ export type UserUpdateWithoutBatchEnrollmentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orders?: Prisma.OrderUpdateManyWithoutUserNestedInput
-  enrollments?: Prisma.EnrollmentUpdateManyWithoutUserNestedInput
   courseEnrollments?: Prisma.CourseEnrollmentUpdateManyWithoutUserNestedInput
   sessionAttendance?: Prisma.SessionAttendanceUpdateManyWithoutUserNestedInput
   lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
@@ -1163,7 +1023,6 @@ export type UserUncheckedUpdateWithoutBatchEnrollmentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orders?: Prisma.OrderUncheckedUpdateManyWithoutUserNestedInput
-  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutUserNestedInput
   courseEnrollments?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   sessionAttendance?: Prisma.SessionAttendanceUncheckedUpdateManyWithoutUserNestedInput
   lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
@@ -1185,7 +1044,6 @@ export type UserCreateWithoutLessonProgressInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   orders?: Prisma.OrderCreateNestedManyWithoutUserInput
-  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutUserInput
   courseEnrollments?: Prisma.CourseEnrollmentCreateNestedManyWithoutUserInput
   batchEnrollments?: Prisma.BatchEnrollmentCreateNestedManyWithoutUserInput
   sessionAttendance?: Prisma.SessionAttendanceCreateNestedManyWithoutUserInput
@@ -1207,7 +1065,6 @@ export type UserUncheckedCreateWithoutLessonProgressInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutUserInput
-  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutUserInput
   courseEnrollments?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutUserInput
   batchEnrollments?: Prisma.BatchEnrollmentUncheckedCreateNestedManyWithoutUserInput
   sessionAttendance?: Prisma.SessionAttendanceUncheckedCreateNestedManyWithoutUserInput
@@ -1245,7 +1102,6 @@ export type UserUpdateWithoutLessonProgressInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orders?: Prisma.OrderUpdateManyWithoutUserNestedInput
-  enrollments?: Prisma.EnrollmentUpdateManyWithoutUserNestedInput
   courseEnrollments?: Prisma.CourseEnrollmentUpdateManyWithoutUserNestedInput
   batchEnrollments?: Prisma.BatchEnrollmentUpdateManyWithoutUserNestedInput
   sessionAttendance?: Prisma.SessionAttendanceUpdateManyWithoutUserNestedInput
@@ -1267,7 +1123,6 @@ export type UserUncheckedUpdateWithoutLessonProgressInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orders?: Prisma.OrderUncheckedUpdateManyWithoutUserNestedInput
-  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutUserNestedInput
   courseEnrollments?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   batchEnrollments?: Prisma.BatchEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   sessionAttendance?: Prisma.SessionAttendanceUncheckedUpdateManyWithoutUserNestedInput
@@ -1289,7 +1144,6 @@ export type UserCreateWithoutLearningActivitiesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   orders?: Prisma.OrderCreateNestedManyWithoutUserInput
-  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutUserInput
   courseEnrollments?: Prisma.CourseEnrollmentCreateNestedManyWithoutUserInput
   batchEnrollments?: Prisma.BatchEnrollmentCreateNestedManyWithoutUserInput
   sessionAttendance?: Prisma.SessionAttendanceCreateNestedManyWithoutUserInput
@@ -1311,7 +1165,6 @@ export type UserUncheckedCreateWithoutLearningActivitiesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutUserInput
-  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutUserInput
   courseEnrollments?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutUserInput
   batchEnrollments?: Prisma.BatchEnrollmentUncheckedCreateNestedManyWithoutUserInput
   sessionAttendance?: Prisma.SessionAttendanceUncheckedCreateNestedManyWithoutUserInput
@@ -1349,7 +1202,6 @@ export type UserUpdateWithoutLearningActivitiesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orders?: Prisma.OrderUpdateManyWithoutUserNestedInput
-  enrollments?: Prisma.EnrollmentUpdateManyWithoutUserNestedInput
   courseEnrollments?: Prisma.CourseEnrollmentUpdateManyWithoutUserNestedInput
   batchEnrollments?: Prisma.BatchEnrollmentUpdateManyWithoutUserNestedInput
   sessionAttendance?: Prisma.SessionAttendanceUpdateManyWithoutUserNestedInput
@@ -1371,7 +1223,6 @@ export type UserUncheckedUpdateWithoutLearningActivitiesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orders?: Prisma.OrderUncheckedUpdateManyWithoutUserNestedInput
-  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutUserNestedInput
   courseEnrollments?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   batchEnrollments?: Prisma.BatchEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   sessionAttendance?: Prisma.SessionAttendanceUncheckedUpdateManyWithoutUserNestedInput
@@ -1393,7 +1244,6 @@ export type UserCreateWithoutSessionAttendanceInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   orders?: Prisma.OrderCreateNestedManyWithoutUserInput
-  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutUserInput
   courseEnrollments?: Prisma.CourseEnrollmentCreateNestedManyWithoutUserInput
   batchEnrollments?: Prisma.BatchEnrollmentCreateNestedManyWithoutUserInput
   lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutUserInput
@@ -1415,7 +1265,6 @@ export type UserUncheckedCreateWithoutSessionAttendanceInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutUserInput
-  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutUserInput
   courseEnrollments?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutUserInput
   batchEnrollments?: Prisma.BatchEnrollmentUncheckedCreateNestedManyWithoutUserInput
   lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutUserInput
@@ -1453,7 +1302,6 @@ export type UserUpdateWithoutSessionAttendanceInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orders?: Prisma.OrderUpdateManyWithoutUserNestedInput
-  enrollments?: Prisma.EnrollmentUpdateManyWithoutUserNestedInput
   courseEnrollments?: Prisma.CourseEnrollmentUpdateManyWithoutUserNestedInput
   batchEnrollments?: Prisma.BatchEnrollmentUpdateManyWithoutUserNestedInput
   lessonProgress?: Prisma.LessonProgressUpdateManyWithoutUserNestedInput
@@ -1475,7 +1323,6 @@ export type UserUncheckedUpdateWithoutSessionAttendanceInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orders?: Prisma.OrderUncheckedUpdateManyWithoutUserNestedInput
-  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutUserNestedInput
   courseEnrollments?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   batchEnrollments?: Prisma.BatchEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutUserNestedInput
@@ -1497,7 +1344,6 @@ export type UserCreateWithoutQuizAttemptsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   orders?: Prisma.OrderCreateNestedManyWithoutUserInput
-  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutUserInput
   courseEnrollments?: Prisma.CourseEnrollmentCreateNestedManyWithoutUserInput
   batchEnrollments?: Prisma.BatchEnrollmentCreateNestedManyWithoutUserInput
   sessionAttendance?: Prisma.SessionAttendanceCreateNestedManyWithoutUserInput
@@ -1519,7 +1365,6 @@ export type UserUncheckedCreateWithoutQuizAttemptsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutUserInput
-  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutUserInput
   courseEnrollments?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutUserInput
   batchEnrollments?: Prisma.BatchEnrollmentUncheckedCreateNestedManyWithoutUserInput
   sessionAttendance?: Prisma.SessionAttendanceUncheckedCreateNestedManyWithoutUserInput
@@ -1557,7 +1402,6 @@ export type UserUpdateWithoutQuizAttemptsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orders?: Prisma.OrderUpdateManyWithoutUserNestedInput
-  enrollments?: Prisma.EnrollmentUpdateManyWithoutUserNestedInput
   courseEnrollments?: Prisma.CourseEnrollmentUpdateManyWithoutUserNestedInput
   batchEnrollments?: Prisma.BatchEnrollmentUpdateManyWithoutUserNestedInput
   sessionAttendance?: Prisma.SessionAttendanceUpdateManyWithoutUserNestedInput
@@ -1579,7 +1423,6 @@ export type UserUncheckedUpdateWithoutQuizAttemptsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orders?: Prisma.OrderUncheckedUpdateManyWithoutUserNestedInput
-  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutUserNestedInput
   courseEnrollments?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   batchEnrollments?: Prisma.BatchEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   sessionAttendance?: Prisma.SessionAttendanceUncheckedUpdateManyWithoutUserNestedInput
@@ -1601,7 +1444,6 @@ export type UserCreateWithoutSubmissionsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   orders?: Prisma.OrderCreateNestedManyWithoutUserInput
-  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutUserInput
   courseEnrollments?: Prisma.CourseEnrollmentCreateNestedManyWithoutUserInput
   batchEnrollments?: Prisma.BatchEnrollmentCreateNestedManyWithoutUserInput
   sessionAttendance?: Prisma.SessionAttendanceCreateNestedManyWithoutUserInput
@@ -1623,7 +1465,6 @@ export type UserUncheckedCreateWithoutSubmissionsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutUserInput
-  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutUserInput
   courseEnrollments?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutUserInput
   batchEnrollments?: Prisma.BatchEnrollmentUncheckedCreateNestedManyWithoutUserInput
   sessionAttendance?: Prisma.SessionAttendanceUncheckedCreateNestedManyWithoutUserInput
@@ -1661,7 +1502,6 @@ export type UserUpdateWithoutSubmissionsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orders?: Prisma.OrderUpdateManyWithoutUserNestedInput
-  enrollments?: Prisma.EnrollmentUpdateManyWithoutUserNestedInput
   courseEnrollments?: Prisma.CourseEnrollmentUpdateManyWithoutUserNestedInput
   batchEnrollments?: Prisma.BatchEnrollmentUpdateManyWithoutUserNestedInput
   sessionAttendance?: Prisma.SessionAttendanceUpdateManyWithoutUserNestedInput
@@ -1683,7 +1523,6 @@ export type UserUncheckedUpdateWithoutSubmissionsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orders?: Prisma.OrderUncheckedUpdateManyWithoutUserNestedInput
-  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutUserNestedInput
   courseEnrollments?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   batchEnrollments?: Prisma.BatchEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   sessionAttendance?: Prisma.SessionAttendanceUncheckedUpdateManyWithoutUserNestedInput
@@ -1705,7 +1544,6 @@ export type UserCreateWithoutCertificatesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   orders?: Prisma.OrderCreateNestedManyWithoutUserInput
-  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutUserInput
   courseEnrollments?: Prisma.CourseEnrollmentCreateNestedManyWithoutUserInput
   batchEnrollments?: Prisma.BatchEnrollmentCreateNestedManyWithoutUserInput
   sessionAttendance?: Prisma.SessionAttendanceCreateNestedManyWithoutUserInput
@@ -1727,7 +1565,6 @@ export type UserUncheckedCreateWithoutCertificatesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutUserInput
-  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutUserInput
   courseEnrollments?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutUserInput
   batchEnrollments?: Prisma.BatchEnrollmentUncheckedCreateNestedManyWithoutUserInput
   sessionAttendance?: Prisma.SessionAttendanceUncheckedCreateNestedManyWithoutUserInput
@@ -1765,7 +1602,6 @@ export type UserUpdateWithoutCertificatesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orders?: Prisma.OrderUpdateManyWithoutUserNestedInput
-  enrollments?: Prisma.EnrollmentUpdateManyWithoutUserNestedInput
   courseEnrollments?: Prisma.CourseEnrollmentUpdateManyWithoutUserNestedInput
   batchEnrollments?: Prisma.BatchEnrollmentUpdateManyWithoutUserNestedInput
   sessionAttendance?: Prisma.SessionAttendanceUpdateManyWithoutUserNestedInput
@@ -1787,7 +1623,6 @@ export type UserUncheckedUpdateWithoutCertificatesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orders?: Prisma.OrderUncheckedUpdateManyWithoutUserNestedInput
-  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutUserNestedInput
   courseEnrollments?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   batchEnrollments?: Prisma.BatchEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   sessionAttendance?: Prisma.SessionAttendanceUncheckedUpdateManyWithoutUserNestedInput
@@ -1805,7 +1640,6 @@ export type UserUncheckedUpdateWithoutCertificatesInput = {
 
 export type UserCountOutputType = {
   orders: number
-  enrollments: number
   courseEnrollments: number
   batchEnrollments: number
   sessionAttendance: number
@@ -1819,7 +1653,6 @@ export type UserCountOutputType = {
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   orders?: boolean | UserCountOutputTypeCountOrdersArgs
-  enrollments?: boolean | UserCountOutputTypeCountEnrollmentsArgs
   courseEnrollments?: boolean | UserCountOutputTypeCountCourseEnrollmentsArgs
   batchEnrollments?: boolean | UserCountOutputTypeCountBatchEnrollmentsArgs
   sessionAttendance?: boolean | UserCountOutputTypeCountSessionAttendanceArgs
@@ -1846,13 +1679,6 @@ export type UserCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensi
  */
 export type UserCountOutputTypeCountOrdersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.OrderWhereInput
-}
-
-/**
- * UserCountOutputType without action
- */
-export type UserCountOutputTypeCountEnrollmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.EnrollmentWhereInput
 }
 
 /**
@@ -1930,7 +1756,6 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   createdAt?: boolean
   updatedAt?: boolean
   orders?: boolean | Prisma.User$ordersArgs<ExtArgs>
-  enrollments?: boolean | Prisma.User$enrollmentsArgs<ExtArgs>
   courseEnrollments?: boolean | Prisma.User$courseEnrollmentsArgs<ExtArgs>
   batchEnrollments?: boolean | Prisma.User$batchEnrollmentsArgs<ExtArgs>
   sessionAttendance?: boolean | Prisma.User$sessionAttendanceArgs<ExtArgs>
@@ -1982,7 +1807,6 @@ export type UserSelectScalar = {
 export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "clerkUserId" | "email" | "emailVerifiedAt" | "fullName" | "collegeName" | "deletedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   orders?: boolean | Prisma.User$ordersArgs<ExtArgs>
-  enrollments?: boolean | Prisma.User$enrollmentsArgs<ExtArgs>
   courseEnrollments?: boolean | Prisma.User$courseEnrollmentsArgs<ExtArgs>
   batchEnrollments?: boolean | Prisma.User$batchEnrollmentsArgs<ExtArgs>
   sessionAttendance?: boolean | Prisma.User$sessionAttendanceArgs<ExtArgs>
@@ -2001,7 +1825,6 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   name: "User"
   objects: {
     orders: Prisma.$OrderPayload<ExtArgs>[]
-    enrollments: Prisma.$EnrollmentPayload<ExtArgs>[]
     courseEnrollments: Prisma.$CourseEnrollmentPayload<ExtArgs>[]
     batchEnrollments: Prisma.$BatchEnrollmentPayload<ExtArgs>[]
     sessionAttendance: Prisma.$SessionAttendancePayload<ExtArgs>[]
@@ -2417,7 +2240,6 @@ readonly fields: UserFieldRefs;
 export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   orders<T extends Prisma.User$ordersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$ordersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  enrollments<T extends Prisma.User$enrollmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$enrollmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EnrollmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   courseEnrollments<T extends Prisma.User$courseEnrollmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$courseEnrollmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CourseEnrollmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   batchEnrollments<T extends Prisma.User$batchEnrollmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$batchEnrollmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BatchEnrollmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   sessionAttendance<T extends Prisma.User$sessionAttendanceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$sessionAttendanceArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SessionAttendancePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2879,30 +2701,6 @@ export type User$ordersArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
   take?: number
   skip?: number
   distinct?: Prisma.OrderScalarFieldEnum | Prisma.OrderScalarFieldEnum[]
-}
-
-/**
- * User.enrollments
- */
-export type User$enrollmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the Enrollment
-   */
-  select?: Prisma.EnrollmentSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the Enrollment
-   */
-  omit?: Prisma.EnrollmentOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.EnrollmentInclude<ExtArgs> | null
-  where?: Prisma.EnrollmentWhereInput
-  orderBy?: Prisma.EnrollmentOrderByWithRelationInput | Prisma.EnrollmentOrderByWithRelationInput[]
-  cursor?: Prisma.EnrollmentWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.EnrollmentScalarFieldEnum | Prisma.EnrollmentScalarFieldEnum[]
 }
 
 /**

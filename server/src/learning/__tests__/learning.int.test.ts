@@ -17,7 +17,7 @@ const payments = await import("../../payments/service.js")
 const learning = await import("../service.js")
 
 async function truncate() {
-  await prisma.$executeRaw`TRUNCATE TABLE "SessionAttendance", "LearningActivity", "LessonProgress", "LiveSession", "BatchEnrollment", "CourseBatchOffer", "BatchInstructor", "CourseBatch", "Enrollment", "CourseEnrollment", "Refund", "Payment", "PaymentWebhookEvent", "OrderItem", "Order", "LessonAsset", "VideoContent", "ArticleContent", "Lesson", "CourseSection", "CourseVersion", "Course", "Tutor", "User" CASCADE`
+  await prisma.$executeRaw`TRUNCATE TABLE "SessionAttendance", "LearningActivity", "LessonProgress", "LiveSession", "BatchEnrollment", "CourseBatchOffer", "BatchInstructor", "CourseBatch", "CourseEnrollment", "Refund", "Payment", "PaymentWebhookEvent", "OrderItem", "Order", "LessonAsset", "VideoContent", "ArticleContent", "Lesson", "CourseSection", "CourseVersion", "Course", "Tutor", "User" CASCADE`
 }
 
 beforeEach(async () => {
@@ -27,12 +27,12 @@ beforeEach(async () => {
 
 async function makeCourse() {
   const course = await prisma.course.create({
-    data: { title: "Cardio", slug: "cardio-p4", price: 0, isFree: true, isPublished: true, status: "PUBLISHED" },
+    data: { title: "Cardio", slug: "cardio-p4", status: "PUBLISHED" },
   })
   const version = await catalogue.createCourseVersion(course.id, {})
   await catalogue.publishCourseVersion(version.id)
   const section = await prisma.courseSection.create({
-    data: { courseId: course.id, courseVersionId: version.id, title: "Week 1", order: 1 },
+    data: { courseVersionId: version.id, title: "Week 1", order: 1 },
   })
   return { course, version, section }
 }
@@ -45,7 +45,6 @@ async function makeLesson(sectionId: string, slug: string, overrides: Record<str
       slug,
       type: "VIDEO",
       order: 1,
-      isPublished: true,
       status: "PUBLISHED",
       ...overrides,
     },
@@ -105,7 +104,7 @@ describe("lesson progress", () => {
   it("6-7: inaccessible and unpublished lessons reject progress", async () => {
     const { course, section } = await makeCourse()
     const published = await makeLesson(section.id, "pub")
-    const draft = await makeLesson(section.id, "draft", { slug: "draft", isPublished: false, status: "DRAFT", order: 2 })
+    const draft = await makeLesson(section.id, "draft", { slug: "draft", status: "DRAFT", order: 2 })
     const stranger = await makeUser("stranger@example.com")
     const enrolled = await enrolledUser(course.id, "enrolled@example.com")
 
@@ -119,7 +118,7 @@ describe("lesson progress", () => {
     const user = await enrolledUser(course.id)
 
     const v2 = await catalogue.createCourseVersion(course.id, {})
-    const s2 = await prisma.courseSection.create({ data: { courseId: course.id, courseVersionId: v2.id, title: "V2", order: 1 } })
+    const s2 = await prisma.courseSection.create({ data: { courseVersionId: v2.id, title: "V2", order: 1 } })
     const v2Lesson = await makeLesson(s2.id, "v2-lesson")
     await catalogue.publishCourseVersion(v2.id)
 

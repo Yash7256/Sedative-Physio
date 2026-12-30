@@ -328,7 +328,6 @@ export async function createPaidBatchOrder(
         currency: batch.currency,
         status: "PENDING",
         razorpayOrderId: razorpayOrder.id,
-        courseIds: [],
       },
     })
     await tx.orderItem.create({

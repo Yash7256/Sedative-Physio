@@ -156,10 +156,15 @@ function tutorSlug(name: string): string {
   return name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "")
 }
 
+/**
+ * Development seed (LMS P7): deterministic upserts only.
+ *
+ * Nothing is ever deleted here: courses/tutors/sections/lessons missing
+ * from the seed lists are left untouched, existing section/lesson IDs are
+ * preserved (upserted by their natural keys), and manually created
+ * content survives reseeding. Run only against development databases.
+ */
 export async function seedCourses() {
-  await prisma.tutor.deleteMany({
-    where: { name: { notIn: TUTORS.map((t) => t.name) } },
-  })
   const tutors = new Map<string, string>()
   for (const tutor of TUTORS) {
     const existing = await prisma.tutor.findFirst({ where: { name: tutor.name } })
@@ -169,9 +174,6 @@ export async function seedCourses() {
     tutors.set(tutorSlug(tutor.name), saved.id)
   }
 
-  await prisma.course.deleteMany({
-    where: { slug: { notIn: COURSES.map((course) => course.slug) } },
-  })
   for (const course of COURSES) {
     const tutorId = tutors.get(course.tutor) ?? null
     const saved = await prisma.course.upsert({
@@ -184,9 +186,7 @@ export async function seedCourses() {
         language: course.language,
         estimatedHours: course.estimatedHours,
         highlights: course.highlights,
-        price: course.price,
-        isFree: course.isFree,
-        isPublished: true,
+        status: "PUBLISHED",
         tutorId,
       },
       create: {
@@ -198,31 +198,95 @@ export async function seedCourses() {
         language: course.language,
         estimatedHours: course.estimatedHours,
         highlights: course.highlights,
-        price: course.price,
-        isFree: course.isFree,
-        isPublished: true,
+        status: "PUBLISHED",
         tutorId,
       },
     })
 
-    await prisma.courseSection.deleteMany({ where: { courseId: saved.id } })
-    for (const [sectionIndex, section] of course.sections.entries()) {
-      const savedSection = await prisma.courseSection.create({
+    if (tutorId) {
+      await prisma.courseInstructor.upsert({
+        where: { courseId_instructorId: { courseId: saved.id, instructorId: tutorId } },
+        create: { courseId: saved.id, instructorId: tutorId, role: "INSTRUCTOR" },
+        update: {},
+      })
+    }
+
+    const activePrice = await prisma.coursePrice.findFirst({
+      where: { courseId: saved.id, isActive: true },
+      select: { id: true, amountMinor: true },
+    })
+    if (!activePrice || activePrice.amountMinor !== course.price) {
+      if (activePrice) {
+        await prisma.coursePrice.updateMany({
+          where: { courseId: saved.id, isActive: true },
+          data: { isActive: false, effectiveUntil: new Date() },
+        })
+      }
+      await prisma.coursePrice.create({
+        data: { courseId: saved.id, amountMinor: course.price, currency: "INR", isActive: true },
+      })
+    }
+
+    let version = await prisma.courseVersion.findFirst({
+      where: { courseId: saved.id, versionNumber: 1 },
+      select: { id: true },
+    })
+    if (!version) {
+      version = await prisma.courseVersion.create({
         data: {
-          title: section.title,
-          order: sectionIndex,
           courseId: saved.id,
+          versionNumber: 1,
+          titleSnapshot: course.title,
+          descriptionSnapshot: course.shortDescription,
+          status: "PUBLISHED",
+          publishedAt: new Date(),
         },
+        select: { id: true },
       })
-      await prisma.lesson.createMany({
-        data: section.lessons.map((lesson, lessonIndex) => ({
-          ...lesson,
-          duration: lesson.duration,
-          order: lessonIndex,
-          sectionId: savedSection.id,
-          isPublished: true,
-        })),
+    }
+
+    for (const [sectionIndex, section] of course.sections.entries()) {
+      const savedSection = await prisma.courseSection.upsert({
+        where: { courseVersionId_order: { courseVersionId: version.id, order: sectionIndex } },
+        update: { title: section.title },
+        create: { title: section.title, order: sectionIndex, courseVersionId: version.id },
       })
+      for (const [lessonIndex, lesson] of section.lessons.entries()) {
+        const savedLesson = await prisma.lesson.upsert({
+          where: { sectionId_slug: { sectionId: savedSection.id, slug: lesson.slug } },
+          update: {
+            title: lesson.title,
+            type: lesson.type,
+            duration: lesson.duration ?? null,
+            isPreview: lesson.isPreview ?? false,
+            status: "PUBLISHED",
+          },
+          create: {
+            title: lesson.title,
+            slug: lesson.slug,
+            type: lesson.type,
+            duration: lesson.duration ?? null,
+            isPreview: lesson.isPreview ?? false,
+            status: "PUBLISHED",
+            order: lessonIndex,
+            sectionId: savedSection.id,
+          },
+        })
+        if (lesson.type === LessonType.ARTICLE && lesson.content) {
+          await prisma.articleContent.upsert({
+            where: { lessonId: savedLesson.id },
+            create: { lessonId: savedLesson.id, body: lesson.content },
+            update: { body: lesson.content },
+          })
+        }
+        if (lesson.type === LessonType.VIDEO && lesson.videoUrl) {
+          await prisma.videoContent.upsert({
+            where: { lessonId: savedLesson.id },
+            create: { lessonId: savedLesson.id, url: lesson.videoUrl, durationSeconds: lesson.duration ?? null },
+            update: { url: lesson.videoUrl, durationSeconds: lesson.duration ?? null },
+          })
+        }
+      }
     }
 
     const lessonCount = course.sections.reduce(

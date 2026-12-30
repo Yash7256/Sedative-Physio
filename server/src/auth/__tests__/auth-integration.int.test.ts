@@ -47,7 +47,7 @@ function clerkUser(id: string, email: string, firstName = "Ada", lastName = "Lov
 
 async function truncateAuthTables() {
   await prisma.$executeRaw`
-    TRUNCATE TABLE "Enrollment", "Order", "AuthAuditLog", "ClerkWebhookEvent", "User" CASCADE
+    TRUNCATE TABLE "Order", "AuthAuditLog", "ClerkWebhookEvent", "User" CASCADE
   `
 }
 
@@ -106,7 +106,7 @@ describe("legacy adoption (real DB)", () => {
       },
     })
     const order = await prisma.order.create({
-      data: { userId: legacy.id, razorpayOrderId: "order_legacy_1", courseIds: [], amount: 49900, currency: "INR", status: "PAID" },
+      data: { userId: legacy.id, razorpayOrderId: "order_legacy_1", amount: 49900, currency: "INR", status: "PAID" },
     })
     clerkUsers.set("user_a", clerkUser("user_a", "ada@example.com"))
 
@@ -158,7 +158,7 @@ describe("deleted users (real DB)", () => {
     clerkUsers.set("user_a", clerkUser("user_a", "ada@example.com"))
     const created = await ensureAuthProfile("user_a")
     const order = await prisma.order.create({
-      data: { userId: created!.userId, razorpayOrderId: "order_deleted_1", courseIds: [], amount: 100, currency: "INR", status: "PAID" },
+      data: { userId: created!.userId, razorpayOrderId: "order_deleted_1", amount: 100, currency: "INR", status: "PAID" },
     })
 
     await anonymiseProfile("user_a")
@@ -177,7 +177,7 @@ describe("cross-user isolation (real DB)", () => {
     clerkUsers.set("user_b", clerkUser("user_b", "ben@example.com", "Ben", "B"))
     const a = await ensureAuthProfile("user_a")
     const b = await ensureAuthProfile("user_b")
-    await prisma.order.create({ data: { userId: a!.userId, razorpayOrderId: "order_cross_1", courseIds: [], amount: 1, currency: "INR", status: "PAID" } })
+    await prisma.order.create({ data: { userId: a!.userId, razorpayOrderId: "order_cross_1", amount: 1, currency: "INR", status: "PAID" } })
 
     expect((await getUserOrders(a!.userId)).length).toBe(1)
     expect(await getUserOrders(b!.userId)).toEqual([])

@@ -75,7 +75,6 @@ export type OrderCountAggregateOutputType = {
   razorpayOrderId: number
   razorpayPaymentId: number
   razorpaySignature: number
-  courseIds: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -131,7 +130,6 @@ export type OrderCountAggregateInputType = {
   razorpayOrderId?: true
   razorpayPaymentId?: true
   razorpaySignature?: true
-  courseIds?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -234,7 +232,6 @@ export type OrderGroupByOutputType = {
   razorpayOrderId: string
   razorpayPaymentId: string | null
   razorpaySignature: string | null
-  courseIds: string[]
   createdAt: Date
   updatedAt: Date
   _count: OrderCountAggregateOutputType | null
@@ -273,7 +270,6 @@ export type OrderWhereInput = {
   razorpayOrderId?: Prisma.StringFilter<"Order"> | string
   razorpayPaymentId?: Prisma.StringNullableFilter<"Order"> | string | null
   razorpaySignature?: Prisma.StringNullableFilter<"Order"> | string | null
-  courseIds?: Prisma.StringNullableListFilter<"Order">
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
@@ -292,7 +288,6 @@ export type OrderOrderByWithRelationInput = {
   razorpayOrderId?: Prisma.SortOrder
   razorpayPaymentId?: Prisma.SortOrderInput | Prisma.SortOrder
   razorpaySignature?: Prisma.SortOrderInput | Prisma.SortOrder
-  courseIds?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
@@ -314,7 +309,6 @@ export type OrderWhereUniqueInput = Prisma.AtLeast<{
   status?: Prisma.EnumOrderStatusFilter<"Order"> | $Enums.OrderStatus
   razorpayPaymentId?: Prisma.StringNullableFilter<"Order"> | string | null
   razorpaySignature?: Prisma.StringNullableFilter<"Order"> | string | null
-  courseIds?: Prisma.StringNullableListFilter<"Order">
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
@@ -333,7 +327,6 @@ export type OrderOrderByWithAggregationInput = {
   razorpayOrderId?: Prisma.SortOrder
   razorpayPaymentId?: Prisma.SortOrderInput | Prisma.SortOrder
   razorpaySignature?: Prisma.SortOrderInput | Prisma.SortOrder
-  courseIds?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.OrderCountOrderByAggregateInput
@@ -357,7 +350,6 @@ export type OrderScalarWhereWithAggregatesInput = {
   razorpayOrderId?: Prisma.StringWithAggregatesFilter<"Order"> | string
   razorpayPaymentId?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
   razorpaySignature?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
-  courseIds?: Prisma.StringNullableListFilter<"Order">
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Order"> | Date | string
 }
@@ -372,7 +364,6 @@ export type OrderCreateInput = {
   razorpayOrderId: string
   razorpayPaymentId?: string | null
   razorpaySignature?: string | null
-  courseIds?: Prisma.OrderCreatecourseIdsInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
   user?: Prisma.UserCreateNestedOneWithoutOrdersInput
@@ -391,7 +382,6 @@ export type OrderUncheckedCreateInput = {
   razorpayOrderId: string
   razorpayPaymentId?: string | null
   razorpaySignature?: string | null
-  courseIds?: Prisma.OrderCreatecourseIdsInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
   items?: Prisma.OrderItemUncheckedCreateNestedManyWithoutOrderInput
@@ -408,7 +398,6 @@ export type OrderUpdateInput = {
   razorpayOrderId?: Prisma.StringFieldUpdateOperationsInput | string
   razorpayPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   razorpaySignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  courseIds?: Prisma.OrderUpdatecourseIdsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneWithoutOrdersNestedInput
@@ -427,7 +416,6 @@ export type OrderUncheckedUpdateInput = {
   razorpayOrderId?: Prisma.StringFieldUpdateOperationsInput | string
   razorpayPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   razorpaySignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  courseIds?: Prisma.OrderUpdatecourseIdsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.OrderItemUncheckedUpdateManyWithoutOrderNestedInput
@@ -445,7 +433,6 @@ export type OrderCreateManyInput = {
   razorpayOrderId: string
   razorpayPaymentId?: string | null
   razorpaySignature?: string | null
-  courseIds?: Prisma.OrderCreatecourseIdsInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -460,7 +447,6 @@ export type OrderUpdateManyMutationInput = {
   razorpayOrderId?: Prisma.StringFieldUpdateOperationsInput | string
   razorpayPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   razorpaySignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  courseIds?: Prisma.OrderUpdatecourseIdsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -476,7 +462,6 @@ export type OrderUncheckedUpdateManyInput = {
   razorpayOrderId?: Prisma.StringFieldUpdateOperationsInput | string
   razorpayPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   razorpaySignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  courseIds?: Prisma.OrderUpdatecourseIdsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -502,7 +487,6 @@ export type OrderCountOrderByAggregateInput = {
   razorpayOrderId?: Prisma.SortOrder
   razorpayPaymentId?: Prisma.SortOrder
   razorpaySignature?: Prisma.SortOrder
-  courseIds?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -592,17 +576,8 @@ export type OrderUncheckedUpdateManyWithoutUserNestedInput = {
   deleteMany?: Prisma.OrderScalarWhereInput | Prisma.OrderScalarWhereInput[]
 }
 
-export type OrderCreatecourseIdsInput = {
-  set: string[]
-}
-
 export type EnumOrderStatusFieldUpdateOperationsInput = {
   set?: $Enums.OrderStatus
-}
-
-export type OrderUpdatecourseIdsInput = {
-  set?: string[]
-  push?: string | string[]
 }
 
 export type OrderCreateNestedOneWithoutItemsInput = {
@@ -643,7 +618,6 @@ export type OrderCreateWithoutUserInput = {
   razorpayOrderId: string
   razorpayPaymentId?: string | null
   razorpaySignature?: string | null
-  courseIds?: Prisma.OrderCreatecourseIdsInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
   items?: Prisma.OrderItemCreateNestedManyWithoutOrderInput
@@ -660,7 +634,6 @@ export type OrderUncheckedCreateWithoutUserInput = {
   razorpayOrderId: string
   razorpayPaymentId?: string | null
   razorpaySignature?: string | null
-  courseIds?: Prisma.OrderCreatecourseIdsInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
   items?: Prisma.OrderItemUncheckedCreateNestedManyWithoutOrderInput
@@ -707,7 +680,6 @@ export type OrderScalarWhereInput = {
   razorpayOrderId?: Prisma.StringFilter<"Order"> | string
   razorpayPaymentId?: Prisma.StringNullableFilter<"Order"> | string | null
   razorpaySignature?: Prisma.StringNullableFilter<"Order"> | string | null
-  courseIds?: Prisma.StringNullableListFilter<"Order">
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string
 }
@@ -722,7 +694,6 @@ export type OrderCreateWithoutItemsInput = {
   razorpayOrderId: string
   razorpayPaymentId?: string | null
   razorpaySignature?: string | null
-  courseIds?: Prisma.OrderCreatecourseIdsInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
   user?: Prisma.UserCreateNestedOneWithoutOrdersInput
@@ -740,7 +711,6 @@ export type OrderUncheckedCreateWithoutItemsInput = {
   razorpayOrderId: string
   razorpayPaymentId?: string | null
   razorpaySignature?: string | null
-  courseIds?: Prisma.OrderCreatecourseIdsInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutOrderInput
@@ -772,7 +742,6 @@ export type OrderUpdateWithoutItemsInput = {
   razorpayOrderId?: Prisma.StringFieldUpdateOperationsInput | string
   razorpayPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   razorpaySignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  courseIds?: Prisma.OrderUpdatecourseIdsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneWithoutOrdersNestedInput
@@ -790,7 +759,6 @@ export type OrderUncheckedUpdateWithoutItemsInput = {
   razorpayOrderId?: Prisma.StringFieldUpdateOperationsInput | string
   razorpayPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   razorpaySignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  courseIds?: Prisma.OrderUpdatecourseIdsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutOrderNestedInput
@@ -806,7 +774,6 @@ export type OrderCreateWithoutPaymentsInput = {
   razorpayOrderId: string
   razorpayPaymentId?: string | null
   razorpaySignature?: string | null
-  courseIds?: Prisma.OrderCreatecourseIdsInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
   user?: Prisma.UserCreateNestedOneWithoutOrdersInput
@@ -824,7 +791,6 @@ export type OrderUncheckedCreateWithoutPaymentsInput = {
   razorpayOrderId: string
   razorpayPaymentId?: string | null
   razorpaySignature?: string | null
-  courseIds?: Prisma.OrderCreatecourseIdsInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
   items?: Prisma.OrderItemUncheckedCreateNestedManyWithoutOrderInput
@@ -856,7 +822,6 @@ export type OrderUpdateWithoutPaymentsInput = {
   razorpayOrderId?: Prisma.StringFieldUpdateOperationsInput | string
   razorpayPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   razorpaySignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  courseIds?: Prisma.OrderUpdatecourseIdsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneWithoutOrdersNestedInput
@@ -874,7 +839,6 @@ export type OrderUncheckedUpdateWithoutPaymentsInput = {
   razorpayOrderId?: Prisma.StringFieldUpdateOperationsInput | string
   razorpayPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   razorpaySignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  courseIds?: Prisma.OrderUpdatecourseIdsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.OrderItemUncheckedUpdateManyWithoutOrderNestedInput
@@ -890,7 +854,6 @@ export type OrderCreateManyUserInput = {
   razorpayOrderId: string
   razorpayPaymentId?: string | null
   razorpaySignature?: string | null
-  courseIds?: Prisma.OrderCreatecourseIdsInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -905,7 +868,6 @@ export type OrderUpdateWithoutUserInput = {
   razorpayOrderId?: Prisma.StringFieldUpdateOperationsInput | string
   razorpayPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   razorpaySignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  courseIds?: Prisma.OrderUpdatecourseIdsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.OrderItemUpdateManyWithoutOrderNestedInput
@@ -922,7 +884,6 @@ export type OrderUncheckedUpdateWithoutUserInput = {
   razorpayOrderId?: Prisma.StringFieldUpdateOperationsInput | string
   razorpayPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   razorpaySignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  courseIds?: Prisma.OrderUpdatecourseIdsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.OrderItemUncheckedUpdateManyWithoutOrderNestedInput
@@ -939,7 +900,6 @@ export type OrderUncheckedUpdateManyWithoutUserInput = {
   razorpayOrderId?: Prisma.StringFieldUpdateOperationsInput | string
   razorpayPaymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   razorpaySignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  courseIds?: Prisma.OrderUpdatecourseIdsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -995,7 +955,6 @@ export type OrderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   razorpayOrderId?: boolean
   razorpayPaymentId?: boolean
   razorpaySignature?: boolean
-  courseIds?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.Order$userArgs<ExtArgs>
@@ -1015,7 +974,6 @@ export type OrderSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   razorpayOrderId?: boolean
   razorpayPaymentId?: boolean
   razorpaySignature?: boolean
-  courseIds?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.Order$userArgs<ExtArgs>
@@ -1032,7 +990,6 @@ export type OrderSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   razorpayOrderId?: boolean
   razorpayPaymentId?: boolean
   razorpaySignature?: boolean
-  courseIds?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.Order$userArgs<ExtArgs>
@@ -1049,12 +1006,11 @@ export type OrderSelectScalar = {
   razorpayOrderId?: boolean
   razorpayPaymentId?: boolean
   razorpaySignature?: boolean
-  courseIds?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "userEmail" | "userName" | "amount" | "currency" | "status" | "razorpayOrderId" | "razorpayPaymentId" | "razorpaySignature" | "courseIds" | "createdAt" | "updatedAt", ExtArgs["result"]["order"]>
+export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "userEmail" | "userName" | "amount" | "currency" | "status" | "razorpayOrderId" | "razorpayPaymentId" | "razorpaySignature" | "createdAt" | "updatedAt", ExtArgs["result"]["order"]>
 export type OrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.Order$userArgs<ExtArgs>
   items?: boolean | Prisma.Order$itemsArgs<ExtArgs>
@@ -1086,7 +1042,6 @@ export type $OrderPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     razorpayOrderId: string
     razorpayPaymentId: string | null
     razorpaySignature: string | null
-    courseIds: string[]
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["order"]>
@@ -1525,7 +1480,6 @@ export interface OrderFieldRefs {
   readonly razorpayOrderId: Prisma.FieldRef<"Order", 'String'>
   readonly razorpayPaymentId: Prisma.FieldRef<"Order", 'String'>
   readonly razorpaySignature: Prisma.FieldRef<"Order", 'String'>
-  readonly courseIds: Prisma.FieldRef<"Order", 'String[]'>
   readonly createdAt: Prisma.FieldRef<"Order", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Order", 'DateTime'>
 }

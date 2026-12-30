@@ -76,7 +76,6 @@ export const ModelName = {
   Refund: 'Refund',
   PaymentWebhookEvent: 'PaymentWebhookEvent',
   CourseEnrollment: 'CourseEnrollment',
-  Enrollment: 'Enrollment',
   CourseBatch: 'CourseBatch',
   BatchInstructor: 'BatchInstructor',
   BatchEnrollment: 'BatchEnrollment',
@@ -214,9 +213,6 @@ export const CourseScalarFieldEnum = {
   language: 'language',
   estimatedHours: 'estimatedHours',
   highlights: 'highlights',
-  price: 'price',
-  isFree: 'isFree',
-  isPublished: 'isPublished',
   status: 'status',
   archivedAt: 'archivedAt',
   categoryId: 'categoryId',
@@ -230,7 +226,6 @@ export type CourseScalarFieldEnum = (typeof CourseScalarFieldEnum)[keyof typeof 
 
 export const CourseSectionScalarFieldEnum = {
   id: 'id',
-  courseId: 'courseId',
   courseVersionId: 'courseVersionId',
   title: 'title',
   description: 'description',
@@ -248,11 +243,8 @@ export const LessonScalarFieldEnum = {
   title: 'title',
   slug: 'slug',
   type: 'type',
-  content: 'content',
-  videoUrl: 'videoUrl',
   duration: 'duration',
   isPreview: 'isPreview',
-  isPublished: 'isPublished',
   status: 'status',
   archivedAt: 'archivedAt',
   order: 'order',
@@ -385,7 +377,6 @@ export const OrderScalarFieldEnum = {
   razorpayOrderId: 'razorpayOrderId',
   razorpayPaymentId: 'razorpayPaymentId',
   razorpaySignature: 'razorpaySignature',
-  courseIds: 'courseIds',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -473,16 +464,6 @@ export const CourseEnrollmentScalarFieldEnum = {
 } as const
 
 export type CourseEnrollmentScalarFieldEnum = (typeof CourseEnrollmentScalarFieldEnum)[keyof typeof CourseEnrollmentScalarFieldEnum]
-
-
-export const EnrollmentScalarFieldEnum = {
-  id: 'id',
-  userId: 'userId',
-  courseId: 'courseId',
-  createdAt: 'createdAt'
-} as const
-
-export type EnrollmentScalarFieldEnum = (typeof EnrollmentScalarFieldEnum)[keyof typeof EnrollmentScalarFieldEnum]
 
 
 export const CourseBatchScalarFieldEnum = {
