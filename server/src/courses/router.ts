@@ -1,5 +1,6 @@
 import { Router } from "express"
 import { getCourseBySlug, listCourses } from "./service.js"
+import { getActiveCourseVersion } from "./catalogue.js"
 import { handleError } from "../lib/errors.js"
 import { catalogListLimiter, courseDetailLimiter } from "../lib/rate-limit.js"
 import { CATALOG_CACHE_POLICY, catalogCache } from "../lib/catalog-cache.js"
@@ -46,6 +47,31 @@ coursesRouter.get("/:slug", detailCache, courseDetailLimiter, async (req, res) =
       return
     }
     res.status(200).json(course)
+  } catch (err) {
+    handleError(err, res, req)
+  }
+})
+
+// GET /api/courses/:slug/curriculum — active-version curriculum (LMS P1)
+coursesRouter.get("/:slug/curriculum", courseDetailLimiter, async (req, res) => {
+  try {
+    const slugParam = req.params.slug
+    const slug = Array.isArray(slugParam) ? slugParam[0] : slugParam
+    if (!slug) {
+      res.status(400).json({ error: "Slug is required" })
+      return
+    }
+    const course = await getCourseBySlug(slug)
+    if (!course) {
+      res.status(404).json({ error: "Course not found" })
+      return
+    }
+    const activeVersion = await getActiveCourseVersion(course.id)
+    res.status(200).json({
+      courseId: course.id,
+      activeVersionId: activeVersion?.id ?? null,
+      sections: course.sections,
+    })
   } catch (err) {
     handleError(err, res, req)
   }

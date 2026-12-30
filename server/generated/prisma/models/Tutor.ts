@@ -199,6 +199,7 @@ export type TutorWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"Tutor"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Tutor"> | Date | string
   courses?: Prisma.CourseListRelationFilter
+  courseLinks?: Prisma.CourseInstructorListRelationFilter
 }
 
 export type TutorOrderByWithRelationInput = {
@@ -210,6 +211,7 @@ export type TutorOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   courses?: Prisma.CourseOrderByRelationAggregateInput
+  courseLinks?: Prisma.CourseInstructorOrderByRelationAggregateInput
 }
 
 export type TutorWhereUniqueInput = Prisma.AtLeast<{
@@ -224,6 +226,7 @@ export type TutorWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"Tutor"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Tutor"> | Date | string
   courses?: Prisma.CourseListRelationFilter
+  courseLinks?: Prisma.CourseInstructorListRelationFilter
 }, "id">
 
 export type TutorOrderByWithAggregationInput = {
@@ -261,6 +264,7 @@ export type TutorCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   courses?: Prisma.CourseCreateNestedManyWithoutTutorInput
+  courseLinks?: Prisma.CourseInstructorCreateNestedManyWithoutInstructorInput
 }
 
 export type TutorUncheckedCreateInput = {
@@ -272,6 +276,7 @@ export type TutorUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   courses?: Prisma.CourseUncheckedCreateNestedManyWithoutTutorInput
+  courseLinks?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutInstructorInput
 }
 
 export type TutorUpdateInput = {
@@ -283,6 +288,7 @@ export type TutorUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   courses?: Prisma.CourseUpdateManyWithoutTutorNestedInput
+  courseLinks?: Prisma.CourseInstructorUpdateManyWithoutInstructorNestedInput
 }
 
 export type TutorUncheckedUpdateInput = {
@@ -294,6 +300,7 @@ export type TutorUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   courses?: Prisma.CourseUncheckedUpdateManyWithoutTutorNestedInput
+  courseLinks?: Prisma.CourseInstructorUncheckedUpdateManyWithoutInstructorNestedInput
 }
 
 export type TutorCreateManyInput = {
@@ -361,6 +368,11 @@ export type TutorNullableScalarRelationFilter = {
   isNot?: Prisma.TutorWhereInput | null
 }
 
+export type TutorScalarRelationFilter = {
+  is?: Prisma.TutorWhereInput
+  isNot?: Prisma.TutorWhereInput
+}
+
 export type TutorCreateNestedOneWithoutCoursesInput = {
   create?: Prisma.XOR<Prisma.TutorCreateWithoutCoursesInput, Prisma.TutorUncheckedCreateWithoutCoursesInput>
   connectOrCreate?: Prisma.TutorCreateOrConnectWithoutCoursesInput
@@ -377,6 +389,20 @@ export type TutorUpdateOneWithoutCoursesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.TutorUpdateToOneWithWhereWithoutCoursesInput, Prisma.TutorUpdateWithoutCoursesInput>, Prisma.TutorUncheckedUpdateWithoutCoursesInput>
 }
 
+export type TutorCreateNestedOneWithoutCourseLinksInput = {
+  create?: Prisma.XOR<Prisma.TutorCreateWithoutCourseLinksInput, Prisma.TutorUncheckedCreateWithoutCourseLinksInput>
+  connectOrCreate?: Prisma.TutorCreateOrConnectWithoutCourseLinksInput
+  connect?: Prisma.TutorWhereUniqueInput
+}
+
+export type TutorUpdateOneRequiredWithoutCourseLinksNestedInput = {
+  create?: Prisma.XOR<Prisma.TutorCreateWithoutCourseLinksInput, Prisma.TutorUncheckedCreateWithoutCourseLinksInput>
+  connectOrCreate?: Prisma.TutorCreateOrConnectWithoutCourseLinksInput
+  upsert?: Prisma.TutorUpsertWithoutCourseLinksInput
+  connect?: Prisma.TutorWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TutorUpdateToOneWithWhereWithoutCourseLinksInput, Prisma.TutorUpdateWithoutCourseLinksInput>, Prisma.TutorUncheckedUpdateWithoutCourseLinksInput>
+}
+
 export type TutorCreateWithoutCoursesInput = {
   id?: string
   name: string
@@ -385,6 +411,7 @@ export type TutorCreateWithoutCoursesInput = {
   bio?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  courseLinks?: Prisma.CourseInstructorCreateNestedManyWithoutInstructorInput
 }
 
 export type TutorUncheckedCreateWithoutCoursesInput = {
@@ -395,6 +422,7 @@ export type TutorUncheckedCreateWithoutCoursesInput = {
   bio?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  courseLinks?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutInstructorInput
 }
 
 export type TutorCreateOrConnectWithoutCoursesInput = {
@@ -421,6 +449,7 @@ export type TutorUpdateWithoutCoursesInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  courseLinks?: Prisma.CourseInstructorUpdateManyWithoutInstructorNestedInput
 }
 
 export type TutorUncheckedUpdateWithoutCoursesInput = {
@@ -431,6 +460,67 @@ export type TutorUncheckedUpdateWithoutCoursesInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  courseLinks?: Prisma.CourseInstructorUncheckedUpdateManyWithoutInstructorNestedInput
+}
+
+export type TutorCreateWithoutCourseLinksInput = {
+  id?: string
+  name: string
+  designation?: string | null
+  image?: string | null
+  bio?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  courses?: Prisma.CourseCreateNestedManyWithoutTutorInput
+}
+
+export type TutorUncheckedCreateWithoutCourseLinksInput = {
+  id?: string
+  name: string
+  designation?: string | null
+  image?: string | null
+  bio?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  courses?: Prisma.CourseUncheckedCreateNestedManyWithoutTutorInput
+}
+
+export type TutorCreateOrConnectWithoutCourseLinksInput = {
+  where: Prisma.TutorWhereUniqueInput
+  create: Prisma.XOR<Prisma.TutorCreateWithoutCourseLinksInput, Prisma.TutorUncheckedCreateWithoutCourseLinksInput>
+}
+
+export type TutorUpsertWithoutCourseLinksInput = {
+  update: Prisma.XOR<Prisma.TutorUpdateWithoutCourseLinksInput, Prisma.TutorUncheckedUpdateWithoutCourseLinksInput>
+  create: Prisma.XOR<Prisma.TutorCreateWithoutCourseLinksInput, Prisma.TutorUncheckedCreateWithoutCourseLinksInput>
+  where?: Prisma.TutorWhereInput
+}
+
+export type TutorUpdateToOneWithWhereWithoutCourseLinksInput = {
+  where?: Prisma.TutorWhereInput
+  data: Prisma.XOR<Prisma.TutorUpdateWithoutCourseLinksInput, Prisma.TutorUncheckedUpdateWithoutCourseLinksInput>
+}
+
+export type TutorUpdateWithoutCourseLinksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  designation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  courses?: Prisma.CourseUpdateManyWithoutTutorNestedInput
+}
+
+export type TutorUncheckedUpdateWithoutCourseLinksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  designation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  courses?: Prisma.CourseUncheckedUpdateManyWithoutTutorNestedInput
 }
 
 
@@ -440,10 +530,12 @@ export type TutorUncheckedUpdateWithoutCoursesInput = {
 
 export type TutorCountOutputType = {
   courses: number
+  courseLinks: number
 }
 
 export type TutorCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   courses?: boolean | TutorCountOutputTypeCountCoursesArgs
+  courseLinks?: boolean | TutorCountOutputTypeCountCourseLinksArgs
 }
 
 /**
@@ -463,6 +555,13 @@ export type TutorCountOutputTypeCountCoursesArgs<ExtArgs extends runtime.Types.E
   where?: Prisma.CourseWhereInput
 }
 
+/**
+ * TutorCountOutputType without action
+ */
+export type TutorCountOutputTypeCountCourseLinksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CourseInstructorWhereInput
+}
+
 
 export type TutorSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -473,6 +572,7 @@ export type TutorSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   createdAt?: boolean
   updatedAt?: boolean
   courses?: boolean | Prisma.Tutor$coursesArgs<ExtArgs>
+  courseLinks?: boolean | Prisma.Tutor$courseLinksArgs<ExtArgs>
   _count?: boolean | Prisma.TutorCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["tutor"]>
 
@@ -509,6 +609,7 @@ export type TutorSelectScalar = {
 export type TutorOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "designation" | "image" | "bio" | "createdAt" | "updatedAt", ExtArgs["result"]["tutor"]>
 export type TutorInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   courses?: boolean | Prisma.Tutor$coursesArgs<ExtArgs>
+  courseLinks?: boolean | Prisma.Tutor$courseLinksArgs<ExtArgs>
   _count?: boolean | Prisma.TutorCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type TutorIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -518,6 +619,7 @@ export type $TutorPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   name: "Tutor"
   objects: {
     courses: Prisma.$CoursePayload<ExtArgs>[]
+    courseLinks: Prisma.$CourseInstructorPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -922,6 +1024,7 @@ readonly fields: TutorFieldRefs;
 export interface Prisma__TutorClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   courses<T extends Prisma.Tutor$coursesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tutor$coursesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CoursePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  courseLinks<T extends Prisma.Tutor$courseLinksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tutor$courseLinksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CourseInstructorPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1372,6 +1475,30 @@ export type Tutor$coursesArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   take?: number
   skip?: number
   distinct?: Prisma.CourseScalarFieldEnum | Prisma.CourseScalarFieldEnum[]
+}
+
+/**
+ * Tutor.courseLinks
+ */
+export type Tutor$courseLinksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CourseInstructor
+   */
+  select?: Prisma.CourseInstructorSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CourseInstructor
+   */
+  omit?: Prisma.CourseInstructorOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CourseInstructorInclude<ExtArgs> | null
+  where?: Prisma.CourseInstructorWhereInput
+  orderBy?: Prisma.CourseInstructorOrderByWithRelationInput | Prisma.CourseInstructorOrderByWithRelationInput[]
+  cursor?: Prisma.CourseInstructorWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CourseInstructorScalarFieldEnum | Prisma.CourseInstructorScalarFieldEnum[]
 }
 
 /**

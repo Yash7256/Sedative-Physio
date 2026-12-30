@@ -29,6 +29,24 @@ enum OrderStatus {
   REFUNDED
 }
 
+enum CourseStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum CourseVersionStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum LessonStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
 // ============ AUTH & USERS ============
 //
 // Clerk owns identity: credentials, sessions, email/phone verification and
@@ -140,6 +158,7 @@ model Tutor {
   image       String?
   bio         String?  @db.Text
   courses     Course[]
+  courseLinks CourseInstructor[]
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
@@ -151,35 +170,50 @@ model Course {
   title            String
   slug             String         @unique
   shortDescription String?        @db.Text
+  description      String?        @db.Text
   thumbnail        String?
   level            String         @default("Beginner")
   language         String         @default("English")
   estimatedHours   Int?
   highlights       String[]       @default([])
-  price            Int            @default(0) // in paise; 0 = free
+  price            Int            @default(0) // in paise; 0 = free (legacy mirror of the active CoursePrice row until P7)
   isFree           Boolean        @default(true)
-  isPublished      Boolean        @default(false)
+  isPublished      Boolean        @default(false) // legacy visibility flag; mirrored from Course.status until P7
+  status           CourseStatus   @default(DRAFT)
+  archivedAt       DateTime?
+  categoryId       String?
+  category         CourseCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   tutorId          String?
   tutor            Tutor?         @relation(fields: [tutorId], references: [id], onDelete: SetNull)
   sections         CourseSection[]
   enrollments      Enrollment[]
+  versions         CourseVersion[]
+  instructors      CourseInstructor[]
+  tagAssignments   CourseTagAssignment[]
+  prerequisites    CoursePrerequisite[] @relation("PrerequisiteCourse")
+  prerequisiteOf   CoursePrerequisite[] @relation("PrerequisiteOf")
+  prices           CoursePrice[]
   createdAt        DateTime       @default(now())
   updatedAt        DateTime       @updatedAt
 
   @@index([isPublished, createdAt, id])
+  @@index([categoryId])
 }
 
 model CourseSection {
-  id          String   @id @default(cuid())
-  courseId    String
-  course      Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  title       String
-  description String?  @db.Text
-  order       Int
-  lessons     Lesson[]
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id              String        @id @default(cuid())
+  courseId        String
+  course          Course        @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  courseVersionId String?
+  courseVersion   CourseVersion? @relation(fields: [courseVersionId], references: [id], onDelete: Cascade)
+  title           String
+  description     String?       @db.Text
+  order           Int
+  lessons         Lesson[]
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
 
+  @@unique([courseVersionId, order])
   @@index([courseId, order])
 }
 
@@ -194,13 +228,131 @@ model Lesson {
   videoUrl    String?
   duration    Int?
   isPreview   Boolean       @default(false)
-  isPublished Boolean       @default(false)
+  isPublished Boolean       @default(false) // legacy mirror of status until P7
+  status      LessonStatus  @default(DRAFT)
+  archivedAt  DateTime?
   order       Int
+  videoContent   VideoContent?
+  articleContent ArticleContent?
+  assets         LessonAsset[]
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
 
   @@unique([sectionId, slug])
+  @@unique([sectionId, order])
   @@index([sectionId, order])
+}
+
+// ============ COURSE VERSIONING & CATALOGUE (LMS P1) ============
+
+model CourseVersion {
+  id                String              @id @default(cuid())
+  courseId          String
+  course            Course              @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  versionNumber     Int
+  titleSnapshot     String
+  descriptionSnapshot String?           @db.Text
+  status            CourseVersionStatus @default(DRAFT)
+  publishedAt       DateTime?
+  sections          CourseSection[]
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  @@unique([courseId, versionNumber])
+  @@index([courseId, status])
+}
+
+model CourseInstructor {
+  id           String   @id @default(cuid())
+  courseId     String
+  course       Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  instructorId String
+  instructor   Tutor    @relation(fields: [instructorId], references: [id], onDelete: Cascade)
+  role         String   @default("INSTRUCTOR")
+  assignedAt   DateTime @default(now())
+
+  @@unique([courseId, instructorId])
+}
+
+model CourseCategory {
+  id        String           @id @default(cuid())
+  name      String
+  slug      String           @unique
+  parentId  String?
+  parent    CourseCategory?  @relation("CategoryChildren", fields: [parentId], references: [id], onDelete: SetNull)
+  children  CourseCategory[] @relation("CategoryChildren")
+  courses   Course[]
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+}
+
+model CourseTag {
+  id          String              @id @default(cuid())
+  name        String
+  slug        String              @unique
+  assignments CourseTagAssignment[]
+}
+
+model CourseTagAssignment {
+  courseId String
+  course   Course  @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  tagId    String
+  tag      CourseTag @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([courseId, tagId])
+}
+
+model CoursePrerequisite {
+  courseId             String
+  course               Course @relation("PrerequisiteCourse", fields: [courseId], references: [id], onDelete: Cascade)
+  prerequisiteCourseId String
+  prerequisiteCourse   Course @relation("PrerequisiteOf", fields: [prerequisiteCourseId], references: [id], onDelete: Cascade)
+
+  @@id([courseId, prerequisiteCourseId])
+}
+
+model CoursePrice {
+  id              String    @id @default(cuid())
+  courseId        String
+  course          Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  amountMinor     Int // integer minor units (paise for INR); never floating point
+  currency        String    @default("INR")
+  isActive        Boolean   @default(true)
+  effectiveFrom   DateTime  @default(now())
+  effectiveUntil  DateTime?
+  createdAt       DateTime  @default(now())
+
+  @@index([courseId, isActive])
+}
+
+model VideoContent {
+  id              String  @id @default(cuid())
+  lessonId        String  @unique
+  lesson          Lesson  @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  url             String?
+  durationSeconds Int?
+}
+
+model ArticleContent {
+  id       String  @id @default(cuid())
+  lessonId String  @unique
+  lesson   Lesson  @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  body     String? @db.Text
+}
+
+model LessonAsset {
+  id         String   @id @default(cuid())
+  lessonId   String
+  lesson     Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  type       String
+  storageKey String
+  fileName   String?
+  mimeType   String?
+  sizeBytes  Int?
+  visibility String   @default("PRIVATE")
+  createdAt  DateTime @default(now())
+
+  @@index([lessonId])
 }
 
 // ============ ORDERS & PAYMENTS ============

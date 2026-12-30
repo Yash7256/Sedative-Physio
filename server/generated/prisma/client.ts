@@ -87,6 +87,56 @@ export type CourseSection = Prisma.CourseSectionModel
  */
 export type Lesson = Prisma.LessonModel
 /**
+ * Model CourseVersion
+ * 
+ */
+export type CourseVersion = Prisma.CourseVersionModel
+/**
+ * Model CourseInstructor
+ * 
+ */
+export type CourseInstructor = Prisma.CourseInstructorModel
+/**
+ * Model CourseCategory
+ * 
+ */
+export type CourseCategory = Prisma.CourseCategoryModel
+/**
+ * Model CourseTag
+ * 
+ */
+export type CourseTag = Prisma.CourseTagModel
+/**
+ * Model CourseTagAssignment
+ * 
+ */
+export type CourseTagAssignment = Prisma.CourseTagAssignmentModel
+/**
+ * Model CoursePrerequisite
+ * 
+ */
+export type CoursePrerequisite = Prisma.CoursePrerequisiteModel
+/**
+ * Model CoursePrice
+ * 
+ */
+export type CoursePrice = Prisma.CoursePriceModel
+/**
+ * Model VideoContent
+ * 
+ */
+export type VideoContent = Prisma.VideoContentModel
+/**
+ * Model ArticleContent
+ * 
+ */
+export type ArticleContent = Prisma.ArticleContentModel
+/**
+ * Model LessonAsset
+ * 
+ */
+export type LessonAsset = Prisma.LessonAssetModel
+/**
  * Model Order
  * 
  */
