@@ -147,3 +147,33 @@ export type CourseEnrollment = Prisma.CourseEnrollmentModel
  * 
  */
 export type Enrollment = Prisma.EnrollmentModel
+/**
+ * Model CourseBatch
+ * 
+ */
+export type CourseBatch = Prisma.CourseBatchModel
+/**
+ * Model BatchInstructor
+ * 
+ */
+export type BatchInstructor = Prisma.BatchInstructorModel
+/**
+ * Model BatchEnrollment
+ * 
+ */
+export type BatchEnrollment = Prisma.BatchEnrollmentModel
+/**
+ * Model CourseBatchOffer
+ * 
+ */
+export type CourseBatchOffer = Prisma.CourseBatchOfferModel
+/**
+ * Model LiveSession
+ * 
+ */
+export type LiveSession = Prisma.LiveSessionModel
+/**
+ * Model SessionAttendance
+ * 
+ */
+export type SessionAttendance = Prisma.SessionAttendanceModel

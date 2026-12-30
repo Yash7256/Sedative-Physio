@@ -441,7 +441,7 @@ interface PaymentTx {
   // pre-P2 mocked transactions (which only script order/enrollment) keep
   // working through the legacy courseIds fallback in `fulfilPaidOrder`.
   orderItem?: {
-    findMany(args: unknown): Promise<Array<{ id: string; itemType: string; courseId: string | null }>>
+    findMany(args: unknown): Promise<Array<{ id: string; itemType: string; courseId: string | null; batchId?: string | null }>>
   }
   courseVersion?: {
     findFirst(args: unknown): Promise<{ id: string } | null>
@@ -492,7 +492,7 @@ async function fulfilPaidOrder(
 
   const items = (await tx.orderItem?.findMany({
     where: { orderId: order.id },
-    select: { id: true, itemType: true, courseId: true },
+    select: { id: true, itemType: true, courseId: true, batchId: true },
   })) ?? []
 
   if (items.length === 0) {
@@ -501,6 +501,18 @@ async function fulfilPaidOrder(
   }
 
   for (const item of items) {
+    if (item.itemType === "LIVE_BATCH" && item.batchId) {
+      // LMS P3: transactional seat allocation lives with the batches
+      // service; imported lazily to keep the payment state machine free of
+      // a static cycle (batches checkout imports this module's neighbours).
+      const { fulfilBatchOrderItem } = await import("../batches/service.js")
+      await fulfilBatchOrderItem(tx as unknown as Parameters<typeof fulfilBatchOrderItem>[0], {
+        userId,
+        itemId: item.id,
+        batchId: item.batchId,
+      })
+      continue
+    }
     if (item.itemType !== "RECORDED_COURSE" || !item.courseId) continue
     const version = await tx.courseVersion?.findFirst({
       where: { courseId: item.courseId, status: "PUBLISHED" },
