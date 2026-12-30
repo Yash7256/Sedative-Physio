@@ -120,6 +120,7 @@ describe("getUserOrders", () => {
         currency: "INR",
         status: "PAID",
         courseIds: ["course_a"],
+        items: [],
         // Serialised here so the route never hands a Date to JSON, which would
         // become an ISO string only some clients know to parse back.
         createdAt: "2026-01-02T03:04:05.000Z",
