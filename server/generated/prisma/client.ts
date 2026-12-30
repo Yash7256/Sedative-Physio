@@ -142,6 +142,31 @@ export type LessonAsset = Prisma.LessonAssetModel
  */
 export type Order = Prisma.OrderModel
 /**
+ * Model OrderItem
+ * 
+ */
+export type OrderItem = Prisma.OrderItemModel
+/**
+ * Model Payment
+ * 
+ */
+export type Payment = Prisma.PaymentModel
+/**
+ * Model Refund
+ * 
+ */
+export type Refund = Prisma.RefundModel
+/**
+ * Model PaymentWebhookEvent
+ * 
+ */
+export type PaymentWebhookEvent = Prisma.PaymentWebhookEventModel
+/**
+ * Model CourseEnrollment
+ * 
+ */
+export type CourseEnrollment = Prisma.CourseEnrollmentModel
+/**
  * Model Enrollment
  * 
  */

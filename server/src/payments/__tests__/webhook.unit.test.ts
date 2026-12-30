@@ -12,12 +12,25 @@ const { mockTx, mockPrisma } = vi.hoisted(() => {
       update: vi.fn().mockResolvedValue({}),
       updateMany: vi.fn().mockResolvedValue({ count: 1 }),
       findFirst: vi.fn().mockResolvedValue(null),
+      create: vi.fn(async (args: { data: Record<string, unknown> }) => ({ id: "order_1", ...args.data })),
     },
     enrollment: {
       upsert: vi.fn().mockResolvedValue({}),
       findMany: vi.fn().mockResolvedValue([]),
       deleteMany: vi.fn().mockResolvedValue({ count: 1 }),
     },
+    // LMS P2 relational surface. findMany [] keeps fulfilment on the legacy
+    // courseIds path these tests were written against.
+    orderItem: {
+      findMany: vi.fn().mockResolvedValue([]),
+      createMany: vi.fn().mockResolvedValue({ count: 1 }),
+    },
+    courseVersion: { findFirst: vi.fn().mockResolvedValue(null) },
+    courseEnrollment: {
+      upsert: vi.fn().mockResolvedValue({}),
+      updateMany: vi.fn().mockResolvedValue({ count: 1 }),
+    },
+    payment: { upsert: vi.fn().mockResolvedValue({}) },
   }
 
   const mockPrisma = {

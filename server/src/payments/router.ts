@@ -197,9 +197,11 @@ paymentsRouter.post("/webhook", razorpayWebhookLimiter, async (req, res) => {
       throw new BadRequestError("Missing raw request body or webhook signature header")
     }
 
+    const eventIdHeader = req.headers["x-razorpay-event-id"]
     const result = await processRazorpayWebhook({
       rawBody,
       signature,
+      eventId: typeof eventIdHeader === "string" ? eventIdHeader : undefined,
     })
 
     res.status(200).json(result)

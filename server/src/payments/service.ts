@@ -94,11 +94,101 @@ export interface CreateOrderResult {
  */
 export async function getUserEnrollments(localUserId: string): Promise<string[]> {
   if (!localUserId) return []
+  // LMS P2: authoritative access is CourseEnrollment (active and not
+  // expired). Legacy Enrollment rows are the fallback for pre-migration
+  // accounts that have no CourseEnrollment rows yet (the P2 backfill
+  // creates them, and fulfilment dual-writes until P7).
+  const relational = await prisma.courseEnrollment?.findMany({
+    where: {
+      userId: localUserId,
+      status: "ACTIVE",
+      OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+    },
+    select: { courseId: true },
+  })
+  if (relational && relational.length > 0) {
+    return relational.map((e) => e.courseId)
+  }
   const enrollments = await prisma.enrollment.findMany({
     where: { userId: localUserId },
     select: { courseId: true },
   })
   return enrollments.map((e) => e.courseId)
+}
+
+export interface GrantedCourseAccess {
+  courseEnrollmentId: string
+  courseId: string
+  courseVersionId: string | null
+  status: string
+  grantedByUserId: string | null
+}
+
+/**
+ * Auditable manual grant (LMS P2): records who granted access
+ * (`grantedByUserId`) alongside the entitlement itself. Re-granting an
+ * existing (user, course) pair reactivates it in place.
+ */
+export async function grantCourseAccess(
+  localUserId: string,
+  courseId: string,
+  options: { grantedByUserId: string | null; expiresAt?: Date | null },
+): Promise<GrantedCourseAccess> {
+  const [user, course] = await Promise.all([
+    prisma.user.findUnique({ where: { id: localUserId }, select: { id: true } }),
+    prisma.course.findUnique({ where: { id: courseId }, select: { id: true } }),
+  ])
+  if (!user) throw new NotFoundError("User not found.")
+  if (!course) throw new NotFoundError("Course not found.")
+
+  const version = await prisma.courseVersion?.findFirst({
+    where: { courseId, status: "PUBLISHED" },
+    orderBy: { versionNumber: "desc" },
+    select: { id: true },
+  })
+
+  const row = await prisma.$transaction(async (tx) => {
+    const enrollment = await tx.courseEnrollment.upsert({
+      where: { userId_courseId: { userId: localUserId, courseId } },
+      create: {
+        userId: localUserId,
+        courseId,
+        courseVersionId: version?.id ?? null,
+        status: "ACTIVE",
+        grantedByUserId: options.grantedByUserId,
+        expiresAt: options.expiresAt ?? null,
+      },
+      update: {
+        status: "ACTIVE",
+        grantedByUserId: options.grantedByUserId,
+        expiresAt: options.expiresAt ?? null,
+      },
+    })
+    await tx.enrollment.upsert({
+      where: { userId_courseId: { userId: localUserId, courseId } },
+      create: { userId: localUserId, courseId },
+      update: {},
+    })
+    return enrollment
+  })
+
+  return {
+    courseEnrollmentId: row.id,
+    courseId: row.courseId,
+    courseVersionId: row.courseVersionId,
+    status: row.status,
+    grantedByUserId: row.grantedByUserId,
+  }
+}
+
+export interface UserOrderItemSummary {
+  id: string
+  itemType: string
+  courseId: string | null
+  batchId: string | null
+  productTitleSnapshot: string
+  unitPriceMinor: number
+  lineTotalMinor: number
 }
 
 export interface UserOrder {
@@ -107,6 +197,7 @@ export interface UserOrder {
   currency: string
   status: "PENDING" | "PAID" | "FAILED" | "REFUNDED"
   courseIds: string[]
+  items: UserOrderItemSummary[]
   createdAt: string
 }
 
@@ -132,6 +223,17 @@ export async function getUserOrders(localUserId: string): Promise<UserOrder[]> {
       status: true,
       courseIds: true,
       createdAt: true,
+      items: {
+        select: {
+          id: true,
+          itemType: true,
+          courseId: true,
+          batchId: true,
+          productTitleSnapshot: true,
+          unitPriceMinor: true,
+          lineTotalMinor: true,
+        },
+      },
     },
   })
 
@@ -141,6 +243,7 @@ export async function getUserOrders(localUserId: string): Promise<UserOrder[]> {
     currency: o.currency,
     status: o.status,
     courseIds: o.courseIds,
+    items: (o.items ?? []).map((item) => ({ ...item })),
     // JSON has no Date; the client formats this for display.
     createdAt: o.createdAt.toISOString(),
   }))
@@ -204,8 +307,17 @@ export async function createRazorpayOrder({
     }
   }
 
-  // Server-side price calculation
-  const totalPaise = courses.reduce((sum, c) => sum + (c.isFree ? 0 : c.price), 0)
+  // Server-side price calculation (LMS P2): the active CoursePrice row is
+  // authoritative when present; the legacy `course.price` column is the
+  // fallback for courses that predate price rows in unmigrated fixtures.
+  const priceRows = (await prisma.coursePrice?.findMany({
+    where: { courseId: { in: verifiedIds }, isActive: true },
+    select: { courseId: true, amountMinor: true, currency: true },
+  })) ?? []
+  const activePriceByCourse = new Map(priceRows.map((p) => [p.courseId, p]))
+  const unitPriceOf = (c: (typeof courses)[number]) => activePriceByCourse.get(c.id)?.amountMinor ?? c.price
+
+  const totalPaise = courses.reduce((sum, c) => sum + (c.isFree ? 0 : unitPriceOf(c)), 0)
 
   if (totalPaise <= 0) {
     throw new BadRequestError("All selected courses are free. Please use free enrollment.")
@@ -253,17 +365,36 @@ export async function createRazorpayOrder({
     },
   })
 
-  await prisma.order.create({
-    data: {
-      userId: localUserId ?? null,
-      userEmail: userEmail ?? null,
-      userName: userName ?? null,
-      amount: totalPaise,
-      currency: "INR",
-      status: "PENDING",
-      razorpayOrderId: razorpayOrder.id,
-      courseIds: verifiedIds,
-    },
+  await prisma.$transaction(async (tx) => {
+    const created = await tx.order.create({
+      data: {
+        userId: localUserId ?? null,
+        userEmail: userEmail ?? null,
+        userName: userName ?? null,
+        amount: totalPaise,
+        currency: "INR",
+        status: "PENDING",
+        razorpayOrderId: razorpayOrder.id,
+        courseIds: verifiedIds,
+      },
+    })
+    // Relational items are the fulfilment source of truth from P2 on;
+    // `courseIds` above remains as the legacy mirror until P7.
+    if (tx.orderItem?.createMany) {
+      await tx.orderItem.createMany({
+        data: courses.map((c) => ({
+          orderId: created.id,
+          itemType: "RECORDED_COURSE" as const,
+          courseId: c.id,
+          batchId: null,
+          productTitleSnapshot: c.title,
+          unitPriceMinor: unitPriceOf(c),
+          currency: activePriceByCourse.get(c.id)?.currency ?? "INR",
+          quantity: 1,
+          lineTotalMinor: unitPriceOf(c),
+        })),
+      })
+    }
   })
 
   return {
@@ -306,12 +437,29 @@ interface PaymentTx {
   enrollment: {
     upsert(args: unknown): Promise<unknown>
   }
+  // LMS P2 relational fulfilment surface. Optional in the interface so
+  // pre-P2 mocked transactions (which only script order/enrollment) keep
+  // working through the legacy courseIds fallback in `fulfilPaidOrder`.
+  orderItem?: {
+    findMany(args: unknown): Promise<Array<{ id: string; itemType: string; courseId: string | null }>>
+  }
+  courseVersion?: {
+    findFirst(args: unknown): Promise<{ id: string } | null>
+  }
+  courseEnrollment?: {
+    upsert(args: unknown): Promise<unknown>
+  }
+  payment?: {
+    upsert(args: unknown): Promise<unknown>
+  }
 }
 
 interface PayableOrder {
   id: string
   userId: string | null
   courseIds: string[]
+  amount?: number
+  razorpayOrderId?: string
 }
 
 async function upsertEnrollments(tx: PaymentTx, order: PayableOrder, userId: string | null): Promise<void> {
@@ -321,6 +469,77 @@ async function upsertEnrollments(tx: PaymentTx, order: PayableOrder, userId: str
       where: { userId_courseId: { userId, courseId } },
       create: { userId, courseId },
       update: {},
+    })
+  }
+}
+
+/**
+ * Relational fulfilment (LMS P2): when the order has OrderItems, each
+ * recorded-course item creates/keeps a `CourseEnrollment` pinned to the
+ * course version active at fulfilment and sourced by the item (the unique
+ * `sourceOrderItemId` makes webhook/verify replays idempotent), mirrors
+ * into the legacy `Enrollment` table until P7, and records the `Payment`.
+ * Orders without items (pre-P2 rows and mocked legacy fixtures) keep the
+ * original courseIds path unchanged.
+ */
+async function fulfilPaidOrder(
+  tx: PaymentTx,
+  order: PayableOrder,
+  userId: string | null,
+  paymentId: string | null,
+): Promise<void> {
+  if (!userId) return
+
+  const items = (await tx.orderItem?.findMany({
+    where: { orderId: order.id },
+    select: { id: true, itemType: true, courseId: true },
+  })) ?? []
+
+  if (items.length === 0) {
+    await upsertEnrollments(tx, order, userId)
+    return
+  }
+
+  for (const item of items) {
+    if (item.itemType !== "RECORDED_COURSE" || !item.courseId) continue
+    const version = await tx.courseVersion?.findFirst({
+      where: { courseId: item.courseId, status: "PUBLISHED" },
+      orderBy: { versionNumber: "desc" },
+      select: { id: true },
+    })
+    await tx.courseEnrollment?.upsert({
+      where: { sourceOrderItemId: item.id },
+      create: {
+        userId,
+        courseId: item.courseId,
+        courseVersionId: version?.id ?? null,
+        sourceOrderItemId: item.id,
+        status: "ACTIVE",
+      },
+      // Never resurrect a revoked entitlement on replay: update is a no-op.
+      update: {},
+    })
+    await tx.enrollment.upsert({
+      where: { userId_courseId: { userId, courseId: item.courseId } },
+      create: { userId, courseId: item.courseId },
+      update: {},
+    })
+  }
+
+  if (paymentId && tx.payment?.upsert) {
+    await tx.payment.upsert({
+      where: { provider_providerPaymentId: { provider: "RAZORPAY", providerPaymentId: paymentId } },
+      create: {
+        orderId: order.id,
+        provider: "RAZORPAY",
+        providerPaymentId: paymentId,
+        providerOrderId: order.razorpayOrderId ?? "",
+        amountMinor: order.amount ?? 0,
+        currency: "INR",
+        status: "PAID",
+        paidAt: new Date(),
+      },
+      update: { status: "PAID", paidAt: new Date() },
     })
   }
 }
@@ -340,8 +559,10 @@ async function markOrderPaid(
     data: { status: "PAID", ...fields },
   })
 
+  const paymentId = typeof fields.razorpayPaymentId === "string" ? fields.razorpayPaymentId : null
+
   if (count === 1) {
-    await upsertEnrollments(tx, order, order.userId)
+    await fulfilPaidOrder(tx, order, order.userId, paymentId)
     return true
   }
 
@@ -349,7 +570,7 @@ async function markOrderPaid(
   // enrollments only), REFUNDED refuses.
   const current = await tx.order.findFirst({ where: { id: order.id }, select: { status: true } })
   if (current?.status === "PAID") {
-    await upsertEnrollments(tx, order, order.userId)
+    await fulfilPaidOrder(tx, order, order.userId, paymentId)
     return true
   }
   return false
@@ -407,7 +628,7 @@ export async function verifyRazorpayPayment({
   // enrollments are repaired.
   if (order.status === "PAID") {
     await prisma.$transaction(async (tx) => {
-      await upsertEnrollments(tx as unknown as PaymentTx, order, order.userId as string)
+      await fulfilPaidOrder(tx as unknown as PaymentTx, order, order.userId as string, razorpay_payment_id)
     })
     return {
       success: true,
@@ -439,16 +660,82 @@ export async function verifyRazorpayPayment({
   }
 }
 
+interface RazorpayWebhookPayload {
+  event: string
+  payload?: {
+    order?: { entity?: { id: string; amount?: number; currency?: string } }
+    payment?: { entity?: { id: string; order_id?: string; amount?: number; currency?: string } }
+    refund?: { entity?: { id: string; payment_id?: string; amount?: number } }
+  }
+}
+
+type RazorpayWebhookResult = { received: boolean; processed: boolean; event: string; duplicate?: boolean }
+
+/**
+ * Idempotency ledger claim for Razorpay deliveries (LMS P2), mirroring the
+ * Clerk ledger: insert a `processing` row keyed by delivery id before any
+ * side effect; duplicates are acknowledged without re-executing. Returns
+ * "duplicate" only for an already-processed (or in-flight) delivery.
+ * Guarded optional so pre-P2 mocked Prisma fixtures keep working.
+ */
+async function claimPaymentWebhookEvent(
+  providerEventId: string,
+  eventType: string,
+): Promise<"claimed" | "duplicate" | "none"> {
+  const ledger = prisma.paymentWebhookEvent
+  if (!ledger) return "none"
+  try {
+    await ledger.create({ data: { provider: "RAZORPAY", providerEventId, eventType, status: "processing" } })
+    return "claimed"
+  } catch (err) {
+    if (!(typeof err === "object" && err !== null && "code" in err && (err as { code?: unknown }).code === "P2002")) throw err
+  }
+  const existing = await ledger.findUnique({
+    where: { provider_providerEventId: { provider: "RAZORPAY", providerEventId } },
+    select: { status: true, updatedAt: true },
+  })
+  if (!existing) throw new Error("Payment webhook delivery record disappeared during claim.")
+  if (existing.status === "failed") {
+    const { count } = await ledger.updateMany({
+      where: { provider: "RAZORPAY", providerEventId, status: "failed" },
+      data: { status: "processing", errorName: null, processedAt: null, updatedAt: new Date() },
+    })
+    return count === 1 ? "claimed" : "duplicate"
+  }
+  if (
+    existing.status === "processing" &&
+    existing.updatedAt instanceof Date &&
+    Date.now() - existing.updatedAt.getTime() > 10 * 60 * 1000
+  ) {
+    const { count } = await ledger.updateMany({
+      where: {
+        provider: "RAZORPAY",
+        providerEventId,
+        status: "processing",
+        updatedAt: { lt: new Date(Date.now() - 10 * 60 * 1000) },
+      },
+      data: { status: "processing", errorName: null, updatedAt: new Date() },
+    })
+    return count === 1 ? "claimed" : "duplicate"
+  }
+  return "duplicate"
+}
+
 /**
  * Handle incoming webhooks from Razorpay (e.g. order.paid, payment.captured).
+ * Signature verification happens before the idempotency claim; a duplicate
+ * delivery of an already-processed event is acknowledged without running
+ * fulfilment again.
  */
 export async function processRazorpayWebhook({
   rawBody,
   signature,
+  eventId,
 }: {
   rawBody: string
   signature: string
-}): Promise<{ received: boolean; processed: boolean; event: string }> {
+  eventId?: string
+}): Promise<RazorpayWebhookResult> {
   const secret = process.env.RAZORPAY_WEBHOOK_SECRET
   if (!secret) {
     console.error("[webhook] Gateway webhook secret is missing")
@@ -461,16 +748,67 @@ export async function processRazorpayWebhook({
     throw new BadRequestError("Invalid webhook signature")
   }
 
-  const payload = JSON.parse(rawBody) as {
-    event: string
-    payload?: {
-      order?: { entity?: { id: string; amount?: number; currency?: string } }
-      payment?: { entity?: { id: string; order_id?: string; amount?: number; currency?: string } }
-      refund?: { entity?: { id: string; payment_id?: string; amount?: number } }
-    }
+  const payload = JSON.parse(rawBody) as RazorpayWebhookPayload
+  const event = payload.event
+
+  const providerEventId =
+    eventId && eventId.length > 0
+      ? eventId
+      : `${event}:${payload.payload?.order?.entity?.id ?? payload.payload?.payment?.entity?.order_id ?? payload.payload?.refund?.entity?.payment_id ?? "unknown"}:${payload.payload?.payment?.entity?.id ?? payload.payload?.refund?.entity?.id ?? ""}`.slice(0, 255)
+  const claim = await claimPaymentWebhookEvent(providerEventId, event)
+  if (claim === "duplicate") {
+    return { received: true, processed: false, event, duplicate: true }
   }
 
-  const event = payload.event
+  try {
+    const result = await dispatchRazorpayWebhookEvent(event, payload)
+    await prisma.paymentWebhookEvent?.updateMany({
+      where: { provider: "RAZORPAY", providerEventId },
+      data: { status: "processed", processedAt: new Date(), errorName: null },
+    })
+    return result
+  } catch (err) {
+    await prisma.paymentWebhookEvent?.updateMany({
+      where: { provider: "RAZORPAY", providerEventId },
+      data: { status: "failed", errorName: err instanceof Error ? err.name : "Unknown" },
+    })
+    throw err
+  }
+}
+
+/**
+ * Records a Refund row for a processed refund webhook. Idempotent by
+ * provider refund id. Skipped silently when no Payment row exists yet
+ * (legacy orders predating Payment records) — the FK requires a payment.
+ */
+async function recordRefund(
+  razorpayPaymentId: string | undefined,
+  refundEntity: { id?: string; amount?: number } | undefined,
+): Promise<void> {
+  if (!prisma.payment || !prisma.refund || !razorpayPaymentId || refundEntity?.amount === undefined) return
+  const payment = await prisma.payment.findFirst({
+    where: { provider: "RAZORPAY", providerPaymentId: razorpayPaymentId },
+    select: { id: true },
+  })
+  if (!payment) return
+  await prisma.refund.upsert({
+    where: { providerRefundId: refundEntity.id ?? `missing_${razorpayPaymentId}` },
+    create: {
+      paymentId: payment.id,
+      amountMinor: refundEntity.amount,
+      currency: "INR",
+      status: "PROCESSED",
+      providerRefundId: refundEntity.id ?? null,
+      processedAt: new Date(),
+    },
+    update: { status: "PROCESSED", amountMinor: refundEntity.amount, processedAt: new Date() },
+  })
+}
+
+async function dispatchRazorpayWebhookEvent(
+  event: string,
+  payload: RazorpayWebhookPayload,
+): Promise<RazorpayWebhookResult> {
 
   // ── order.paid / payment.captured ───────────────────────────────────────
   if (event === "order.paid" || event === "payment.captured") {
@@ -575,7 +913,8 @@ export async function processRazorpayWebhook({
 
     const isFullRefund = refundAmount !== undefined && refundAmount >= order.amount
     if (!isFullRefund) {
-      // Partial refund: do NOT change order status; just log.
+      // Partial refund: access is preserved by policy; record it and log.
+      await recordRefund(razorpayPaymentId, payload.payload?.refund?.entity)
       console.log(
         `[webhook] Partial refund for order ${order.id}: refunded ${refundAmount ?? "unknown"} of ${order.amount}. Status unchanged.`,
       )
@@ -583,7 +922,16 @@ export async function processRazorpayWebhook({
     }
 
     if (order.status === "PAID") {
-      // Full refund: mark REFUNDED and delete enrollments atomically.
+      // Full refund: mark REFUNDED, revoke (never delete) the relational
+      // enrollments, and remove the legacy mirrors — atomically.
+      const itemRows = (await prisma.orderItem?.findMany({
+        where: { orderId: order.id },
+        select: { courseId: true },
+      })) ?? []
+      const refundedCourseIds = Array.from(
+        new Set([...order.courseIds, ...itemRows.map((i) => i.courseId).filter((c): c is string => Boolean(c))]),
+      )
+      await recordRefund(razorpayPaymentId, payload.payload?.refund?.entity)
       await prisma.$transaction(async (tx) => {
         await tx.order.update({
           where: { id: order.id },
@@ -591,7 +939,11 @@ export async function processRazorpayWebhook({
         })
 
         if (order.userId) {
-          for (const courseId of order.courseIds) {
+          await tx.courseEnrollment?.updateMany({
+            where: { userId: order.userId, courseId: { in: refundedCourseIds } },
+            data: { status: "REVOKED" },
+          })
+          for (const courseId of refundedCourseIds) {
             await tx.enrollment.deleteMany({
               where: { userId: order.userId, courseId },
             })
@@ -658,6 +1010,24 @@ export async function enrollFreeCourses({
       await tx.enrollment.upsert({
         where: { userId_courseId: { userId: localUserId, courseId: course.id } },
         create: { userId: localUserId, courseId: course.id },
+        update: {},
+      })
+      // LMS P2: the relational entitlement mirrors the legacy row. No
+      // OrderItem exists for free enrolment (sourceOrderItemId stays null);
+      // uniqueness is enforced by (userId, courseId).
+      const version = await tx.courseVersion?.findFirst({
+        where: { courseId: course.id, status: "PUBLISHED" },
+        orderBy: { versionNumber: "desc" },
+        select: { id: true },
+      })
+      await tx.courseEnrollment?.upsert({
+        where: { userId_courseId: { userId: localUserId, courseId: course.id } },
+        create: {
+          userId: localUserId,
+          courseId: course.id,
+          courseVersionId: version?.id ?? null,
+          status: "ACTIVE",
+        },
         update: {},
       })
     }
