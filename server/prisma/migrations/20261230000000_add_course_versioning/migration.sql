@@ -1,4 +1,4 @@
-﻿-- LMS P1: versioned course catalogue (expand phase).
+-- LMS P1: versioned course catalogue (expand phase).
 -- Additive only: new tables/columns plus backfills. Existing course,
 -- section and lesson identities, slugs and ordering are preserved.
 -- Legacy mirrors (Course.isPublished, Course.price, Lesson.isPublished,

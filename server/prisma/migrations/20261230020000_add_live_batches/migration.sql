@@ -1,4 +1,4 @@
-﻿-- LMS P3: live batches (expand phase). Additive only.
+-- LMS P3: live batches (expand phase). Additive only.
 -- priceMinor on CourseBatch is the paid-batch checkout price in integer
 -- minor units (the plan's field list does not name a price, but the paid
 -- flow requires one; 0 means not sold directly).

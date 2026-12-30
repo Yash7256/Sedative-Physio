@@ -1,4 +1,4 @@
-﻿-- LMS P7 contract: drop Order.courseIds (OrderItem is authoritative since P2).
+-- LMS P7 contract: drop Order.courseIds (OrderItem is authoritative since P2).
 -- Guard: every order that had legacy courseIds must have OrderItem rows.
 DO $$
 BEGIN

@@ -1,4 +1,4 @@
-﻿-- Persistent ledger of Clerk webhook deliveries, keyed by Svix delivery id.
+-- Persistent ledger of Clerk webhook deliveries, keyed by Svix delivery id.
 -- The unique constraint on "svixId" is the deduplication mechanism: the
 -- webhook handler claims a delivery by inserting a "processing" row, so a
 -- repeated delivery can never execute profile side effects twice.

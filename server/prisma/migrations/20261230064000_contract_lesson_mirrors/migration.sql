@@ -1,4 +1,4 @@
-﻿-- LMS P7 contract: lesson mirrors/content columns.
+-- LMS P7 contract: lesson mirrors/content columns.
 -- First migrate legacy inline content into the typed content tables,
 -- verify the status mirror, then drop Lesson.isPublished/content/videoUrl.
 INSERT INTO "VideoContent" ("id", "lessonId", "url", "durationSeconds")

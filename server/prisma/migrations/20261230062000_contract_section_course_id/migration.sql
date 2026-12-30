@@ -1,4 +1,4 @@
-﻿-- LMS P7 contract: drop CourseSection.courseId (sections belong to a
+-- LMS P7 contract: drop CourseSection.courseId (sections belong to a
 -- CourseVersion since P1; the course is reachable via the version).
 -- Guard: every section must be linked to a version.
 DO $$

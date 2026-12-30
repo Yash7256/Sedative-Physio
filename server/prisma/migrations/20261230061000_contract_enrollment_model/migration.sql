@@ -1,4 +1,4 @@
-﻿-- LMS P7 contract: drop the legacy generic Enrollment table
+-- LMS P7 contract: drop the legacy generic Enrollment table
 -- (CourseEnrollment has been authoritative since P2).
 -- Guard: every legacy enrollment must have a CourseEnrollment counterpart.
 DO $$

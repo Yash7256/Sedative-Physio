@@ -1,4 +1,4 @@
-﻿-- LMS P6: certificates (expand phase). Additive only.
+-- LMS P6: certificates (expand phase). Additive only.
 -- Exactly one entitlement source per certificate is enforced by the
 -- service and the CHECK below; unique nullable entitlement links prevent
 -- duplicate issuance for the same completion.
