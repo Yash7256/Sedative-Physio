@@ -42,6 +42,24 @@ export async function claimWebhookEvent(
   eventType: string,
 ): Promise<WebhookClaim> {
   if (!svixId) return { state: "none" }
+  // Bounded retries on transient connection failure anywhere in the claim
+  // sequence (insert, read or reclaim): the whole operation is idempotent
+  // under the unique constraint, so re-running it can only converge on the
+  // same claimed/duplicate outcome.
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await claimWebhookEventOnce(svixId, eventType)
+    } catch (err) {
+      if (!isTransientConnectionError(err) || attempt >= 2) throw err
+      await new Promise((resolve) => setTimeout(resolve, 25 * (attempt + 1)))
+    }
+  }
+}
+
+async function claimWebhookEventOnce(
+  svixId: string,
+  eventType: string,
+): Promise<WebhookClaim> {
 
   try {
     await prisma.clerkWebhookEvent.create({
@@ -49,6 +67,9 @@ export async function claimWebhookEvent(
     })
     return { state: "claimed" }
   } catch (err) {
+    // Unique violation falls through to duplicate resolution below;
+    // anything else (incl. transient connection errors, which the wrapper
+    // retries once) propagates.
     if (!isUniqueViolation(err)) throw err
   }
 
@@ -102,6 +123,14 @@ export async function markWebhookEventFailed(svixId: string | null, errorName: s
     where: { svixId },
     data: { status: "failed", errorName: errorName.slice(0, 128) },
   })
+}
+
+function isTransientConnectionError(err: unknown): boolean {
+  if (typeof err !== "object" || err === null) return false
+  const code = (err as { code?: unknown }).code
+  if (code === "P1017" || code === "P1001" || code === "ECONNRESET") return true
+  const message = err instanceof Error ? err.message : ""
+  return message.includes("Connection terminated") || message.includes("Server has closed the connection")
 }
 
 function isUniqueViolation(err: unknown): boolean {

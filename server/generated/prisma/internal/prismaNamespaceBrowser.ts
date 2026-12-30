@@ -82,6 +82,8 @@ export const ModelName = {
   BatchEnrollment: 'BatchEnrollment',
   CourseBatchOffer: 'CourseBatchOffer',
   LiveSession: 'LiveSession',
+  LessonProgress: 'LessonProgress',
+  LearningActivity: 'LearningActivity',
   SessionAttendance: 'SessionAttendance'
 } as const
 
@@ -553,6 +555,36 @@ export const LiveSessionScalarFieldEnum = {
 } as const
 
 export type LiveSessionScalarFieldEnum = (typeof LiveSessionScalarFieldEnum)[keyof typeof LiveSessionScalarFieldEnum]
+
+
+export const LessonProgressScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  lessonId: 'lessonId',
+  status: 'status',
+  progressPercent: 'progressPercent',
+  lastPositionSeconds: 'lastPositionSeconds',
+  startedAt: 'startedAt',
+  completedAt: 'completedAt',
+  lastAccessedAt: 'lastAccessedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LessonProgressScalarFieldEnum = (typeof LessonProgressScalarFieldEnum)[keyof typeof LessonProgressScalarFieldEnum]
+
+
+export const LearningActivityScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  courseId: 'courseId',
+  lessonId: 'lessonId',
+  activityType: 'activityType',
+  metadata: 'metadata',
+  createdAt: 'createdAt'
+} as const
+
+export type LearningActivityScalarFieldEnum = (typeof LearningActivityScalarFieldEnum)[keyof typeof LearningActivityScalarFieldEnum]
 
 
 export const SessionAttendanceScalarFieldEnum = {

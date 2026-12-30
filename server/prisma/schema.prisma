@@ -107,6 +107,12 @@ enum LiveSessionStatus {
   CANCELLED
 }
 
+enum LessonProgressStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETED
+}
+
 // ============ AUTH & USERS ============
 //
 // Clerk owns identity: credentials, sessions, email/phone verification and
@@ -131,6 +137,8 @@ model User {
   courseEnrollments CourseEnrollment[]
   batchEnrollments  BatchEnrollment[]
   sessionAttendance SessionAttendance[]
+  lessonProgress    LessonProgress[]
+  learningActivities LearningActivity[]
   authAuditLogs AuthAuditLog[]
 }
 
@@ -261,6 +269,7 @@ model Course {
   courseEnrollments CourseEnrollment[]
   batches          CourseBatch[]
   batchOffers      CourseBatchOffer[]
+  activities       LearningActivity[]
   createdAt        DateTime       @default(now())
   updatedAt        DateTime       @updatedAt
 
@@ -303,6 +312,8 @@ model Lesson {
   videoContent   VideoContent?
   articleContent ArticleContent?
   assets         LessonAsset[]
+  progress       LessonProgress[]
+  activities     LearningActivity[]
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
 
@@ -651,6 +662,42 @@ model LiveSession {
   updatedAt       DateTime         @updatedAt
 
   @@index([batchId, startsAt])
+}
+
+// ============ LEARNING PROGRESS (LMS P4) ============
+
+model LessonProgress {
+  id                  String               @id @default(cuid())
+  userId              String
+  user                User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lessonId            String
+  lesson              Lesson               @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  status              LessonProgressStatus @default(NOT_STARTED)
+  progressPercent     Int                  @default(0)
+  lastPositionSeconds Int                  @default(0)
+  startedAt           DateTime?
+  completedAt         DateTime?
+  lastAccessedAt      DateTime             @default(now())
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+
+  @@unique([userId, lessonId])
+  @@index([userId])
+}
+
+model LearningActivity {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseId     String?
+  course       Course?  @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessonId     String?
+  lesson       Lesson?  @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  activityType String
+  metadata     Json?
+  createdAt    DateTime @default(now())
+
+  @@index([userId, createdAt])
 }
 
 model SessionAttendance {
