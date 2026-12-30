@@ -234,6 +234,7 @@ export type BatchEnrollmentWhereInput = {
   batch?: Prisma.XOR<Prisma.CourseBatchScalarRelationFilter, Prisma.CourseBatchWhereInput>
   sourceOrderItem?: Prisma.XOR<Prisma.OrderItemNullableScalarRelationFilter, Prisma.OrderItemWhereInput> | null
   sourceCourseEnrollment?: Prisma.XOR<Prisma.CourseEnrollmentNullableScalarRelationFilter, Prisma.CourseEnrollmentWhereInput> | null
+  certificates?: Prisma.CertificateListRelationFilter
 }
 
 export type BatchEnrollmentOrderByWithRelationInput = {
@@ -252,6 +253,7 @@ export type BatchEnrollmentOrderByWithRelationInput = {
   batch?: Prisma.CourseBatchOrderByWithRelationInput
   sourceOrderItem?: Prisma.OrderItemOrderByWithRelationInput
   sourceCourseEnrollment?: Prisma.CourseEnrollmentOrderByWithRelationInput
+  certificates?: Prisma.CertificateOrderByRelationAggregateInput
 }
 
 export type BatchEnrollmentWhereUniqueInput = Prisma.AtLeast<{
@@ -274,6 +276,7 @@ export type BatchEnrollmentWhereUniqueInput = Prisma.AtLeast<{
   batch?: Prisma.XOR<Prisma.CourseBatchScalarRelationFilter, Prisma.CourseBatchWhereInput>
   sourceOrderItem?: Prisma.XOR<Prisma.OrderItemNullableScalarRelationFilter, Prisma.OrderItemWhereInput> | null
   sourceCourseEnrollment?: Prisma.XOR<Prisma.CourseEnrollmentNullableScalarRelationFilter, Prisma.CourseEnrollmentWhereInput> | null
+  certificates?: Prisma.CertificateListRelationFilter
 }, "id" | "sourceOrderItemId" | "userId_batchId">
 
 export type BatchEnrollmentOrderByWithAggregationInput = {
@@ -322,6 +325,7 @@ export type BatchEnrollmentCreateInput = {
   batch: Prisma.CourseBatchCreateNestedOneWithoutEnrollmentsInput
   sourceOrderItem?: Prisma.OrderItemCreateNestedOneWithoutBatchEnrollmentInput
   sourceCourseEnrollment?: Prisma.CourseEnrollmentCreateNestedOneWithoutBatchEnrollmentsInput
+  certificates?: Prisma.CertificateCreateNestedManyWithoutBatchEnrollmentInput
 }
 
 export type BatchEnrollmentUncheckedCreateInput = {
@@ -336,6 +340,7 @@ export type BatchEnrollmentUncheckedCreateInput = {
   cancelledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  certificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutBatchEnrollmentInput
 }
 
 export type BatchEnrollmentUpdateInput = {
@@ -350,6 +355,7 @@ export type BatchEnrollmentUpdateInput = {
   batch?: Prisma.CourseBatchUpdateOneRequiredWithoutEnrollmentsNestedInput
   sourceOrderItem?: Prisma.OrderItemUpdateOneWithoutBatchEnrollmentNestedInput
   sourceCourseEnrollment?: Prisma.CourseEnrollmentUpdateOneWithoutBatchEnrollmentsNestedInput
+  certificates?: Prisma.CertificateUpdateManyWithoutBatchEnrollmentNestedInput
 }
 
 export type BatchEnrollmentUncheckedUpdateInput = {
@@ -364,6 +370,7 @@ export type BatchEnrollmentUncheckedUpdateInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  certificates?: Prisma.CertificateUncheckedUpdateManyWithoutBatchEnrollmentNestedInput
 }
 
 export type BatchEnrollmentCreateManyInput = {
@@ -632,6 +639,22 @@ export type EnumBatchAccessSourceFieldUpdateOperationsInput = {
   set?: $Enums.BatchAccessSource
 }
 
+export type BatchEnrollmentCreateNestedOneWithoutCertificatesInput = {
+  create?: Prisma.XOR<Prisma.BatchEnrollmentCreateWithoutCertificatesInput, Prisma.BatchEnrollmentUncheckedCreateWithoutCertificatesInput>
+  connectOrCreate?: Prisma.BatchEnrollmentCreateOrConnectWithoutCertificatesInput
+  connect?: Prisma.BatchEnrollmentWhereUniqueInput
+}
+
+export type BatchEnrollmentUpdateOneWithoutCertificatesNestedInput = {
+  create?: Prisma.XOR<Prisma.BatchEnrollmentCreateWithoutCertificatesInput, Prisma.BatchEnrollmentUncheckedCreateWithoutCertificatesInput>
+  connectOrCreate?: Prisma.BatchEnrollmentCreateOrConnectWithoutCertificatesInput
+  upsert?: Prisma.BatchEnrollmentUpsertWithoutCertificatesInput
+  disconnect?: Prisma.BatchEnrollmentWhereInput | boolean
+  delete?: Prisma.BatchEnrollmentWhereInput | boolean
+  connect?: Prisma.BatchEnrollmentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.BatchEnrollmentUpdateToOneWithWhereWithoutCertificatesInput, Prisma.BatchEnrollmentUpdateWithoutCertificatesInput>, Prisma.BatchEnrollmentUncheckedUpdateWithoutCertificatesInput>
+}
+
 export type BatchEnrollmentCreateWithoutUserInput = {
   id?: string
   status?: $Enums.BatchEnrollmentStatus
@@ -643,6 +666,7 @@ export type BatchEnrollmentCreateWithoutUserInput = {
   batch: Prisma.CourseBatchCreateNestedOneWithoutEnrollmentsInput
   sourceOrderItem?: Prisma.OrderItemCreateNestedOneWithoutBatchEnrollmentInput
   sourceCourseEnrollment?: Prisma.CourseEnrollmentCreateNestedOneWithoutBatchEnrollmentsInput
+  certificates?: Prisma.CertificateCreateNestedManyWithoutBatchEnrollmentInput
 }
 
 export type BatchEnrollmentUncheckedCreateWithoutUserInput = {
@@ -656,6 +680,7 @@ export type BatchEnrollmentUncheckedCreateWithoutUserInput = {
   cancelledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  certificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutBatchEnrollmentInput
 }
 
 export type BatchEnrollmentCreateOrConnectWithoutUserInput = {
@@ -712,6 +737,7 @@ export type BatchEnrollmentCreateWithoutSourceOrderItemInput = {
   user: Prisma.UserCreateNestedOneWithoutBatchEnrollmentsInput
   batch: Prisma.CourseBatchCreateNestedOneWithoutEnrollmentsInput
   sourceCourseEnrollment?: Prisma.CourseEnrollmentCreateNestedOneWithoutBatchEnrollmentsInput
+  certificates?: Prisma.CertificateCreateNestedManyWithoutBatchEnrollmentInput
 }
 
 export type BatchEnrollmentUncheckedCreateWithoutSourceOrderItemInput = {
@@ -725,6 +751,7 @@ export type BatchEnrollmentUncheckedCreateWithoutSourceOrderItemInput = {
   cancelledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  certificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutBatchEnrollmentInput
 }
 
 export type BatchEnrollmentCreateOrConnectWithoutSourceOrderItemInput = {
@@ -754,6 +781,7 @@ export type BatchEnrollmentUpdateWithoutSourceOrderItemInput = {
   user?: Prisma.UserUpdateOneRequiredWithoutBatchEnrollmentsNestedInput
   batch?: Prisma.CourseBatchUpdateOneRequiredWithoutEnrollmentsNestedInput
   sourceCourseEnrollment?: Prisma.CourseEnrollmentUpdateOneWithoutBatchEnrollmentsNestedInput
+  certificates?: Prisma.CertificateUpdateManyWithoutBatchEnrollmentNestedInput
 }
 
 export type BatchEnrollmentUncheckedUpdateWithoutSourceOrderItemInput = {
@@ -767,6 +795,7 @@ export type BatchEnrollmentUncheckedUpdateWithoutSourceOrderItemInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  certificates?: Prisma.CertificateUncheckedUpdateManyWithoutBatchEnrollmentNestedInput
 }
 
 export type BatchEnrollmentCreateWithoutSourceCourseEnrollmentInput = {
@@ -780,6 +809,7 @@ export type BatchEnrollmentCreateWithoutSourceCourseEnrollmentInput = {
   user: Prisma.UserCreateNestedOneWithoutBatchEnrollmentsInput
   batch: Prisma.CourseBatchCreateNestedOneWithoutEnrollmentsInput
   sourceOrderItem?: Prisma.OrderItemCreateNestedOneWithoutBatchEnrollmentInput
+  certificates?: Prisma.CertificateCreateNestedManyWithoutBatchEnrollmentInput
 }
 
 export type BatchEnrollmentUncheckedCreateWithoutSourceCourseEnrollmentInput = {
@@ -793,6 +823,7 @@ export type BatchEnrollmentUncheckedCreateWithoutSourceCourseEnrollmentInput = {
   cancelledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  certificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutBatchEnrollmentInput
 }
 
 export type BatchEnrollmentCreateOrConnectWithoutSourceCourseEnrollmentInput = {
@@ -832,6 +863,7 @@ export type BatchEnrollmentCreateWithoutBatchInput = {
   user: Prisma.UserCreateNestedOneWithoutBatchEnrollmentsInput
   sourceOrderItem?: Prisma.OrderItemCreateNestedOneWithoutBatchEnrollmentInput
   sourceCourseEnrollment?: Prisma.CourseEnrollmentCreateNestedOneWithoutBatchEnrollmentsInput
+  certificates?: Prisma.CertificateCreateNestedManyWithoutBatchEnrollmentInput
 }
 
 export type BatchEnrollmentUncheckedCreateWithoutBatchInput = {
@@ -845,6 +877,7 @@ export type BatchEnrollmentUncheckedCreateWithoutBatchInput = {
   cancelledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  certificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutBatchEnrollmentInput
 }
 
 export type BatchEnrollmentCreateOrConnectWithoutBatchInput = {
@@ -873,6 +906,78 @@ export type BatchEnrollmentUpdateManyWithWhereWithoutBatchInput = {
   data: Prisma.XOR<Prisma.BatchEnrollmentUpdateManyMutationInput, Prisma.BatchEnrollmentUncheckedUpdateManyWithoutBatchInput>
 }
 
+export type BatchEnrollmentCreateWithoutCertificatesInput = {
+  id?: string
+  status?: $Enums.BatchEnrollmentStatus
+  accessSource: $Enums.BatchAccessSource
+  enrolledAt?: Date | string
+  cancelledAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutBatchEnrollmentsInput
+  batch: Prisma.CourseBatchCreateNestedOneWithoutEnrollmentsInput
+  sourceOrderItem?: Prisma.OrderItemCreateNestedOneWithoutBatchEnrollmentInput
+  sourceCourseEnrollment?: Prisma.CourseEnrollmentCreateNestedOneWithoutBatchEnrollmentsInput
+}
+
+export type BatchEnrollmentUncheckedCreateWithoutCertificatesInput = {
+  id?: string
+  userId: string
+  batchId: string
+  status?: $Enums.BatchEnrollmentStatus
+  accessSource: $Enums.BatchAccessSource
+  sourceOrderItemId?: string | null
+  sourceCourseEnrollmentId?: string | null
+  enrolledAt?: Date | string
+  cancelledAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type BatchEnrollmentCreateOrConnectWithoutCertificatesInput = {
+  where: Prisma.BatchEnrollmentWhereUniqueInput
+  create: Prisma.XOR<Prisma.BatchEnrollmentCreateWithoutCertificatesInput, Prisma.BatchEnrollmentUncheckedCreateWithoutCertificatesInput>
+}
+
+export type BatchEnrollmentUpsertWithoutCertificatesInput = {
+  update: Prisma.XOR<Prisma.BatchEnrollmentUpdateWithoutCertificatesInput, Prisma.BatchEnrollmentUncheckedUpdateWithoutCertificatesInput>
+  create: Prisma.XOR<Prisma.BatchEnrollmentCreateWithoutCertificatesInput, Prisma.BatchEnrollmentUncheckedCreateWithoutCertificatesInput>
+  where?: Prisma.BatchEnrollmentWhereInput
+}
+
+export type BatchEnrollmentUpdateToOneWithWhereWithoutCertificatesInput = {
+  where?: Prisma.BatchEnrollmentWhereInput
+  data: Prisma.XOR<Prisma.BatchEnrollmentUpdateWithoutCertificatesInput, Prisma.BatchEnrollmentUncheckedUpdateWithoutCertificatesInput>
+}
+
+export type BatchEnrollmentUpdateWithoutCertificatesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumBatchEnrollmentStatusFieldUpdateOperationsInput | $Enums.BatchEnrollmentStatus
+  accessSource?: Prisma.EnumBatchAccessSourceFieldUpdateOperationsInput | $Enums.BatchAccessSource
+  enrolledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutBatchEnrollmentsNestedInput
+  batch?: Prisma.CourseBatchUpdateOneRequiredWithoutEnrollmentsNestedInput
+  sourceOrderItem?: Prisma.OrderItemUpdateOneWithoutBatchEnrollmentNestedInput
+  sourceCourseEnrollment?: Prisma.CourseEnrollmentUpdateOneWithoutBatchEnrollmentsNestedInput
+}
+
+export type BatchEnrollmentUncheckedUpdateWithoutCertificatesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  batchId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumBatchEnrollmentStatusFieldUpdateOperationsInput | $Enums.BatchEnrollmentStatus
+  accessSource?: Prisma.EnumBatchAccessSourceFieldUpdateOperationsInput | $Enums.BatchAccessSource
+  sourceOrderItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sourceCourseEnrollmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  enrolledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 export type BatchEnrollmentCreateManyUserInput = {
   id?: string
   batchId: string
@@ -897,6 +1002,7 @@ export type BatchEnrollmentUpdateWithoutUserInput = {
   batch?: Prisma.CourseBatchUpdateOneRequiredWithoutEnrollmentsNestedInput
   sourceOrderItem?: Prisma.OrderItemUpdateOneWithoutBatchEnrollmentNestedInput
   sourceCourseEnrollment?: Prisma.CourseEnrollmentUpdateOneWithoutBatchEnrollmentsNestedInput
+  certificates?: Prisma.CertificateUpdateManyWithoutBatchEnrollmentNestedInput
 }
 
 export type BatchEnrollmentUncheckedUpdateWithoutUserInput = {
@@ -910,6 +1016,7 @@ export type BatchEnrollmentUncheckedUpdateWithoutUserInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  certificates?: Prisma.CertificateUncheckedUpdateManyWithoutBatchEnrollmentNestedInput
 }
 
 export type BatchEnrollmentUncheckedUpdateManyWithoutUserInput = {
@@ -949,6 +1056,7 @@ export type BatchEnrollmentUpdateWithoutSourceCourseEnrollmentInput = {
   user?: Prisma.UserUpdateOneRequiredWithoutBatchEnrollmentsNestedInput
   batch?: Prisma.CourseBatchUpdateOneRequiredWithoutEnrollmentsNestedInput
   sourceOrderItem?: Prisma.OrderItemUpdateOneWithoutBatchEnrollmentNestedInput
+  certificates?: Prisma.CertificateUpdateManyWithoutBatchEnrollmentNestedInput
 }
 
 export type BatchEnrollmentUncheckedUpdateWithoutSourceCourseEnrollmentInput = {
@@ -962,6 +1070,7 @@ export type BatchEnrollmentUncheckedUpdateWithoutSourceCourseEnrollmentInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  certificates?: Prisma.CertificateUncheckedUpdateManyWithoutBatchEnrollmentNestedInput
 }
 
 export type BatchEnrollmentUncheckedUpdateManyWithoutSourceCourseEnrollmentInput = {
@@ -1001,6 +1110,7 @@ export type BatchEnrollmentUpdateWithoutBatchInput = {
   user?: Prisma.UserUpdateOneRequiredWithoutBatchEnrollmentsNestedInput
   sourceOrderItem?: Prisma.OrderItemUpdateOneWithoutBatchEnrollmentNestedInput
   sourceCourseEnrollment?: Prisma.CourseEnrollmentUpdateOneWithoutBatchEnrollmentsNestedInput
+  certificates?: Prisma.CertificateUpdateManyWithoutBatchEnrollmentNestedInput
 }
 
 export type BatchEnrollmentUncheckedUpdateWithoutBatchInput = {
@@ -1014,6 +1124,7 @@ export type BatchEnrollmentUncheckedUpdateWithoutBatchInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  certificates?: Prisma.CertificateUncheckedUpdateManyWithoutBatchEnrollmentNestedInput
 }
 
 export type BatchEnrollmentUncheckedUpdateManyWithoutBatchInput = {
@@ -1029,6 +1140,35 @@ export type BatchEnrollmentUncheckedUpdateManyWithoutBatchInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+
+/**
+ * Count Type BatchEnrollmentCountOutputType
+ */
+
+export type BatchEnrollmentCountOutputType = {
+  certificates: number
+}
+
+export type BatchEnrollmentCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  certificates?: boolean | BatchEnrollmentCountOutputTypeCountCertificatesArgs
+}
+
+/**
+ * BatchEnrollmentCountOutputType without action
+ */
+export type BatchEnrollmentCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BatchEnrollmentCountOutputType
+   */
+  select?: Prisma.BatchEnrollmentCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * BatchEnrollmentCountOutputType without action
+ */
+export type BatchEnrollmentCountOutputTypeCountCertificatesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CertificateWhereInput
+}
 
 
 export type BatchEnrollmentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1047,6 +1187,8 @@ export type BatchEnrollmentSelect<ExtArgs extends runtime.Types.Extensions.Inter
   batch?: boolean | Prisma.CourseBatchDefaultArgs<ExtArgs>
   sourceOrderItem?: boolean | Prisma.BatchEnrollment$sourceOrderItemArgs<ExtArgs>
   sourceCourseEnrollment?: boolean | Prisma.BatchEnrollment$sourceCourseEnrollmentArgs<ExtArgs>
+  certificates?: boolean | Prisma.BatchEnrollment$certificatesArgs<ExtArgs>
+  _count?: boolean | Prisma.BatchEnrollmentCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["batchEnrollment"]>
 
 export type BatchEnrollmentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1105,6 +1247,8 @@ export type BatchEnrollmentInclude<ExtArgs extends runtime.Types.Extensions.Inte
   batch?: boolean | Prisma.CourseBatchDefaultArgs<ExtArgs>
   sourceOrderItem?: boolean | Prisma.BatchEnrollment$sourceOrderItemArgs<ExtArgs>
   sourceCourseEnrollment?: boolean | Prisma.BatchEnrollment$sourceCourseEnrollmentArgs<ExtArgs>
+  certificates?: boolean | Prisma.BatchEnrollment$certificatesArgs<ExtArgs>
+  _count?: boolean | Prisma.BatchEnrollmentCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type BatchEnrollmentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1126,6 +1270,7 @@ export type $BatchEnrollmentPayload<ExtArgs extends runtime.Types.Extensions.Int
     batch: Prisma.$CourseBatchPayload<ExtArgs>
     sourceOrderItem: Prisma.$OrderItemPayload<ExtArgs> | null
     sourceCourseEnrollment: Prisma.$CourseEnrollmentPayload<ExtArgs> | null
+    certificates: Prisma.$CertificatePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1537,6 +1682,7 @@ export interface Prisma__BatchEnrollmentClient<T, Null = never, ExtArgs extends 
   batch<T extends Prisma.CourseBatchDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CourseBatchDefaultArgs<ExtArgs>>): Prisma.Prisma__CourseBatchClient<runtime.Types.Result.GetResult<Prisma.$CourseBatchPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   sourceOrderItem<T extends Prisma.BatchEnrollment$sourceOrderItemArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BatchEnrollment$sourceOrderItemArgs<ExtArgs>>): Prisma.Prisma__OrderItemClient<runtime.Types.Result.GetResult<Prisma.$OrderItemPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   sourceCourseEnrollment<T extends Prisma.BatchEnrollment$sourceCourseEnrollmentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BatchEnrollment$sourceCourseEnrollmentArgs<ExtArgs>>): Prisma.Prisma__CourseEnrollmentClient<runtime.Types.Result.GetResult<Prisma.$CourseEnrollmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  certificates<T extends Prisma.BatchEnrollment$certificatesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BatchEnrollment$certificatesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CertificatePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2013,6 +2159,30 @@ export type BatchEnrollment$sourceCourseEnrollmentArgs<ExtArgs extends runtime.T
    */
   include?: Prisma.CourseEnrollmentInclude<ExtArgs> | null
   where?: Prisma.CourseEnrollmentWhereInput
+}
+
+/**
+ * BatchEnrollment.certificates
+ */
+export type BatchEnrollment$certificatesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Certificate
+   */
+  select?: Prisma.CertificateSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Certificate
+   */
+  omit?: Prisma.CertificateOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CertificateInclude<ExtArgs> | null
+  where?: Prisma.CertificateWhereInput
+  orderBy?: Prisma.CertificateOrderByWithRelationInput | Prisma.CertificateOrderByWithRelationInput[]
+  cursor?: Prisma.CertificateWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CertificateScalarFieldEnum | Prisma.CertificateScalarFieldEnum[]
 }
 
 /**

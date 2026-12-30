@@ -92,7 +92,9 @@ export const ModelName = {
   QuizAnswer: 'QuizAnswer',
   Assignment: 'Assignment',
   Submission: 'Submission',
-  SubmissionReview: 'SubmissionReview'
+  SubmissionReview: 'SubmissionReview',
+  CertificateTemplate: 'CertificateTemplate',
+  Certificate: 'Certificate'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -724,6 +726,37 @@ export const SubmissionReviewScalarFieldEnum = {
 } as const
 
 export type SubmissionReviewScalarFieldEnum = (typeof SubmissionReviewScalarFieldEnum)[keyof typeof SubmissionReviewScalarFieldEnum]
+
+
+export const CertificateTemplateScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  designConfiguration: 'designConfiguration',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CertificateTemplateScalarFieldEnum = (typeof CertificateTemplateScalarFieldEnum)[keyof typeof CertificateTemplateScalarFieldEnum]
+
+
+export const CertificateScalarFieldEnum = {
+  id: 'id',
+  certificateNumber: 'certificateNumber',
+  verificationId: 'verificationId',
+  userId: 'userId',
+  courseId: 'courseId',
+  courseVersionId: 'courseVersionId',
+  courseEnrollmentId: 'courseEnrollmentId',
+  batchEnrollmentId: 'batchEnrollmentId',
+  templateId: 'templateId',
+  issuedAt: 'issuedAt',
+  revokedAt: 'revokedAt',
+  revocationReason: 'revocationReason',
+  createdAt: 'createdAt'
+} as const
+
+export type CertificateScalarFieldEnum = (typeof CertificateScalarFieldEnum)[keyof typeof CertificateScalarFieldEnum]
 
 
 export const SortOrder = {
