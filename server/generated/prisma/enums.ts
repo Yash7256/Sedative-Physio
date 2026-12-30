@@ -100,3 +100,53 @@ export const CourseEnrollmentStatus = {
 } as const
 
 export type CourseEnrollmentStatus = (typeof CourseEnrollmentStatus)[keyof typeof CourseEnrollmentStatus]
+
+
+export const BatchStatus = {
+  DRAFT: 'DRAFT',
+  SCHEDULED: 'SCHEDULED',
+  ONGOING: 'ONGOING',
+  COMPLETED: 'COMPLETED',
+  CANCELLED: 'CANCELLED',
+  ARCHIVED: 'ARCHIVED'
+} as const
+
+export type BatchStatus = (typeof BatchStatus)[keyof typeof BatchStatus]
+
+
+export const BatchEnrollmentStatus = {
+  PENDING: 'PENDING',
+  ACTIVE: 'ACTIVE',
+  CANCELLED: 'CANCELLED',
+  COMPLETED: 'COMPLETED',
+  SUSPENDED: 'SUSPENDED'
+} as const
+
+export type BatchEnrollmentStatus = (typeof BatchEnrollmentStatus)[keyof typeof BatchEnrollmentStatus]
+
+
+export const BatchAccessSource = {
+  PAID: 'PAID',
+  INCLUDED_WITH_COURSE: 'INCLUDED_WITH_COURSE',
+  ADMIN_GRANTED: 'ADMIN_GRANTED'
+} as const
+
+export type BatchAccessSource = (typeof BatchAccessSource)[keyof typeof BatchAccessSource]
+
+
+export const BatchOfferType = {
+  INCLUDED: 'INCLUDED',
+  DISCOUNTED: 'DISCOUNTED'
+} as const
+
+export type BatchOfferType = (typeof BatchOfferType)[keyof typeof BatchOfferType]
+
+
+export const LiveSessionStatus = {
+  SCHEDULED: 'SCHEDULED',
+  LIVE: 'LIVE',
+  COMPLETED: 'COMPLETED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type LiveSessionStatus = (typeof LiveSessionStatus)[keyof typeof LiveSessionStatus]

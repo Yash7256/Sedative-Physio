@@ -76,7 +76,13 @@ export const ModelName = {
   Refund: 'Refund',
   PaymentWebhookEvent: 'PaymentWebhookEvent',
   CourseEnrollment: 'CourseEnrollment',
-  Enrollment: 'Enrollment'
+  Enrollment: 'Enrollment',
+  CourseBatch: 'CourseBatch',
+  BatchInstructor: 'BatchInstructor',
+  BatchEnrollment: 'BatchEnrollment',
+  CourseBatchOffer: 'CourseBatchOffer',
+  LiveSession: 'LiveSession',
+  SessionAttendance: 'SessionAttendance'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -465,6 +471,103 @@ export const EnrollmentScalarFieldEnum = {
 } as const
 
 export type EnrollmentScalarFieldEnum = (typeof EnrollmentScalarFieldEnum)[keyof typeof EnrollmentScalarFieldEnum]
+
+
+export const CourseBatchScalarFieldEnum = {
+  id: 'id',
+  courseId: 'courseId',
+  courseVersionId: 'courseVersionId',
+  name: 'name',
+  code: 'code',
+  status: 'status',
+  startsAt: 'startsAt',
+  endsAt: 'endsAt',
+  timezone: 'timezone',
+  capacity: 'capacity',
+  priceMinor: 'priceMinor',
+  currency: 'currency',
+  enrollmentOpensAt: 'enrollmentOpensAt',
+  enrollmentClosesAt: 'enrollmentClosesAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CourseBatchScalarFieldEnum = (typeof CourseBatchScalarFieldEnum)[keyof typeof CourseBatchScalarFieldEnum]
+
+
+export const BatchInstructorScalarFieldEnum = {
+  id: 'id',
+  batchId: 'batchId',
+  instructorId: 'instructorId',
+  role: 'role',
+  assignedAt: 'assignedAt'
+} as const
+
+export type BatchInstructorScalarFieldEnum = (typeof BatchInstructorScalarFieldEnum)[keyof typeof BatchInstructorScalarFieldEnum]
+
+
+export const BatchEnrollmentScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  batchId: 'batchId',
+  status: 'status',
+  accessSource: 'accessSource',
+  sourceOrderItemId: 'sourceOrderItemId',
+  sourceCourseEnrollmentId: 'sourceCourseEnrollmentId',
+  enrolledAt: 'enrolledAt',
+  cancelledAt: 'cancelledAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BatchEnrollmentScalarFieldEnum = (typeof BatchEnrollmentScalarFieldEnum)[keyof typeof BatchEnrollmentScalarFieldEnum]
+
+
+export const CourseBatchOfferScalarFieldEnum = {
+  id: 'id',
+  courseId: 'courseId',
+  batchId: 'batchId',
+  offerType: 'offerType',
+  eligibilityStartsAt: 'eligibilityStartsAt',
+  eligibilityEndsAt: 'eligibilityEndsAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CourseBatchOfferScalarFieldEnum = (typeof CourseBatchOfferScalarFieldEnum)[keyof typeof CourseBatchOfferScalarFieldEnum]
+
+
+export const LiveSessionScalarFieldEnum = {
+  id: 'id',
+  batchId: 'batchId',
+  title: 'title',
+  description: 'description',
+  startsAt: 'startsAt',
+  endsAt: 'endsAt',
+  timezone: 'timezone',
+  meetingProvider: 'meetingProvider',
+  meetingReference: 'meetingReference',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LiveSessionScalarFieldEnum = (typeof LiveSessionScalarFieldEnum)[keyof typeof LiveSessionScalarFieldEnum]
+
+
+export const SessionAttendanceScalarFieldEnum = {
+  id: 'id',
+  liveSessionId: 'liveSessionId',
+  userId: 'userId',
+  status: 'status',
+  joinedAt: 'joinedAt',
+  leftAt: 'leftAt',
+  attendanceMinutes: 'attendanceMinutes',
+  recordedByUserId: 'recordedByUserId',
+  createdAt: 'createdAt'
+} as const
+
+export type SessionAttendanceScalarFieldEnum = (typeof SessionAttendanceScalarFieldEnum)[keyof typeof SessionAttendanceScalarFieldEnum]
 
 
 export const SortOrder = {

@@ -72,6 +72,41 @@ enum CourseEnrollmentStatus {
   REVOKED
 }
 
+enum BatchStatus {
+  DRAFT
+  SCHEDULED
+  ONGOING
+  COMPLETED
+  CANCELLED
+  ARCHIVED
+}
+
+enum BatchEnrollmentStatus {
+  PENDING
+  ACTIVE
+  CANCELLED
+  COMPLETED
+  SUSPENDED
+}
+
+enum BatchAccessSource {
+  PAID
+  INCLUDED_WITH_COURSE
+  ADMIN_GRANTED
+}
+
+enum BatchOfferType {
+  INCLUDED
+  DISCOUNTED
+}
+
+enum LiveSessionStatus {
+  SCHEDULED
+  LIVE
+  COMPLETED
+  CANCELLED
+}
+
 // ============ AUTH & USERS ============
 //
 // Clerk owns identity: credentials, sessions, email/phone verification and
@@ -94,6 +129,8 @@ model User {
   orders        Order[]
   enrollments   Enrollment[]
   courseEnrollments CourseEnrollment[]
+  batchEnrollments  BatchEnrollment[]
+  sessionAttendance SessionAttendance[]
   authAuditLogs AuthAuditLog[]
 }
 
@@ -185,6 +222,7 @@ model Tutor {
   bio         String?  @db.Text
   courses     Course[]
   courseLinks CourseInstructor[]
+  batchLinks  BatchInstructor[]
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
@@ -221,6 +259,8 @@ model Course {
   prices           CoursePrice[]
   orderItems       OrderItem[]
   courseEnrollments CourseEnrollment[]
+  batches          CourseBatch[]
+  batchOffers      CourseBatchOffer[]
   createdAt        DateTime       @default(now())
   updatedAt        DateTime       @updatedAt
 
@@ -283,6 +323,7 @@ model CourseVersion {
   status            CourseVersionStatus @default(DRAFT)
   publishedAt       DateTime?
   sections          CourseSection[]
+  batches           CourseBatch[]
   createdAt         DateTime            @default(now())
   updatedAt         DateTime            @updatedAt
 
@@ -414,13 +455,15 @@ model OrderItem {
   itemType            OrderItemType
   courseId            String?
   course              Course?       @relation(fields: [courseId], references: [id], onDelete: Restrict)
-  batchId             String? // FK to CourseBatch added in P3
+  batchId             String?
+  batch               CourseBatch?  @relation(fields: [batchId], references: [id], onDelete: Restrict)
   productTitleSnapshot String
   unitPriceMinor      Int
   currency            String        @default("INR")
   quantity            Int           @default(1)
   lineTotalMinor      Int
   courseEnrollment    CourseEnrollment?
+  batchEnrollment     BatchEnrollment?
   createdAt           DateTime      @default(now())
 
   @@index([orderId])
@@ -490,6 +533,7 @@ model CourseEnrollment {
   startsAt          DateTime               @default(now())
   expiresAt         DateTime?
   grantedByUserId   String?
+  batchEnrollments  BatchEnrollment[]
   createdAt         DateTime               @default(now())
   updatedAt         DateTime               @updatedAt
 
@@ -509,4 +553,118 @@ model Enrollment {
   @@unique([userId, courseId])
   @@index([userId])
   @@index([courseId])
+}
+
+// ============ LIVE BATCHES (LMS P3) ============
+
+model CourseBatch {
+  id                 String            @id @default(cuid())
+  courseId           String
+  course             Course            @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  courseVersionId    String
+  courseVersion      CourseVersion     @relation(fields: [courseVersionId], references: [id], onDelete: Restrict)
+  name               String
+  code               String            @unique
+  status             BatchStatus       @default(DRAFT)
+  startsAt           DateTime
+  endsAt             DateTime
+  timezone           String            @default("Asia/Kolkata")
+  capacity           Int? // null = unlimited
+  priceMinor         Int               @default(0)
+  currency           String            @default("INR")
+  enrollmentOpensAt  DateTime
+  enrollmentClosesAt DateTime
+  instructors        BatchInstructor[]
+  enrollments        BatchEnrollment[]
+  offers             CourseBatchOffer[]
+  sessions           LiveSession[]
+  orderItems         OrderItem[]
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+
+  @@index([courseId, status])
+}
+
+model BatchInstructor {
+  id           String      @id @default(cuid())
+  batchId      String
+  batch        CourseBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  instructorId String
+  instructor   Tutor       @relation(fields: [instructorId], references: [id], onDelete: Cascade)
+  role         String      @default("INSTRUCTOR")
+  assignedAt   DateTime    @default(now())
+
+  @@unique([batchId, instructorId])
+}
+
+model BatchEnrollment {
+  id                        String                @id @default(cuid())
+  userId                    String
+  user                      User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  batchId                   String
+  batch                     CourseBatch           @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  status                    BatchEnrollmentStatus @default(PENDING)
+  accessSource              BatchAccessSource
+  sourceOrderItemId         String?               @unique
+  sourceOrderItem           OrderItem?            @relation(fields: [sourceOrderItemId], references: [id], onDelete: SetNull)
+  sourceCourseEnrollmentId  String?
+  sourceCourseEnrollment    CourseEnrollment?     @relation(fields: [sourceCourseEnrollmentId], references: [id], onDelete: SetNull)
+  enrolledAt                DateTime              @default(now())
+  cancelledAt               DateTime?
+  createdAt                 DateTime              @default(now())
+  updatedAt                 DateTime              @updatedAt
+
+  @@unique([userId, batchId])
+  @@index([batchId, status])
+}
+
+model CourseBatchOffer {
+  id                  String        @id @default(cuid())
+  courseId            String
+  course              Course        @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  batchId             String
+  batch               CourseBatch   @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  offerType           BatchOfferType
+  eligibilityStartsAt DateTime?
+  eligibilityEndsAt   DateTime?
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+
+  @@unique([courseId, batchId, offerType])
+  @@index([batchId])
+}
+
+model LiveSession {
+  id              String           @id @default(cuid())
+  batchId         String
+  batch           CourseBatch      @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  title           String
+  description     String?          @db.Text
+  startsAt        DateTime
+  endsAt          DateTime
+  timezone        String           @default("Asia/Kolkata")
+  meetingProvider String?
+  meetingReference String?
+  status          LiveSessionStatus @default(SCHEDULED)
+  attendance      SessionAttendance[]
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  @@index([batchId, startsAt])
+}
+
+model SessionAttendance {
+  id                String      @id @default(cuid())
+  liveSessionId     String
+  liveSession       LiveSession @relation(fields: [liveSessionId], references: [id], onDelete: Cascade)
+  userId            String
+  user              User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status            String      @default("PRESENT")
+  joinedAt          DateTime?
+  leftAt            DateTime?
+  attendanceMinutes Int?
+  recordedByUserId  String?
+  createdAt         DateTime    @default(now())
+
+  @@unique([liveSessionId, userId])
 }
