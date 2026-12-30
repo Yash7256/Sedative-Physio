@@ -150,3 +150,12 @@ export const LiveSessionStatus = {
 } as const
 
 export type LiveSessionStatus = (typeof LiveSessionStatus)[keyof typeof LiveSessionStatus]
+
+
+export const LessonProgressStatus = {
+  NOT_STARTED: 'NOT_STARTED',
+  IN_PROGRESS: 'IN_PROGRESS',
+  COMPLETED: 'COMPLETED'
+} as const
+
+export type LessonProgressStatus = (typeof LessonProgressStatus)[keyof typeof LessonProgressStatus]

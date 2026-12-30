@@ -197,6 +197,16 @@ export type CourseBatchOffer = Prisma.CourseBatchOfferModel
  */
 export type LiveSession = Prisma.LiveSessionModel
 /**
+ * Model LessonProgress
+ * 
+ */
+export type LessonProgress = Prisma.LessonProgressModel
+/**
+ * Model LearningActivity
+ * 
+ */
+export type LearningActivity = Prisma.LearningActivityModel
+/**
  * Model SessionAttendance
  * 
  */
