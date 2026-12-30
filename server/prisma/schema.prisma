@@ -157,6 +157,7 @@ model User {
   learningActivities LearningActivity[]
   quizAttempts      QuizAttempt[]
   submissions       Submission[]
+  certificates      Certificate[]
   authAuditLogs AuthAuditLog[]
 }
 
@@ -289,6 +290,7 @@ model Course {
   batches          CourseBatch[]
   batchOffers      CourseBatchOffer[]
   activities       LearningActivity[]
+  certificates     Certificate[]
   createdAt        DateTime       @default(now())
   updatedAt        DateTime       @updatedAt
 
@@ -360,6 +362,7 @@ model CourseVersion {
   updatedAt         DateTime            @updatedAt
   quizzes           Quiz[]
   assignments       Assignment[]
+  certificates      Certificate[]
 
   @@unique([courseId, versionNumber])
   @@index([courseId, status])
@@ -568,6 +571,7 @@ model CourseEnrollment {
   expiresAt         DateTime?
   grantedByUserId   String?
   batchEnrollments  BatchEnrollment[]
+  certificates      Certificate[]
   createdAt         DateTime               @default(now())
   updatedAt         DateTime               @updatedAt
 
@@ -644,6 +648,7 @@ model BatchEnrollment {
   sourceCourseEnrollmentId  String?
   sourceCourseEnrollment    CourseEnrollment?     @relation(fields: [sourceCourseEnrollmentId], references: [id], onDelete: SetNull)
   enrolledAt                DateTime              @default(now())
+  certificates              Certificate[]
   cancelledAt               DateTime?
   createdAt                 DateTime              @default(now())
   updatedAt                 DateTime              @updatedAt
@@ -867,4 +872,40 @@ model SubmissionReview {
   score         Int
   feedback      String?  @db.Text
   reviewedAt    DateTime @default(now())
+}
+
+// ============ CERTIFICATES (LMS P6) ============
+
+model CertificateTemplate {
+  id                 String        @id @default(cuid())
+  name               String
+  designConfiguration Json?
+  isActive           Boolean       @default(true)
+  certificates       Certificate[]
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+}
+
+model Certificate {
+  id                 String            @id @default(cuid())
+  certificateNumber  String            @unique
+  verificationId     String            @unique
+  userId             String
+  user               User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseId           String
+  course             Course            @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  courseVersionId    String
+  courseVersion      CourseVersion     @relation(fields: [courseVersionId], references: [id], onDelete: Restrict)
+  courseEnrollmentId String?           @unique
+  courseEnrollment   CourseEnrollment? @relation(fields: [courseEnrollmentId], references: [id], onDelete: Restrict)
+  batchEnrollmentId  String?           @unique
+  batchEnrollment    BatchEnrollment?  @relation(fields: [batchEnrollmentId], references: [id], onDelete: Restrict)
+  templateId         String
+  template           CertificateTemplate @relation(fields: [templateId], references: [id], onDelete: Restrict)
+  issuedAt           DateTime          @default(now())
+  revokedAt          DateTime?
+  revocationReason   String?
+  createdAt          DateTime          @default(now())
+
+  @@index([userId])
 }

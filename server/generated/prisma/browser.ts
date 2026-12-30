@@ -227,3 +227,13 @@ export type Submission = Prisma.SubmissionModel
  * 
  */
 export type SubmissionReview = Prisma.SubmissionReviewModel
+/**
+ * Model CertificateTemplate
+ * 
+ */
+export type CertificateTemplate = Prisma.CertificateTemplateModel
+/**
+ * Model Certificate
+ * 
+ */
+export type Certificate = Prisma.CertificateModel
