@@ -101,6 +101,15 @@ export async function listCourses(
 }
 
 export async function getCourseBySlug(slug: string): Promise<CourseDetail | null> {
+  // Version-aware detail (LMS P1): when the course has an active published
+  // version, only its sections are served; legacy catalogue rows without
+  // any published version keep serving all of their sections unchanged.
+  const activeVersion = await withDeadline(prisma.courseVersion.findFirst({
+    where: { course: { slug, isPublished: true }, status: "PUBLISHED" },
+    orderBy: { versionNumber: "desc" },
+    select: { id: true },
+  }))
+
   const course = await withDeadline(prisma.course.findFirst({
     where: { slug, isPublished: true },
     select: {
@@ -125,6 +134,7 @@ export async function getCourseBySlug(slug: string): Promise<CourseDetail | null
         },
       },
       sections: {
+        where: activeVersion ? { courseVersionId: activeVersion.id } : {},
         orderBy: { order: "asc" },
         take: MAX_DETAIL_SECTIONS,
         select: {

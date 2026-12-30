@@ -60,6 +60,16 @@ export const ModelName = {
   Course: 'Course',
   CourseSection: 'CourseSection',
   Lesson: 'Lesson',
+  CourseVersion: 'CourseVersion',
+  CourseInstructor: 'CourseInstructor',
+  CourseCategory: 'CourseCategory',
+  CourseTag: 'CourseTag',
+  CourseTagAssignment: 'CourseTagAssignment',
+  CoursePrerequisite: 'CoursePrerequisite',
+  CoursePrice: 'CoursePrice',
+  VideoContent: 'VideoContent',
+  ArticleContent: 'ArticleContent',
+  LessonAsset: 'LessonAsset',
   Order: 'Order',
   Enrollment: 'Enrollment'
 } as const
@@ -175,6 +185,7 @@ export const CourseScalarFieldEnum = {
   title: 'title',
   slug: 'slug',
   shortDescription: 'shortDescription',
+  description: 'description',
   thumbnail: 'thumbnail',
   level: 'level',
   language: 'language',
@@ -183,6 +194,9 @@ export const CourseScalarFieldEnum = {
   price: 'price',
   isFree: 'isFree',
   isPublished: 'isPublished',
+  status: 'status',
+  archivedAt: 'archivedAt',
+  categoryId: 'categoryId',
   tutorId: 'tutorId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -194,6 +208,7 @@ export type CourseScalarFieldEnum = (typeof CourseScalarFieldEnum)[keyof typeof 
 export const CourseSectionScalarFieldEnum = {
   id: 'id',
   courseId: 'courseId',
+  courseVersionId: 'courseVersionId',
   title: 'title',
   description: 'description',
   order: 'order',
@@ -215,12 +230,125 @@ export const LessonScalarFieldEnum = {
   duration: 'duration',
   isPreview: 'isPreview',
   isPublished: 'isPublished',
+  status: 'status',
+  archivedAt: 'archivedAt',
   order: 'order',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type LessonScalarFieldEnum = (typeof LessonScalarFieldEnum)[keyof typeof LessonScalarFieldEnum]
+
+
+export const CourseVersionScalarFieldEnum = {
+  id: 'id',
+  courseId: 'courseId',
+  versionNumber: 'versionNumber',
+  titleSnapshot: 'titleSnapshot',
+  descriptionSnapshot: 'descriptionSnapshot',
+  status: 'status',
+  publishedAt: 'publishedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CourseVersionScalarFieldEnum = (typeof CourseVersionScalarFieldEnum)[keyof typeof CourseVersionScalarFieldEnum]
+
+
+export const CourseInstructorScalarFieldEnum = {
+  id: 'id',
+  courseId: 'courseId',
+  instructorId: 'instructorId',
+  role: 'role',
+  assignedAt: 'assignedAt'
+} as const
+
+export type CourseInstructorScalarFieldEnum = (typeof CourseInstructorScalarFieldEnum)[keyof typeof CourseInstructorScalarFieldEnum]
+
+
+export const CourseCategoryScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  slug: 'slug',
+  parentId: 'parentId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CourseCategoryScalarFieldEnum = (typeof CourseCategoryScalarFieldEnum)[keyof typeof CourseCategoryScalarFieldEnum]
+
+
+export const CourseTagScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  slug: 'slug'
+} as const
+
+export type CourseTagScalarFieldEnum = (typeof CourseTagScalarFieldEnum)[keyof typeof CourseTagScalarFieldEnum]
+
+
+export const CourseTagAssignmentScalarFieldEnum = {
+  courseId: 'courseId',
+  tagId: 'tagId'
+} as const
+
+export type CourseTagAssignmentScalarFieldEnum = (typeof CourseTagAssignmentScalarFieldEnum)[keyof typeof CourseTagAssignmentScalarFieldEnum]
+
+
+export const CoursePrerequisiteScalarFieldEnum = {
+  courseId: 'courseId',
+  prerequisiteCourseId: 'prerequisiteCourseId'
+} as const
+
+export type CoursePrerequisiteScalarFieldEnum = (typeof CoursePrerequisiteScalarFieldEnum)[keyof typeof CoursePrerequisiteScalarFieldEnum]
+
+
+export const CoursePriceScalarFieldEnum = {
+  id: 'id',
+  courseId: 'courseId',
+  amountMinor: 'amountMinor',
+  currency: 'currency',
+  isActive: 'isActive',
+  effectiveFrom: 'effectiveFrom',
+  effectiveUntil: 'effectiveUntil',
+  createdAt: 'createdAt'
+} as const
+
+export type CoursePriceScalarFieldEnum = (typeof CoursePriceScalarFieldEnum)[keyof typeof CoursePriceScalarFieldEnum]
+
+
+export const VideoContentScalarFieldEnum = {
+  id: 'id',
+  lessonId: 'lessonId',
+  url: 'url',
+  durationSeconds: 'durationSeconds'
+} as const
+
+export type VideoContentScalarFieldEnum = (typeof VideoContentScalarFieldEnum)[keyof typeof VideoContentScalarFieldEnum]
+
+
+export const ArticleContentScalarFieldEnum = {
+  id: 'id',
+  lessonId: 'lessonId',
+  body: 'body'
+} as const
+
+export type ArticleContentScalarFieldEnum = (typeof ArticleContentScalarFieldEnum)[keyof typeof ArticleContentScalarFieldEnum]
+
+
+export const LessonAssetScalarFieldEnum = {
+  id: 'id',
+  lessonId: 'lessonId',
+  type: 'type',
+  storageKey: 'storageKey',
+  fileName: 'fileName',
+  mimeType: 'mimeType',
+  sizeBytes: 'sizeBytes',
+  visibility: 'visibility',
+  createdAt: 'createdAt'
+} as const
+
+export type LessonAssetScalarFieldEnum = (typeof LessonAssetScalarFieldEnum)[keyof typeof LessonAssetScalarFieldEnum]
 
 
 export const OrderScalarFieldEnum = {

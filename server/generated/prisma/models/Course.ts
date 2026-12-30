@@ -41,6 +41,7 @@ export type CourseMinAggregateOutputType = {
   title: string | null
   slug: string | null
   shortDescription: string | null
+  description: string | null
   thumbnail: string | null
   level: string | null
   language: string | null
@@ -48,6 +49,9 @@ export type CourseMinAggregateOutputType = {
   price: number | null
   isFree: boolean | null
   isPublished: boolean | null
+  status: $Enums.CourseStatus | null
+  archivedAt: Date | null
+  categoryId: string | null
   tutorId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -58,6 +62,7 @@ export type CourseMaxAggregateOutputType = {
   title: string | null
   slug: string | null
   shortDescription: string | null
+  description: string | null
   thumbnail: string | null
   level: string | null
   language: string | null
@@ -65,6 +70,9 @@ export type CourseMaxAggregateOutputType = {
   price: number | null
   isFree: boolean | null
   isPublished: boolean | null
+  status: $Enums.CourseStatus | null
+  archivedAt: Date | null
+  categoryId: string | null
   tutorId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -75,6 +83,7 @@ export type CourseCountAggregateOutputType = {
   title: number
   slug: number
   shortDescription: number
+  description: number
   thumbnail: number
   level: number
   language: number
@@ -83,6 +92,9 @@ export type CourseCountAggregateOutputType = {
   price: number
   isFree: number
   isPublished: number
+  status: number
+  archivedAt: number
+  categoryId: number
   tutorId: number
   createdAt: number
   updatedAt: number
@@ -105,6 +117,7 @@ export type CourseMinAggregateInputType = {
   title?: true
   slug?: true
   shortDescription?: true
+  description?: true
   thumbnail?: true
   level?: true
   language?: true
@@ -112,6 +125,9 @@ export type CourseMinAggregateInputType = {
   price?: true
   isFree?: true
   isPublished?: true
+  status?: true
+  archivedAt?: true
+  categoryId?: true
   tutorId?: true
   createdAt?: true
   updatedAt?: true
@@ -122,6 +138,7 @@ export type CourseMaxAggregateInputType = {
   title?: true
   slug?: true
   shortDescription?: true
+  description?: true
   thumbnail?: true
   level?: true
   language?: true
@@ -129,6 +146,9 @@ export type CourseMaxAggregateInputType = {
   price?: true
   isFree?: true
   isPublished?: true
+  status?: true
+  archivedAt?: true
+  categoryId?: true
   tutorId?: true
   createdAt?: true
   updatedAt?: true
@@ -139,6 +159,7 @@ export type CourseCountAggregateInputType = {
   title?: true
   slug?: true
   shortDescription?: true
+  description?: true
   thumbnail?: true
   level?: true
   language?: true
@@ -147,6 +168,9 @@ export type CourseCountAggregateInputType = {
   price?: true
   isFree?: true
   isPublished?: true
+  status?: true
+  archivedAt?: true
+  categoryId?: true
   tutorId?: true
   createdAt?: true
   updatedAt?: true
@@ -244,6 +268,7 @@ export type CourseGroupByOutputType = {
   title: string
   slug: string
   shortDescription: string | null
+  description: string | null
   thumbnail: string | null
   level: string
   language: string
@@ -252,6 +277,9 @@ export type CourseGroupByOutputType = {
   price: number
   isFree: boolean
   isPublished: boolean
+  status: $Enums.CourseStatus
+  archivedAt: Date | null
+  categoryId: string | null
   tutorId: string | null
   createdAt: Date
   updatedAt: Date
@@ -285,6 +313,7 @@ export type CourseWhereInput = {
   title?: Prisma.StringFilter<"Course"> | string
   slug?: Prisma.StringFilter<"Course"> | string
   shortDescription?: Prisma.StringNullableFilter<"Course"> | string | null
+  description?: Prisma.StringNullableFilter<"Course"> | string | null
   thumbnail?: Prisma.StringNullableFilter<"Course"> | string | null
   level?: Prisma.StringFilter<"Course"> | string
   language?: Prisma.StringFilter<"Course"> | string
@@ -293,12 +322,22 @@ export type CourseWhereInput = {
   price?: Prisma.IntFilter<"Course"> | number
   isFree?: Prisma.BoolFilter<"Course"> | boolean
   isPublished?: Prisma.BoolFilter<"Course"> | boolean
+  status?: Prisma.EnumCourseStatusFilter<"Course"> | $Enums.CourseStatus
+  archivedAt?: Prisma.DateTimeNullableFilter<"Course"> | Date | string | null
+  categoryId?: Prisma.StringNullableFilter<"Course"> | string | null
   tutorId?: Prisma.StringNullableFilter<"Course"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Course"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Course"> | Date | string
+  category?: Prisma.XOR<Prisma.CourseCategoryNullableScalarRelationFilter, Prisma.CourseCategoryWhereInput> | null
   tutor?: Prisma.XOR<Prisma.TutorNullableScalarRelationFilter, Prisma.TutorWhereInput> | null
   sections?: Prisma.CourseSectionListRelationFilter
   enrollments?: Prisma.EnrollmentListRelationFilter
+  versions?: Prisma.CourseVersionListRelationFilter
+  instructors?: Prisma.CourseInstructorListRelationFilter
+  tagAssignments?: Prisma.CourseTagAssignmentListRelationFilter
+  prerequisites?: Prisma.CoursePrerequisiteListRelationFilter
+  prerequisiteOf?: Prisma.CoursePrerequisiteListRelationFilter
+  prices?: Prisma.CoursePriceListRelationFilter
 }
 
 export type CourseOrderByWithRelationInput = {
@@ -306,6 +345,7 @@ export type CourseOrderByWithRelationInput = {
   title?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   shortDescription?: Prisma.SortOrderInput | Prisma.SortOrder
+  description?: Prisma.SortOrderInput | Prisma.SortOrder
   thumbnail?: Prisma.SortOrderInput | Prisma.SortOrder
   level?: Prisma.SortOrder
   language?: Prisma.SortOrder
@@ -314,12 +354,22 @@ export type CourseOrderByWithRelationInput = {
   price?: Prisma.SortOrder
   isFree?: Prisma.SortOrder
   isPublished?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  archivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  categoryId?: Prisma.SortOrderInput | Prisma.SortOrder
   tutorId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  category?: Prisma.CourseCategoryOrderByWithRelationInput
   tutor?: Prisma.TutorOrderByWithRelationInput
   sections?: Prisma.CourseSectionOrderByRelationAggregateInput
   enrollments?: Prisma.EnrollmentOrderByRelationAggregateInput
+  versions?: Prisma.CourseVersionOrderByRelationAggregateInput
+  instructors?: Prisma.CourseInstructorOrderByRelationAggregateInput
+  tagAssignments?: Prisma.CourseTagAssignmentOrderByRelationAggregateInput
+  prerequisites?: Prisma.CoursePrerequisiteOrderByRelationAggregateInput
+  prerequisiteOf?: Prisma.CoursePrerequisiteOrderByRelationAggregateInput
+  prices?: Prisma.CoursePriceOrderByRelationAggregateInput
 }
 
 export type CourseWhereUniqueInput = Prisma.AtLeast<{
@@ -330,6 +380,7 @@ export type CourseWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.CourseWhereInput | Prisma.CourseWhereInput[]
   title?: Prisma.StringFilter<"Course"> | string
   shortDescription?: Prisma.StringNullableFilter<"Course"> | string | null
+  description?: Prisma.StringNullableFilter<"Course"> | string | null
   thumbnail?: Prisma.StringNullableFilter<"Course"> | string | null
   level?: Prisma.StringFilter<"Course"> | string
   language?: Prisma.StringFilter<"Course"> | string
@@ -338,12 +389,22 @@ export type CourseWhereUniqueInput = Prisma.AtLeast<{
   price?: Prisma.IntFilter<"Course"> | number
   isFree?: Prisma.BoolFilter<"Course"> | boolean
   isPublished?: Prisma.BoolFilter<"Course"> | boolean
+  status?: Prisma.EnumCourseStatusFilter<"Course"> | $Enums.CourseStatus
+  archivedAt?: Prisma.DateTimeNullableFilter<"Course"> | Date | string | null
+  categoryId?: Prisma.StringNullableFilter<"Course"> | string | null
   tutorId?: Prisma.StringNullableFilter<"Course"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Course"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Course"> | Date | string
+  category?: Prisma.XOR<Prisma.CourseCategoryNullableScalarRelationFilter, Prisma.CourseCategoryWhereInput> | null
   tutor?: Prisma.XOR<Prisma.TutorNullableScalarRelationFilter, Prisma.TutorWhereInput> | null
   sections?: Prisma.CourseSectionListRelationFilter
   enrollments?: Prisma.EnrollmentListRelationFilter
+  versions?: Prisma.CourseVersionListRelationFilter
+  instructors?: Prisma.CourseInstructorListRelationFilter
+  tagAssignments?: Prisma.CourseTagAssignmentListRelationFilter
+  prerequisites?: Prisma.CoursePrerequisiteListRelationFilter
+  prerequisiteOf?: Prisma.CoursePrerequisiteListRelationFilter
+  prices?: Prisma.CoursePriceListRelationFilter
 }, "id" | "slug">
 
 export type CourseOrderByWithAggregationInput = {
@@ -351,6 +412,7 @@ export type CourseOrderByWithAggregationInput = {
   title?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   shortDescription?: Prisma.SortOrderInput | Prisma.SortOrder
+  description?: Prisma.SortOrderInput | Prisma.SortOrder
   thumbnail?: Prisma.SortOrderInput | Prisma.SortOrder
   level?: Prisma.SortOrder
   language?: Prisma.SortOrder
@@ -359,6 +421,9 @@ export type CourseOrderByWithAggregationInput = {
   price?: Prisma.SortOrder
   isFree?: Prisma.SortOrder
   isPublished?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  archivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  categoryId?: Prisma.SortOrderInput | Prisma.SortOrder
   tutorId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -377,6 +442,7 @@ export type CourseScalarWhereWithAggregatesInput = {
   title?: Prisma.StringWithAggregatesFilter<"Course"> | string
   slug?: Prisma.StringWithAggregatesFilter<"Course"> | string
   shortDescription?: Prisma.StringNullableWithAggregatesFilter<"Course"> | string | null
+  description?: Prisma.StringNullableWithAggregatesFilter<"Course"> | string | null
   thumbnail?: Prisma.StringNullableWithAggregatesFilter<"Course"> | string | null
   level?: Prisma.StringWithAggregatesFilter<"Course"> | string
   language?: Prisma.StringWithAggregatesFilter<"Course"> | string
@@ -385,6 +451,9 @@ export type CourseScalarWhereWithAggregatesInput = {
   price?: Prisma.IntWithAggregatesFilter<"Course"> | number
   isFree?: Prisma.BoolWithAggregatesFilter<"Course"> | boolean
   isPublished?: Prisma.BoolWithAggregatesFilter<"Course"> | boolean
+  status?: Prisma.EnumCourseStatusWithAggregatesFilter<"Course"> | $Enums.CourseStatus
+  archivedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Course"> | Date | string | null
+  categoryId?: Prisma.StringNullableWithAggregatesFilter<"Course"> | string | null
   tutorId?: Prisma.StringNullableWithAggregatesFilter<"Course"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Course"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Course"> | Date | string
@@ -395,6 +464,7 @@ export type CourseCreateInput = {
   title: string
   slug: string
   shortDescription?: string | null
+  description?: string | null
   thumbnail?: string | null
   level?: string
   language?: string
@@ -403,11 +473,20 @@ export type CourseCreateInput = {
   price?: number
   isFree?: boolean
   isPublished?: boolean
+  status?: $Enums.CourseStatus
+  archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  category?: Prisma.CourseCategoryCreateNestedOneWithoutCoursesInput
   tutor?: Prisma.TutorCreateNestedOneWithoutCoursesInput
   sections?: Prisma.CourseSectionCreateNestedManyWithoutCourseInput
   enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCourseInput
+  versions?: Prisma.CourseVersionCreateNestedManyWithoutCourseInput
+  instructors?: Prisma.CourseInstructorCreateNestedManyWithoutCourseInput
+  tagAssignments?: Prisma.CourseTagAssignmentCreateNestedManyWithoutCourseInput
+  prerequisites?: Prisma.CoursePrerequisiteCreateNestedManyWithoutCourseInput
+  prerequisiteOf?: Prisma.CoursePrerequisiteCreateNestedManyWithoutPrerequisiteCourseInput
+  prices?: Prisma.CoursePriceCreateNestedManyWithoutCourseInput
 }
 
 export type CourseUncheckedCreateInput = {
@@ -415,6 +494,7 @@ export type CourseUncheckedCreateInput = {
   title: string
   slug: string
   shortDescription?: string | null
+  description?: string | null
   thumbnail?: string | null
   level?: string
   language?: string
@@ -423,11 +503,20 @@ export type CourseUncheckedCreateInput = {
   price?: number
   isFree?: boolean
   isPublished?: boolean
+  status?: $Enums.CourseStatus
+  archivedAt?: Date | string | null
+  categoryId?: string | null
   tutorId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sections?: Prisma.CourseSectionUncheckedCreateNestedManyWithoutCourseInput
   enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCourseInput
+  versions?: Prisma.CourseVersionUncheckedCreateNestedManyWithoutCourseInput
+  instructors?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutCourseInput
+  tagAssignments?: Prisma.CourseTagAssignmentUncheckedCreateNestedManyWithoutCourseInput
+  prerequisites?: Prisma.CoursePrerequisiteUncheckedCreateNestedManyWithoutCourseInput
+  prerequisiteOf?: Prisma.CoursePrerequisiteUncheckedCreateNestedManyWithoutPrerequisiteCourseInput
+  prices?: Prisma.CoursePriceUncheckedCreateNestedManyWithoutCourseInput
 }
 
 export type CourseUpdateInput = {
@@ -435,6 +524,7 @@ export type CourseUpdateInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   shortDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   thumbnail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   level?: Prisma.StringFieldUpdateOperationsInput | string
   language?: Prisma.StringFieldUpdateOperationsInput | string
@@ -443,11 +533,20 @@ export type CourseUpdateInput = {
   price?: Prisma.IntFieldUpdateOperationsInput | number
   isFree?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumCourseStatusFieldUpdateOperationsInput | $Enums.CourseStatus
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  category?: Prisma.CourseCategoryUpdateOneWithoutCoursesNestedInput
   tutor?: Prisma.TutorUpdateOneWithoutCoursesNestedInput
   sections?: Prisma.CourseSectionUpdateManyWithoutCourseNestedInput
   enrollments?: Prisma.EnrollmentUpdateManyWithoutCourseNestedInput
+  versions?: Prisma.CourseVersionUpdateManyWithoutCourseNestedInput
+  instructors?: Prisma.CourseInstructorUpdateManyWithoutCourseNestedInput
+  tagAssignments?: Prisma.CourseTagAssignmentUpdateManyWithoutCourseNestedInput
+  prerequisites?: Prisma.CoursePrerequisiteUpdateManyWithoutCourseNestedInput
+  prerequisiteOf?: Prisma.CoursePrerequisiteUpdateManyWithoutPrerequisiteCourseNestedInput
+  prices?: Prisma.CoursePriceUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseUncheckedUpdateInput = {
@@ -455,6 +554,7 @@ export type CourseUncheckedUpdateInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   shortDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   thumbnail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   level?: Prisma.StringFieldUpdateOperationsInput | string
   language?: Prisma.StringFieldUpdateOperationsInput | string
@@ -463,11 +563,20 @@ export type CourseUncheckedUpdateInput = {
   price?: Prisma.IntFieldUpdateOperationsInput | number
   isFree?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumCourseStatusFieldUpdateOperationsInput | $Enums.CourseStatus
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tutorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sections?: Prisma.CourseSectionUncheckedUpdateManyWithoutCourseNestedInput
   enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCourseNestedInput
+  versions?: Prisma.CourseVersionUncheckedUpdateManyWithoutCourseNestedInput
+  instructors?: Prisma.CourseInstructorUncheckedUpdateManyWithoutCourseNestedInput
+  tagAssignments?: Prisma.CourseTagAssignmentUncheckedUpdateManyWithoutCourseNestedInput
+  prerequisites?: Prisma.CoursePrerequisiteUncheckedUpdateManyWithoutCourseNestedInput
+  prerequisiteOf?: Prisma.CoursePrerequisiteUncheckedUpdateManyWithoutPrerequisiteCourseNestedInput
+  prices?: Prisma.CoursePriceUncheckedUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseCreateManyInput = {
@@ -475,6 +584,7 @@ export type CourseCreateManyInput = {
   title: string
   slug: string
   shortDescription?: string | null
+  description?: string | null
   thumbnail?: string | null
   level?: string
   language?: string
@@ -483,6 +593,9 @@ export type CourseCreateManyInput = {
   price?: number
   isFree?: boolean
   isPublished?: boolean
+  status?: $Enums.CourseStatus
+  archivedAt?: Date | string | null
+  categoryId?: string | null
   tutorId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -493,6 +606,7 @@ export type CourseUpdateManyMutationInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   shortDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   thumbnail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   level?: Prisma.StringFieldUpdateOperationsInput | string
   language?: Prisma.StringFieldUpdateOperationsInput | string
@@ -501,6 +615,8 @@ export type CourseUpdateManyMutationInput = {
   price?: Prisma.IntFieldUpdateOperationsInput | number
   isFree?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumCourseStatusFieldUpdateOperationsInput | $Enums.CourseStatus
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -510,6 +626,7 @@ export type CourseUncheckedUpdateManyInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   shortDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   thumbnail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   level?: Prisma.StringFieldUpdateOperationsInput | string
   language?: Prisma.StringFieldUpdateOperationsInput | string
@@ -518,6 +635,9 @@ export type CourseUncheckedUpdateManyInput = {
   price?: Prisma.IntFieldUpdateOperationsInput | number
   isFree?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumCourseStatusFieldUpdateOperationsInput | $Enums.CourseStatus
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tutorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -546,6 +666,7 @@ export type CourseCountOrderByAggregateInput = {
   title?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   shortDescription?: Prisma.SortOrder
+  description?: Prisma.SortOrder
   thumbnail?: Prisma.SortOrder
   level?: Prisma.SortOrder
   language?: Prisma.SortOrder
@@ -554,6 +675,9 @@ export type CourseCountOrderByAggregateInput = {
   price?: Prisma.SortOrder
   isFree?: Prisma.SortOrder
   isPublished?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  archivedAt?: Prisma.SortOrder
+  categoryId?: Prisma.SortOrder
   tutorId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -569,6 +693,7 @@ export type CourseMaxOrderByAggregateInput = {
   title?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   shortDescription?: Prisma.SortOrder
+  description?: Prisma.SortOrder
   thumbnail?: Prisma.SortOrder
   level?: Prisma.SortOrder
   language?: Prisma.SortOrder
@@ -576,6 +701,9 @@ export type CourseMaxOrderByAggregateInput = {
   price?: Prisma.SortOrder
   isFree?: Prisma.SortOrder
   isPublished?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  archivedAt?: Prisma.SortOrder
+  categoryId?: Prisma.SortOrder
   tutorId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -586,6 +714,7 @@ export type CourseMinOrderByAggregateInput = {
   title?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   shortDescription?: Prisma.SortOrder
+  description?: Prisma.SortOrder
   thumbnail?: Prisma.SortOrder
   level?: Prisma.SortOrder
   language?: Prisma.SortOrder
@@ -593,6 +722,9 @@ export type CourseMinOrderByAggregateInput = {
   price?: Prisma.SortOrder
   isFree?: Prisma.SortOrder
   isPublished?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  archivedAt?: Prisma.SortOrder
+  categoryId?: Prisma.SortOrder
   tutorId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -659,6 +791,10 @@ export type CourseUpdatehighlightsInput = {
   push?: string | string[]
 }
 
+export type EnumCourseStatusFieldUpdateOperationsInput = {
+  set?: $Enums.CourseStatus
+}
+
 export type CourseCreateNestedOneWithoutSectionsInput = {
   create?: Prisma.XOR<Prisma.CourseCreateWithoutSectionsInput, Prisma.CourseUncheckedCreateWithoutSectionsInput>
   connectOrCreate?: Prisma.CourseCreateOrConnectWithoutSectionsInput
@@ -671,6 +807,132 @@ export type CourseUpdateOneRequiredWithoutSectionsNestedInput = {
   upsert?: Prisma.CourseUpsertWithoutSectionsInput
   connect?: Prisma.CourseWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.CourseUpdateToOneWithWhereWithoutSectionsInput, Prisma.CourseUpdateWithoutSectionsInput>, Prisma.CourseUncheckedUpdateWithoutSectionsInput>
+}
+
+export type CourseCreateNestedOneWithoutVersionsInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutVersionsInput, Prisma.CourseUncheckedCreateWithoutVersionsInput>
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutVersionsInput
+  connect?: Prisma.CourseWhereUniqueInput
+}
+
+export type CourseUpdateOneRequiredWithoutVersionsNestedInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutVersionsInput, Prisma.CourseUncheckedCreateWithoutVersionsInput>
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutVersionsInput
+  upsert?: Prisma.CourseUpsertWithoutVersionsInput
+  connect?: Prisma.CourseWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CourseUpdateToOneWithWhereWithoutVersionsInput, Prisma.CourseUpdateWithoutVersionsInput>, Prisma.CourseUncheckedUpdateWithoutVersionsInput>
+}
+
+export type CourseCreateNestedOneWithoutInstructorsInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutInstructorsInput, Prisma.CourseUncheckedCreateWithoutInstructorsInput>
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutInstructorsInput
+  connect?: Prisma.CourseWhereUniqueInput
+}
+
+export type CourseUpdateOneRequiredWithoutInstructorsNestedInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutInstructorsInput, Prisma.CourseUncheckedCreateWithoutInstructorsInput>
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutInstructorsInput
+  upsert?: Prisma.CourseUpsertWithoutInstructorsInput
+  connect?: Prisma.CourseWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CourseUpdateToOneWithWhereWithoutInstructorsInput, Prisma.CourseUpdateWithoutInstructorsInput>, Prisma.CourseUncheckedUpdateWithoutInstructorsInput>
+}
+
+export type CourseCreateNestedManyWithoutCategoryInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutCategoryInput, Prisma.CourseUncheckedCreateWithoutCategoryInput> | Prisma.CourseCreateWithoutCategoryInput[] | Prisma.CourseUncheckedCreateWithoutCategoryInput[]
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutCategoryInput | Prisma.CourseCreateOrConnectWithoutCategoryInput[]
+  createMany?: Prisma.CourseCreateManyCategoryInputEnvelope
+  connect?: Prisma.CourseWhereUniqueInput | Prisma.CourseWhereUniqueInput[]
+}
+
+export type CourseUncheckedCreateNestedManyWithoutCategoryInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutCategoryInput, Prisma.CourseUncheckedCreateWithoutCategoryInput> | Prisma.CourseCreateWithoutCategoryInput[] | Prisma.CourseUncheckedCreateWithoutCategoryInput[]
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutCategoryInput | Prisma.CourseCreateOrConnectWithoutCategoryInput[]
+  createMany?: Prisma.CourseCreateManyCategoryInputEnvelope
+  connect?: Prisma.CourseWhereUniqueInput | Prisma.CourseWhereUniqueInput[]
+}
+
+export type CourseUpdateManyWithoutCategoryNestedInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutCategoryInput, Prisma.CourseUncheckedCreateWithoutCategoryInput> | Prisma.CourseCreateWithoutCategoryInput[] | Prisma.CourseUncheckedCreateWithoutCategoryInput[]
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutCategoryInput | Prisma.CourseCreateOrConnectWithoutCategoryInput[]
+  upsert?: Prisma.CourseUpsertWithWhereUniqueWithoutCategoryInput | Prisma.CourseUpsertWithWhereUniqueWithoutCategoryInput[]
+  createMany?: Prisma.CourseCreateManyCategoryInputEnvelope
+  set?: Prisma.CourseWhereUniqueInput | Prisma.CourseWhereUniqueInput[]
+  disconnect?: Prisma.CourseWhereUniqueInput | Prisma.CourseWhereUniqueInput[]
+  delete?: Prisma.CourseWhereUniqueInput | Prisma.CourseWhereUniqueInput[]
+  connect?: Prisma.CourseWhereUniqueInput | Prisma.CourseWhereUniqueInput[]
+  update?: Prisma.CourseUpdateWithWhereUniqueWithoutCategoryInput | Prisma.CourseUpdateWithWhereUniqueWithoutCategoryInput[]
+  updateMany?: Prisma.CourseUpdateManyWithWhereWithoutCategoryInput | Prisma.CourseUpdateManyWithWhereWithoutCategoryInput[]
+  deleteMany?: Prisma.CourseScalarWhereInput | Prisma.CourseScalarWhereInput[]
+}
+
+export type CourseUncheckedUpdateManyWithoutCategoryNestedInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutCategoryInput, Prisma.CourseUncheckedCreateWithoutCategoryInput> | Prisma.CourseCreateWithoutCategoryInput[] | Prisma.CourseUncheckedCreateWithoutCategoryInput[]
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutCategoryInput | Prisma.CourseCreateOrConnectWithoutCategoryInput[]
+  upsert?: Prisma.CourseUpsertWithWhereUniqueWithoutCategoryInput | Prisma.CourseUpsertWithWhereUniqueWithoutCategoryInput[]
+  createMany?: Prisma.CourseCreateManyCategoryInputEnvelope
+  set?: Prisma.CourseWhereUniqueInput | Prisma.CourseWhereUniqueInput[]
+  disconnect?: Prisma.CourseWhereUniqueInput | Prisma.CourseWhereUniqueInput[]
+  delete?: Prisma.CourseWhereUniqueInput | Prisma.CourseWhereUniqueInput[]
+  connect?: Prisma.CourseWhereUniqueInput | Prisma.CourseWhereUniqueInput[]
+  update?: Prisma.CourseUpdateWithWhereUniqueWithoutCategoryInput | Prisma.CourseUpdateWithWhereUniqueWithoutCategoryInput[]
+  updateMany?: Prisma.CourseUpdateManyWithWhereWithoutCategoryInput | Prisma.CourseUpdateManyWithWhereWithoutCategoryInput[]
+  deleteMany?: Prisma.CourseScalarWhereInput | Prisma.CourseScalarWhereInput[]
+}
+
+export type CourseCreateNestedOneWithoutTagAssignmentsInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutTagAssignmentsInput, Prisma.CourseUncheckedCreateWithoutTagAssignmentsInput>
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutTagAssignmentsInput
+  connect?: Prisma.CourseWhereUniqueInput
+}
+
+export type CourseUpdateOneRequiredWithoutTagAssignmentsNestedInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutTagAssignmentsInput, Prisma.CourseUncheckedCreateWithoutTagAssignmentsInput>
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutTagAssignmentsInput
+  upsert?: Prisma.CourseUpsertWithoutTagAssignmentsInput
+  connect?: Prisma.CourseWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CourseUpdateToOneWithWhereWithoutTagAssignmentsInput, Prisma.CourseUpdateWithoutTagAssignmentsInput>, Prisma.CourseUncheckedUpdateWithoutTagAssignmentsInput>
+}
+
+export type CourseCreateNestedOneWithoutPrerequisitesInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutPrerequisitesInput, Prisma.CourseUncheckedCreateWithoutPrerequisitesInput>
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutPrerequisitesInput
+  connect?: Prisma.CourseWhereUniqueInput
+}
+
+export type CourseCreateNestedOneWithoutPrerequisiteOfInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutPrerequisiteOfInput, Prisma.CourseUncheckedCreateWithoutPrerequisiteOfInput>
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutPrerequisiteOfInput
+  connect?: Prisma.CourseWhereUniqueInput
+}
+
+export type CourseUpdateOneRequiredWithoutPrerequisitesNestedInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutPrerequisitesInput, Prisma.CourseUncheckedCreateWithoutPrerequisitesInput>
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutPrerequisitesInput
+  upsert?: Prisma.CourseUpsertWithoutPrerequisitesInput
+  connect?: Prisma.CourseWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CourseUpdateToOneWithWhereWithoutPrerequisitesInput, Prisma.CourseUpdateWithoutPrerequisitesInput>, Prisma.CourseUncheckedUpdateWithoutPrerequisitesInput>
+}
+
+export type CourseUpdateOneRequiredWithoutPrerequisiteOfNestedInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutPrerequisiteOfInput, Prisma.CourseUncheckedCreateWithoutPrerequisiteOfInput>
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutPrerequisiteOfInput
+  upsert?: Prisma.CourseUpsertWithoutPrerequisiteOfInput
+  connect?: Prisma.CourseWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CourseUpdateToOneWithWhereWithoutPrerequisiteOfInput, Prisma.CourseUpdateWithoutPrerequisiteOfInput>, Prisma.CourseUncheckedUpdateWithoutPrerequisiteOfInput>
+}
+
+export type CourseCreateNestedOneWithoutPricesInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutPricesInput, Prisma.CourseUncheckedCreateWithoutPricesInput>
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutPricesInput
+  connect?: Prisma.CourseWhereUniqueInput
+}
+
+export type CourseUpdateOneRequiredWithoutPricesNestedInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutPricesInput, Prisma.CourseUncheckedCreateWithoutPricesInput>
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutPricesInput
+  upsert?: Prisma.CourseUpsertWithoutPricesInput
+  connect?: Prisma.CourseWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CourseUpdateToOneWithWhereWithoutPricesInput, Prisma.CourseUpdateWithoutPricesInput>, Prisma.CourseUncheckedUpdateWithoutPricesInput>
 }
 
 export type CourseCreateNestedOneWithoutEnrollmentsInput = {
@@ -692,6 +954,7 @@ export type CourseCreateWithoutTutorInput = {
   title: string
   slug: string
   shortDescription?: string | null
+  description?: string | null
   thumbnail?: string | null
   level?: string
   language?: string
@@ -700,10 +963,19 @@ export type CourseCreateWithoutTutorInput = {
   price?: number
   isFree?: boolean
   isPublished?: boolean
+  status?: $Enums.CourseStatus
+  archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  category?: Prisma.CourseCategoryCreateNestedOneWithoutCoursesInput
   sections?: Prisma.CourseSectionCreateNestedManyWithoutCourseInput
   enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCourseInput
+  versions?: Prisma.CourseVersionCreateNestedManyWithoutCourseInput
+  instructors?: Prisma.CourseInstructorCreateNestedManyWithoutCourseInput
+  tagAssignments?: Prisma.CourseTagAssignmentCreateNestedManyWithoutCourseInput
+  prerequisites?: Prisma.CoursePrerequisiteCreateNestedManyWithoutCourseInput
+  prerequisiteOf?: Prisma.CoursePrerequisiteCreateNestedManyWithoutPrerequisiteCourseInput
+  prices?: Prisma.CoursePriceCreateNestedManyWithoutCourseInput
 }
 
 export type CourseUncheckedCreateWithoutTutorInput = {
@@ -711,6 +983,7 @@ export type CourseUncheckedCreateWithoutTutorInput = {
   title: string
   slug: string
   shortDescription?: string | null
+  description?: string | null
   thumbnail?: string | null
   level?: string
   language?: string
@@ -719,10 +992,19 @@ export type CourseUncheckedCreateWithoutTutorInput = {
   price?: number
   isFree?: boolean
   isPublished?: boolean
+  status?: $Enums.CourseStatus
+  archivedAt?: Date | string | null
+  categoryId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sections?: Prisma.CourseSectionUncheckedCreateNestedManyWithoutCourseInput
   enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCourseInput
+  versions?: Prisma.CourseVersionUncheckedCreateNestedManyWithoutCourseInput
+  instructors?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutCourseInput
+  tagAssignments?: Prisma.CourseTagAssignmentUncheckedCreateNestedManyWithoutCourseInput
+  prerequisites?: Prisma.CoursePrerequisiteUncheckedCreateNestedManyWithoutCourseInput
+  prerequisiteOf?: Prisma.CoursePrerequisiteUncheckedCreateNestedManyWithoutPrerequisiteCourseInput
+  prices?: Prisma.CoursePriceUncheckedCreateNestedManyWithoutCourseInput
 }
 
 export type CourseCreateOrConnectWithoutTutorInput = {
@@ -759,6 +1041,7 @@ export type CourseScalarWhereInput = {
   title?: Prisma.StringFilter<"Course"> | string
   slug?: Prisma.StringFilter<"Course"> | string
   shortDescription?: Prisma.StringNullableFilter<"Course"> | string | null
+  description?: Prisma.StringNullableFilter<"Course"> | string | null
   thumbnail?: Prisma.StringNullableFilter<"Course"> | string | null
   level?: Prisma.StringFilter<"Course"> | string
   language?: Prisma.StringFilter<"Course"> | string
@@ -767,6 +1050,9 @@ export type CourseScalarWhereInput = {
   price?: Prisma.IntFilter<"Course"> | number
   isFree?: Prisma.BoolFilter<"Course"> | boolean
   isPublished?: Prisma.BoolFilter<"Course"> | boolean
+  status?: Prisma.EnumCourseStatusFilter<"Course"> | $Enums.CourseStatus
+  archivedAt?: Prisma.DateTimeNullableFilter<"Course"> | Date | string | null
+  categoryId?: Prisma.StringNullableFilter<"Course"> | string | null
   tutorId?: Prisma.StringNullableFilter<"Course"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Course"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Course"> | Date | string
@@ -777,6 +1063,7 @@ export type CourseCreateWithoutSectionsInput = {
   title: string
   slug: string
   shortDescription?: string | null
+  description?: string | null
   thumbnail?: string | null
   level?: string
   language?: string
@@ -785,10 +1072,19 @@ export type CourseCreateWithoutSectionsInput = {
   price?: number
   isFree?: boolean
   isPublished?: boolean
+  status?: $Enums.CourseStatus
+  archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  category?: Prisma.CourseCategoryCreateNestedOneWithoutCoursesInput
   tutor?: Prisma.TutorCreateNestedOneWithoutCoursesInput
   enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCourseInput
+  versions?: Prisma.CourseVersionCreateNestedManyWithoutCourseInput
+  instructors?: Prisma.CourseInstructorCreateNestedManyWithoutCourseInput
+  tagAssignments?: Prisma.CourseTagAssignmentCreateNestedManyWithoutCourseInput
+  prerequisites?: Prisma.CoursePrerequisiteCreateNestedManyWithoutCourseInput
+  prerequisiteOf?: Prisma.CoursePrerequisiteCreateNestedManyWithoutPrerequisiteCourseInput
+  prices?: Prisma.CoursePriceCreateNestedManyWithoutCourseInput
 }
 
 export type CourseUncheckedCreateWithoutSectionsInput = {
@@ -796,6 +1092,7 @@ export type CourseUncheckedCreateWithoutSectionsInput = {
   title: string
   slug: string
   shortDescription?: string | null
+  description?: string | null
   thumbnail?: string | null
   level?: string
   language?: string
@@ -804,10 +1101,19 @@ export type CourseUncheckedCreateWithoutSectionsInput = {
   price?: number
   isFree?: boolean
   isPublished?: boolean
+  status?: $Enums.CourseStatus
+  archivedAt?: Date | string | null
+  categoryId?: string | null
   tutorId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCourseInput
+  versions?: Prisma.CourseVersionUncheckedCreateNestedManyWithoutCourseInput
+  instructors?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutCourseInput
+  tagAssignments?: Prisma.CourseTagAssignmentUncheckedCreateNestedManyWithoutCourseInput
+  prerequisites?: Prisma.CoursePrerequisiteUncheckedCreateNestedManyWithoutCourseInput
+  prerequisiteOf?: Prisma.CoursePrerequisiteUncheckedCreateNestedManyWithoutPrerequisiteCourseInput
+  prices?: Prisma.CoursePriceUncheckedCreateNestedManyWithoutCourseInput
 }
 
 export type CourseCreateOrConnectWithoutSectionsInput = {
@@ -831,6 +1137,7 @@ export type CourseUpdateWithoutSectionsInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   shortDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   thumbnail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   level?: Prisma.StringFieldUpdateOperationsInput | string
   language?: Prisma.StringFieldUpdateOperationsInput | string
@@ -839,10 +1146,19 @@ export type CourseUpdateWithoutSectionsInput = {
   price?: Prisma.IntFieldUpdateOperationsInput | number
   isFree?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumCourseStatusFieldUpdateOperationsInput | $Enums.CourseStatus
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  category?: Prisma.CourseCategoryUpdateOneWithoutCoursesNestedInput
   tutor?: Prisma.TutorUpdateOneWithoutCoursesNestedInput
   enrollments?: Prisma.EnrollmentUpdateManyWithoutCourseNestedInput
+  versions?: Prisma.CourseVersionUpdateManyWithoutCourseNestedInput
+  instructors?: Prisma.CourseInstructorUpdateManyWithoutCourseNestedInput
+  tagAssignments?: Prisma.CourseTagAssignmentUpdateManyWithoutCourseNestedInput
+  prerequisites?: Prisma.CoursePrerequisiteUpdateManyWithoutCourseNestedInput
+  prerequisiteOf?: Prisma.CoursePrerequisiteUpdateManyWithoutPrerequisiteCourseNestedInput
+  prices?: Prisma.CoursePriceUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseUncheckedUpdateWithoutSectionsInput = {
@@ -850,6 +1166,7 @@ export type CourseUncheckedUpdateWithoutSectionsInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   shortDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   thumbnail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   level?: Prisma.StringFieldUpdateOperationsInput | string
   language?: Prisma.StringFieldUpdateOperationsInput | string
@@ -858,10 +1175,895 @@ export type CourseUncheckedUpdateWithoutSectionsInput = {
   price?: Prisma.IntFieldUpdateOperationsInput | number
   isFree?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumCourseStatusFieldUpdateOperationsInput | $Enums.CourseStatus
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tutorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCourseNestedInput
+  versions?: Prisma.CourseVersionUncheckedUpdateManyWithoutCourseNestedInput
+  instructors?: Prisma.CourseInstructorUncheckedUpdateManyWithoutCourseNestedInput
+  tagAssignments?: Prisma.CourseTagAssignmentUncheckedUpdateManyWithoutCourseNestedInput
+  prerequisites?: Prisma.CoursePrerequisiteUncheckedUpdateManyWithoutCourseNestedInput
+  prerequisiteOf?: Prisma.CoursePrerequisiteUncheckedUpdateManyWithoutPrerequisiteCourseNestedInput
+  prices?: Prisma.CoursePriceUncheckedUpdateManyWithoutCourseNestedInput
+}
+
+export type CourseCreateWithoutVersionsInput = {
+  id?: string
+  title: string
+  slug: string
+  shortDescription?: string | null
+  description?: string | null
+  thumbnail?: string | null
+  level?: string
+  language?: string
+  estimatedHours?: number | null
+  highlights?: Prisma.CourseCreatehighlightsInput | string[]
+  price?: number
+  isFree?: boolean
+  isPublished?: boolean
+  status?: $Enums.CourseStatus
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  category?: Prisma.CourseCategoryCreateNestedOneWithoutCoursesInput
+  tutor?: Prisma.TutorCreateNestedOneWithoutCoursesInput
+  sections?: Prisma.CourseSectionCreateNestedManyWithoutCourseInput
+  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCourseInput
+  instructors?: Prisma.CourseInstructorCreateNestedManyWithoutCourseInput
+  tagAssignments?: Prisma.CourseTagAssignmentCreateNestedManyWithoutCourseInput
+  prerequisites?: Prisma.CoursePrerequisiteCreateNestedManyWithoutCourseInput
+  prerequisiteOf?: Prisma.CoursePrerequisiteCreateNestedManyWithoutPrerequisiteCourseInput
+  prices?: Prisma.CoursePriceCreateNestedManyWithoutCourseInput
+}
+
+export type CourseUncheckedCreateWithoutVersionsInput = {
+  id?: string
+  title: string
+  slug: string
+  shortDescription?: string | null
+  description?: string | null
+  thumbnail?: string | null
+  level?: string
+  language?: string
+  estimatedHours?: number | null
+  highlights?: Prisma.CourseCreatehighlightsInput | string[]
+  price?: number
+  isFree?: boolean
+  isPublished?: boolean
+  status?: $Enums.CourseStatus
+  archivedAt?: Date | string | null
+  categoryId?: string | null
+  tutorId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sections?: Prisma.CourseSectionUncheckedCreateNestedManyWithoutCourseInput
+  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCourseInput
+  instructors?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutCourseInput
+  tagAssignments?: Prisma.CourseTagAssignmentUncheckedCreateNestedManyWithoutCourseInput
+  prerequisites?: Prisma.CoursePrerequisiteUncheckedCreateNestedManyWithoutCourseInput
+  prerequisiteOf?: Prisma.CoursePrerequisiteUncheckedCreateNestedManyWithoutPrerequisiteCourseInput
+  prices?: Prisma.CoursePriceUncheckedCreateNestedManyWithoutCourseInput
+}
+
+export type CourseCreateOrConnectWithoutVersionsInput = {
+  where: Prisma.CourseWhereUniqueInput
+  create: Prisma.XOR<Prisma.CourseCreateWithoutVersionsInput, Prisma.CourseUncheckedCreateWithoutVersionsInput>
+}
+
+export type CourseUpsertWithoutVersionsInput = {
+  update: Prisma.XOR<Prisma.CourseUpdateWithoutVersionsInput, Prisma.CourseUncheckedUpdateWithoutVersionsInput>
+  create: Prisma.XOR<Prisma.CourseCreateWithoutVersionsInput, Prisma.CourseUncheckedCreateWithoutVersionsInput>
+  where?: Prisma.CourseWhereInput
+}
+
+export type CourseUpdateToOneWithWhereWithoutVersionsInput = {
+  where?: Prisma.CourseWhereInput
+  data: Prisma.XOR<Prisma.CourseUpdateWithoutVersionsInput, Prisma.CourseUncheckedUpdateWithoutVersionsInput>
+}
+
+export type CourseUpdateWithoutVersionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  shortDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  thumbnail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  level?: Prisma.StringFieldUpdateOperationsInput | string
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  estimatedHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  highlights?: Prisma.CourseUpdatehighlightsInput | string[]
+  price?: Prisma.IntFieldUpdateOperationsInput | number
+  isFree?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumCourseStatusFieldUpdateOperationsInput | $Enums.CourseStatus
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  category?: Prisma.CourseCategoryUpdateOneWithoutCoursesNestedInput
+  tutor?: Prisma.TutorUpdateOneWithoutCoursesNestedInput
+  sections?: Prisma.CourseSectionUpdateManyWithoutCourseNestedInput
+  enrollments?: Prisma.EnrollmentUpdateManyWithoutCourseNestedInput
+  instructors?: Prisma.CourseInstructorUpdateManyWithoutCourseNestedInput
+  tagAssignments?: Prisma.CourseTagAssignmentUpdateManyWithoutCourseNestedInput
+  prerequisites?: Prisma.CoursePrerequisiteUpdateManyWithoutCourseNestedInput
+  prerequisiteOf?: Prisma.CoursePrerequisiteUpdateManyWithoutPrerequisiteCourseNestedInput
+  prices?: Prisma.CoursePriceUpdateManyWithoutCourseNestedInput
+}
+
+export type CourseUncheckedUpdateWithoutVersionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  shortDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  thumbnail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  level?: Prisma.StringFieldUpdateOperationsInput | string
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  estimatedHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  highlights?: Prisma.CourseUpdatehighlightsInput | string[]
+  price?: Prisma.IntFieldUpdateOperationsInput | number
+  isFree?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumCourseStatusFieldUpdateOperationsInput | $Enums.CourseStatus
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tutorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sections?: Prisma.CourseSectionUncheckedUpdateManyWithoutCourseNestedInput
+  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCourseNestedInput
+  instructors?: Prisma.CourseInstructorUncheckedUpdateManyWithoutCourseNestedInput
+  tagAssignments?: Prisma.CourseTagAssignmentUncheckedUpdateManyWithoutCourseNestedInput
+  prerequisites?: Prisma.CoursePrerequisiteUncheckedUpdateManyWithoutCourseNestedInput
+  prerequisiteOf?: Prisma.CoursePrerequisiteUncheckedUpdateManyWithoutPrerequisiteCourseNestedInput
+  prices?: Prisma.CoursePriceUncheckedUpdateManyWithoutCourseNestedInput
+}
+
+export type CourseCreateWithoutInstructorsInput = {
+  id?: string
+  title: string
+  slug: string
+  shortDescription?: string | null
+  description?: string | null
+  thumbnail?: string | null
+  level?: string
+  language?: string
+  estimatedHours?: number | null
+  highlights?: Prisma.CourseCreatehighlightsInput | string[]
+  price?: number
+  isFree?: boolean
+  isPublished?: boolean
+  status?: $Enums.CourseStatus
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  category?: Prisma.CourseCategoryCreateNestedOneWithoutCoursesInput
+  tutor?: Prisma.TutorCreateNestedOneWithoutCoursesInput
+  sections?: Prisma.CourseSectionCreateNestedManyWithoutCourseInput
+  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCourseInput
+  versions?: Prisma.CourseVersionCreateNestedManyWithoutCourseInput
+  tagAssignments?: Prisma.CourseTagAssignmentCreateNestedManyWithoutCourseInput
+  prerequisites?: Prisma.CoursePrerequisiteCreateNestedManyWithoutCourseInput
+  prerequisiteOf?: Prisma.CoursePrerequisiteCreateNestedManyWithoutPrerequisiteCourseInput
+  prices?: Prisma.CoursePriceCreateNestedManyWithoutCourseInput
+}
+
+export type CourseUncheckedCreateWithoutInstructorsInput = {
+  id?: string
+  title: string
+  slug: string
+  shortDescription?: string | null
+  description?: string | null
+  thumbnail?: string | null
+  level?: string
+  language?: string
+  estimatedHours?: number | null
+  highlights?: Prisma.CourseCreatehighlightsInput | string[]
+  price?: number
+  isFree?: boolean
+  isPublished?: boolean
+  status?: $Enums.CourseStatus
+  archivedAt?: Date | string | null
+  categoryId?: string | null
+  tutorId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sections?: Prisma.CourseSectionUncheckedCreateNestedManyWithoutCourseInput
+  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCourseInput
+  versions?: Prisma.CourseVersionUncheckedCreateNestedManyWithoutCourseInput
+  tagAssignments?: Prisma.CourseTagAssignmentUncheckedCreateNestedManyWithoutCourseInput
+  prerequisites?: Prisma.CoursePrerequisiteUncheckedCreateNestedManyWithoutCourseInput
+  prerequisiteOf?: Prisma.CoursePrerequisiteUncheckedCreateNestedManyWithoutPrerequisiteCourseInput
+  prices?: Prisma.CoursePriceUncheckedCreateNestedManyWithoutCourseInput
+}
+
+export type CourseCreateOrConnectWithoutInstructorsInput = {
+  where: Prisma.CourseWhereUniqueInput
+  create: Prisma.XOR<Prisma.CourseCreateWithoutInstructorsInput, Prisma.CourseUncheckedCreateWithoutInstructorsInput>
+}
+
+export type CourseUpsertWithoutInstructorsInput = {
+  update: Prisma.XOR<Prisma.CourseUpdateWithoutInstructorsInput, Prisma.CourseUncheckedUpdateWithoutInstructorsInput>
+  create: Prisma.XOR<Prisma.CourseCreateWithoutInstructorsInput, Prisma.CourseUncheckedCreateWithoutInstructorsInput>
+  where?: Prisma.CourseWhereInput
+}
+
+export type CourseUpdateToOneWithWhereWithoutInstructorsInput = {
+  where?: Prisma.CourseWhereInput
+  data: Prisma.XOR<Prisma.CourseUpdateWithoutInstructorsInput, Prisma.CourseUncheckedUpdateWithoutInstructorsInput>
+}
+
+export type CourseUpdateWithoutInstructorsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  shortDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  thumbnail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  level?: Prisma.StringFieldUpdateOperationsInput | string
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  estimatedHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  highlights?: Prisma.CourseUpdatehighlightsInput | string[]
+  price?: Prisma.IntFieldUpdateOperationsInput | number
+  isFree?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumCourseStatusFieldUpdateOperationsInput | $Enums.CourseStatus
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  category?: Prisma.CourseCategoryUpdateOneWithoutCoursesNestedInput
+  tutor?: Prisma.TutorUpdateOneWithoutCoursesNestedInput
+  sections?: Prisma.CourseSectionUpdateManyWithoutCourseNestedInput
+  enrollments?: Prisma.EnrollmentUpdateManyWithoutCourseNestedInput
+  versions?: Prisma.CourseVersionUpdateManyWithoutCourseNestedInput
+  tagAssignments?: Prisma.CourseTagAssignmentUpdateManyWithoutCourseNestedInput
+  prerequisites?: Prisma.CoursePrerequisiteUpdateManyWithoutCourseNestedInput
+  prerequisiteOf?: Prisma.CoursePrerequisiteUpdateManyWithoutPrerequisiteCourseNestedInput
+  prices?: Prisma.CoursePriceUpdateManyWithoutCourseNestedInput
+}
+
+export type CourseUncheckedUpdateWithoutInstructorsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  shortDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  thumbnail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  level?: Prisma.StringFieldUpdateOperationsInput | string
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  estimatedHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  highlights?: Prisma.CourseUpdatehighlightsInput | string[]
+  price?: Prisma.IntFieldUpdateOperationsInput | number
+  isFree?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumCourseStatusFieldUpdateOperationsInput | $Enums.CourseStatus
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tutorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sections?: Prisma.CourseSectionUncheckedUpdateManyWithoutCourseNestedInput
+  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCourseNestedInput
+  versions?: Prisma.CourseVersionUncheckedUpdateManyWithoutCourseNestedInput
+  tagAssignments?: Prisma.CourseTagAssignmentUncheckedUpdateManyWithoutCourseNestedInput
+  prerequisites?: Prisma.CoursePrerequisiteUncheckedUpdateManyWithoutCourseNestedInput
+  prerequisiteOf?: Prisma.CoursePrerequisiteUncheckedUpdateManyWithoutPrerequisiteCourseNestedInput
+  prices?: Prisma.CoursePriceUncheckedUpdateManyWithoutCourseNestedInput
+}
+
+export type CourseCreateWithoutCategoryInput = {
+  id?: string
+  title: string
+  slug: string
+  shortDescription?: string | null
+  description?: string | null
+  thumbnail?: string | null
+  level?: string
+  language?: string
+  estimatedHours?: number | null
+  highlights?: Prisma.CourseCreatehighlightsInput | string[]
+  price?: number
+  isFree?: boolean
+  isPublished?: boolean
+  status?: $Enums.CourseStatus
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tutor?: Prisma.TutorCreateNestedOneWithoutCoursesInput
+  sections?: Prisma.CourseSectionCreateNestedManyWithoutCourseInput
+  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCourseInput
+  versions?: Prisma.CourseVersionCreateNestedManyWithoutCourseInput
+  instructors?: Prisma.CourseInstructorCreateNestedManyWithoutCourseInput
+  tagAssignments?: Prisma.CourseTagAssignmentCreateNestedManyWithoutCourseInput
+  prerequisites?: Prisma.CoursePrerequisiteCreateNestedManyWithoutCourseInput
+  prerequisiteOf?: Prisma.CoursePrerequisiteCreateNestedManyWithoutPrerequisiteCourseInput
+  prices?: Prisma.CoursePriceCreateNestedManyWithoutCourseInput
+}
+
+export type CourseUncheckedCreateWithoutCategoryInput = {
+  id?: string
+  title: string
+  slug: string
+  shortDescription?: string | null
+  description?: string | null
+  thumbnail?: string | null
+  level?: string
+  language?: string
+  estimatedHours?: number | null
+  highlights?: Prisma.CourseCreatehighlightsInput | string[]
+  price?: number
+  isFree?: boolean
+  isPublished?: boolean
+  status?: $Enums.CourseStatus
+  archivedAt?: Date | string | null
+  tutorId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sections?: Prisma.CourseSectionUncheckedCreateNestedManyWithoutCourseInput
+  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCourseInput
+  versions?: Prisma.CourseVersionUncheckedCreateNestedManyWithoutCourseInput
+  instructors?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutCourseInput
+  tagAssignments?: Prisma.CourseTagAssignmentUncheckedCreateNestedManyWithoutCourseInput
+  prerequisites?: Prisma.CoursePrerequisiteUncheckedCreateNestedManyWithoutCourseInput
+  prerequisiteOf?: Prisma.CoursePrerequisiteUncheckedCreateNestedManyWithoutPrerequisiteCourseInput
+  prices?: Prisma.CoursePriceUncheckedCreateNestedManyWithoutCourseInput
+}
+
+export type CourseCreateOrConnectWithoutCategoryInput = {
+  where: Prisma.CourseWhereUniqueInput
+  create: Prisma.XOR<Prisma.CourseCreateWithoutCategoryInput, Prisma.CourseUncheckedCreateWithoutCategoryInput>
+}
+
+export type CourseCreateManyCategoryInputEnvelope = {
+  data: Prisma.CourseCreateManyCategoryInput | Prisma.CourseCreateManyCategoryInput[]
+  skipDuplicates?: boolean
+}
+
+export type CourseUpsertWithWhereUniqueWithoutCategoryInput = {
+  where: Prisma.CourseWhereUniqueInput
+  update: Prisma.XOR<Prisma.CourseUpdateWithoutCategoryInput, Prisma.CourseUncheckedUpdateWithoutCategoryInput>
+  create: Prisma.XOR<Prisma.CourseCreateWithoutCategoryInput, Prisma.CourseUncheckedCreateWithoutCategoryInput>
+}
+
+export type CourseUpdateWithWhereUniqueWithoutCategoryInput = {
+  where: Prisma.CourseWhereUniqueInput
+  data: Prisma.XOR<Prisma.CourseUpdateWithoutCategoryInput, Prisma.CourseUncheckedUpdateWithoutCategoryInput>
+}
+
+export type CourseUpdateManyWithWhereWithoutCategoryInput = {
+  where: Prisma.CourseScalarWhereInput
+  data: Prisma.XOR<Prisma.CourseUpdateManyMutationInput, Prisma.CourseUncheckedUpdateManyWithoutCategoryInput>
+}
+
+export type CourseCreateWithoutTagAssignmentsInput = {
+  id?: string
+  title: string
+  slug: string
+  shortDescription?: string | null
+  description?: string | null
+  thumbnail?: string | null
+  level?: string
+  language?: string
+  estimatedHours?: number | null
+  highlights?: Prisma.CourseCreatehighlightsInput | string[]
+  price?: number
+  isFree?: boolean
+  isPublished?: boolean
+  status?: $Enums.CourseStatus
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  category?: Prisma.CourseCategoryCreateNestedOneWithoutCoursesInput
+  tutor?: Prisma.TutorCreateNestedOneWithoutCoursesInput
+  sections?: Prisma.CourseSectionCreateNestedManyWithoutCourseInput
+  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCourseInput
+  versions?: Prisma.CourseVersionCreateNestedManyWithoutCourseInput
+  instructors?: Prisma.CourseInstructorCreateNestedManyWithoutCourseInput
+  prerequisites?: Prisma.CoursePrerequisiteCreateNestedManyWithoutCourseInput
+  prerequisiteOf?: Prisma.CoursePrerequisiteCreateNestedManyWithoutPrerequisiteCourseInput
+  prices?: Prisma.CoursePriceCreateNestedManyWithoutCourseInput
+}
+
+export type CourseUncheckedCreateWithoutTagAssignmentsInput = {
+  id?: string
+  title: string
+  slug: string
+  shortDescription?: string | null
+  description?: string | null
+  thumbnail?: string | null
+  level?: string
+  language?: string
+  estimatedHours?: number | null
+  highlights?: Prisma.CourseCreatehighlightsInput | string[]
+  price?: number
+  isFree?: boolean
+  isPublished?: boolean
+  status?: $Enums.CourseStatus
+  archivedAt?: Date | string | null
+  categoryId?: string | null
+  tutorId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sections?: Prisma.CourseSectionUncheckedCreateNestedManyWithoutCourseInput
+  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCourseInput
+  versions?: Prisma.CourseVersionUncheckedCreateNestedManyWithoutCourseInput
+  instructors?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutCourseInput
+  prerequisites?: Prisma.CoursePrerequisiteUncheckedCreateNestedManyWithoutCourseInput
+  prerequisiteOf?: Prisma.CoursePrerequisiteUncheckedCreateNestedManyWithoutPrerequisiteCourseInput
+  prices?: Prisma.CoursePriceUncheckedCreateNestedManyWithoutCourseInput
+}
+
+export type CourseCreateOrConnectWithoutTagAssignmentsInput = {
+  where: Prisma.CourseWhereUniqueInput
+  create: Prisma.XOR<Prisma.CourseCreateWithoutTagAssignmentsInput, Prisma.CourseUncheckedCreateWithoutTagAssignmentsInput>
+}
+
+export type CourseUpsertWithoutTagAssignmentsInput = {
+  update: Prisma.XOR<Prisma.CourseUpdateWithoutTagAssignmentsInput, Prisma.CourseUncheckedUpdateWithoutTagAssignmentsInput>
+  create: Prisma.XOR<Prisma.CourseCreateWithoutTagAssignmentsInput, Prisma.CourseUncheckedCreateWithoutTagAssignmentsInput>
+  where?: Prisma.CourseWhereInput
+}
+
+export type CourseUpdateToOneWithWhereWithoutTagAssignmentsInput = {
+  where?: Prisma.CourseWhereInput
+  data: Prisma.XOR<Prisma.CourseUpdateWithoutTagAssignmentsInput, Prisma.CourseUncheckedUpdateWithoutTagAssignmentsInput>
+}
+
+export type CourseUpdateWithoutTagAssignmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  shortDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  thumbnail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  level?: Prisma.StringFieldUpdateOperationsInput | string
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  estimatedHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  highlights?: Prisma.CourseUpdatehighlightsInput | string[]
+  price?: Prisma.IntFieldUpdateOperationsInput | number
+  isFree?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumCourseStatusFieldUpdateOperationsInput | $Enums.CourseStatus
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  category?: Prisma.CourseCategoryUpdateOneWithoutCoursesNestedInput
+  tutor?: Prisma.TutorUpdateOneWithoutCoursesNestedInput
+  sections?: Prisma.CourseSectionUpdateManyWithoutCourseNestedInput
+  enrollments?: Prisma.EnrollmentUpdateManyWithoutCourseNestedInput
+  versions?: Prisma.CourseVersionUpdateManyWithoutCourseNestedInput
+  instructors?: Prisma.CourseInstructorUpdateManyWithoutCourseNestedInput
+  prerequisites?: Prisma.CoursePrerequisiteUpdateManyWithoutCourseNestedInput
+  prerequisiteOf?: Prisma.CoursePrerequisiteUpdateManyWithoutPrerequisiteCourseNestedInput
+  prices?: Prisma.CoursePriceUpdateManyWithoutCourseNestedInput
+}
+
+export type CourseUncheckedUpdateWithoutTagAssignmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  shortDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  thumbnail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  level?: Prisma.StringFieldUpdateOperationsInput | string
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  estimatedHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  highlights?: Prisma.CourseUpdatehighlightsInput | string[]
+  price?: Prisma.IntFieldUpdateOperationsInput | number
+  isFree?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumCourseStatusFieldUpdateOperationsInput | $Enums.CourseStatus
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tutorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sections?: Prisma.CourseSectionUncheckedUpdateManyWithoutCourseNestedInput
+  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCourseNestedInput
+  versions?: Prisma.CourseVersionUncheckedUpdateManyWithoutCourseNestedInput
+  instructors?: Prisma.CourseInstructorUncheckedUpdateManyWithoutCourseNestedInput
+  prerequisites?: Prisma.CoursePrerequisiteUncheckedUpdateManyWithoutCourseNestedInput
+  prerequisiteOf?: Prisma.CoursePrerequisiteUncheckedUpdateManyWithoutPrerequisiteCourseNestedInput
+  prices?: Prisma.CoursePriceUncheckedUpdateManyWithoutCourseNestedInput
+}
+
+export type CourseCreateWithoutPrerequisitesInput = {
+  id?: string
+  title: string
+  slug: string
+  shortDescription?: string | null
+  description?: string | null
+  thumbnail?: string | null
+  level?: string
+  language?: string
+  estimatedHours?: number | null
+  highlights?: Prisma.CourseCreatehighlightsInput | string[]
+  price?: number
+  isFree?: boolean
+  isPublished?: boolean
+  status?: $Enums.CourseStatus
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  category?: Prisma.CourseCategoryCreateNestedOneWithoutCoursesInput
+  tutor?: Prisma.TutorCreateNestedOneWithoutCoursesInput
+  sections?: Prisma.CourseSectionCreateNestedManyWithoutCourseInput
+  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCourseInput
+  versions?: Prisma.CourseVersionCreateNestedManyWithoutCourseInput
+  instructors?: Prisma.CourseInstructorCreateNestedManyWithoutCourseInput
+  tagAssignments?: Prisma.CourseTagAssignmentCreateNestedManyWithoutCourseInput
+  prerequisiteOf?: Prisma.CoursePrerequisiteCreateNestedManyWithoutPrerequisiteCourseInput
+  prices?: Prisma.CoursePriceCreateNestedManyWithoutCourseInput
+}
+
+export type CourseUncheckedCreateWithoutPrerequisitesInput = {
+  id?: string
+  title: string
+  slug: string
+  shortDescription?: string | null
+  description?: string | null
+  thumbnail?: string | null
+  level?: string
+  language?: string
+  estimatedHours?: number | null
+  highlights?: Prisma.CourseCreatehighlightsInput | string[]
+  price?: number
+  isFree?: boolean
+  isPublished?: boolean
+  status?: $Enums.CourseStatus
+  archivedAt?: Date | string | null
+  categoryId?: string | null
+  tutorId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sections?: Prisma.CourseSectionUncheckedCreateNestedManyWithoutCourseInput
+  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCourseInput
+  versions?: Prisma.CourseVersionUncheckedCreateNestedManyWithoutCourseInput
+  instructors?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutCourseInput
+  tagAssignments?: Prisma.CourseTagAssignmentUncheckedCreateNestedManyWithoutCourseInput
+  prerequisiteOf?: Prisma.CoursePrerequisiteUncheckedCreateNestedManyWithoutPrerequisiteCourseInput
+  prices?: Prisma.CoursePriceUncheckedCreateNestedManyWithoutCourseInput
+}
+
+export type CourseCreateOrConnectWithoutPrerequisitesInput = {
+  where: Prisma.CourseWhereUniqueInput
+  create: Prisma.XOR<Prisma.CourseCreateWithoutPrerequisitesInput, Prisma.CourseUncheckedCreateWithoutPrerequisitesInput>
+}
+
+export type CourseCreateWithoutPrerequisiteOfInput = {
+  id?: string
+  title: string
+  slug: string
+  shortDescription?: string | null
+  description?: string | null
+  thumbnail?: string | null
+  level?: string
+  language?: string
+  estimatedHours?: number | null
+  highlights?: Prisma.CourseCreatehighlightsInput | string[]
+  price?: number
+  isFree?: boolean
+  isPublished?: boolean
+  status?: $Enums.CourseStatus
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  category?: Prisma.CourseCategoryCreateNestedOneWithoutCoursesInput
+  tutor?: Prisma.TutorCreateNestedOneWithoutCoursesInput
+  sections?: Prisma.CourseSectionCreateNestedManyWithoutCourseInput
+  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCourseInput
+  versions?: Prisma.CourseVersionCreateNestedManyWithoutCourseInput
+  instructors?: Prisma.CourseInstructorCreateNestedManyWithoutCourseInput
+  tagAssignments?: Prisma.CourseTagAssignmentCreateNestedManyWithoutCourseInput
+  prerequisites?: Prisma.CoursePrerequisiteCreateNestedManyWithoutCourseInput
+  prices?: Prisma.CoursePriceCreateNestedManyWithoutCourseInput
+}
+
+export type CourseUncheckedCreateWithoutPrerequisiteOfInput = {
+  id?: string
+  title: string
+  slug: string
+  shortDescription?: string | null
+  description?: string | null
+  thumbnail?: string | null
+  level?: string
+  language?: string
+  estimatedHours?: number | null
+  highlights?: Prisma.CourseCreatehighlightsInput | string[]
+  price?: number
+  isFree?: boolean
+  isPublished?: boolean
+  status?: $Enums.CourseStatus
+  archivedAt?: Date | string | null
+  categoryId?: string | null
+  tutorId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sections?: Prisma.CourseSectionUncheckedCreateNestedManyWithoutCourseInput
+  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCourseInput
+  versions?: Prisma.CourseVersionUncheckedCreateNestedManyWithoutCourseInput
+  instructors?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutCourseInput
+  tagAssignments?: Prisma.CourseTagAssignmentUncheckedCreateNestedManyWithoutCourseInput
+  prerequisites?: Prisma.CoursePrerequisiteUncheckedCreateNestedManyWithoutCourseInput
+  prices?: Prisma.CoursePriceUncheckedCreateNestedManyWithoutCourseInput
+}
+
+export type CourseCreateOrConnectWithoutPrerequisiteOfInput = {
+  where: Prisma.CourseWhereUniqueInput
+  create: Prisma.XOR<Prisma.CourseCreateWithoutPrerequisiteOfInput, Prisma.CourseUncheckedCreateWithoutPrerequisiteOfInput>
+}
+
+export type CourseUpsertWithoutPrerequisitesInput = {
+  update: Prisma.XOR<Prisma.CourseUpdateWithoutPrerequisitesInput, Prisma.CourseUncheckedUpdateWithoutPrerequisitesInput>
+  create: Prisma.XOR<Prisma.CourseCreateWithoutPrerequisitesInput, Prisma.CourseUncheckedCreateWithoutPrerequisitesInput>
+  where?: Prisma.CourseWhereInput
+}
+
+export type CourseUpdateToOneWithWhereWithoutPrerequisitesInput = {
+  where?: Prisma.CourseWhereInput
+  data: Prisma.XOR<Prisma.CourseUpdateWithoutPrerequisitesInput, Prisma.CourseUncheckedUpdateWithoutPrerequisitesInput>
+}
+
+export type CourseUpdateWithoutPrerequisitesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  shortDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  thumbnail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  level?: Prisma.StringFieldUpdateOperationsInput | string
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  estimatedHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  highlights?: Prisma.CourseUpdatehighlightsInput | string[]
+  price?: Prisma.IntFieldUpdateOperationsInput | number
+  isFree?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumCourseStatusFieldUpdateOperationsInput | $Enums.CourseStatus
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  category?: Prisma.CourseCategoryUpdateOneWithoutCoursesNestedInput
+  tutor?: Prisma.TutorUpdateOneWithoutCoursesNestedInput
+  sections?: Prisma.CourseSectionUpdateManyWithoutCourseNestedInput
+  enrollments?: Prisma.EnrollmentUpdateManyWithoutCourseNestedInput
+  versions?: Prisma.CourseVersionUpdateManyWithoutCourseNestedInput
+  instructors?: Prisma.CourseInstructorUpdateManyWithoutCourseNestedInput
+  tagAssignments?: Prisma.CourseTagAssignmentUpdateManyWithoutCourseNestedInput
+  prerequisiteOf?: Prisma.CoursePrerequisiteUpdateManyWithoutPrerequisiteCourseNestedInput
+  prices?: Prisma.CoursePriceUpdateManyWithoutCourseNestedInput
+}
+
+export type CourseUncheckedUpdateWithoutPrerequisitesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  shortDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  thumbnail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  level?: Prisma.StringFieldUpdateOperationsInput | string
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  estimatedHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  highlights?: Prisma.CourseUpdatehighlightsInput | string[]
+  price?: Prisma.IntFieldUpdateOperationsInput | number
+  isFree?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumCourseStatusFieldUpdateOperationsInput | $Enums.CourseStatus
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tutorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sections?: Prisma.CourseSectionUncheckedUpdateManyWithoutCourseNestedInput
+  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCourseNestedInput
+  versions?: Prisma.CourseVersionUncheckedUpdateManyWithoutCourseNestedInput
+  instructors?: Prisma.CourseInstructorUncheckedUpdateManyWithoutCourseNestedInput
+  tagAssignments?: Prisma.CourseTagAssignmentUncheckedUpdateManyWithoutCourseNestedInput
+  prerequisiteOf?: Prisma.CoursePrerequisiteUncheckedUpdateManyWithoutPrerequisiteCourseNestedInput
+  prices?: Prisma.CoursePriceUncheckedUpdateManyWithoutCourseNestedInput
+}
+
+export type CourseUpsertWithoutPrerequisiteOfInput = {
+  update: Prisma.XOR<Prisma.CourseUpdateWithoutPrerequisiteOfInput, Prisma.CourseUncheckedUpdateWithoutPrerequisiteOfInput>
+  create: Prisma.XOR<Prisma.CourseCreateWithoutPrerequisiteOfInput, Prisma.CourseUncheckedCreateWithoutPrerequisiteOfInput>
+  where?: Prisma.CourseWhereInput
+}
+
+export type CourseUpdateToOneWithWhereWithoutPrerequisiteOfInput = {
+  where?: Prisma.CourseWhereInput
+  data: Prisma.XOR<Prisma.CourseUpdateWithoutPrerequisiteOfInput, Prisma.CourseUncheckedUpdateWithoutPrerequisiteOfInput>
+}
+
+export type CourseUpdateWithoutPrerequisiteOfInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  shortDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  thumbnail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  level?: Prisma.StringFieldUpdateOperationsInput | string
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  estimatedHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  highlights?: Prisma.CourseUpdatehighlightsInput | string[]
+  price?: Prisma.IntFieldUpdateOperationsInput | number
+  isFree?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumCourseStatusFieldUpdateOperationsInput | $Enums.CourseStatus
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  category?: Prisma.CourseCategoryUpdateOneWithoutCoursesNestedInput
+  tutor?: Prisma.TutorUpdateOneWithoutCoursesNestedInput
+  sections?: Prisma.CourseSectionUpdateManyWithoutCourseNestedInput
+  enrollments?: Prisma.EnrollmentUpdateManyWithoutCourseNestedInput
+  versions?: Prisma.CourseVersionUpdateManyWithoutCourseNestedInput
+  instructors?: Prisma.CourseInstructorUpdateManyWithoutCourseNestedInput
+  tagAssignments?: Prisma.CourseTagAssignmentUpdateManyWithoutCourseNestedInput
+  prerequisites?: Prisma.CoursePrerequisiteUpdateManyWithoutCourseNestedInput
+  prices?: Prisma.CoursePriceUpdateManyWithoutCourseNestedInput
+}
+
+export type CourseUncheckedUpdateWithoutPrerequisiteOfInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  shortDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  thumbnail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  level?: Prisma.StringFieldUpdateOperationsInput | string
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  estimatedHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  highlights?: Prisma.CourseUpdatehighlightsInput | string[]
+  price?: Prisma.IntFieldUpdateOperationsInput | number
+  isFree?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumCourseStatusFieldUpdateOperationsInput | $Enums.CourseStatus
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tutorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sections?: Prisma.CourseSectionUncheckedUpdateManyWithoutCourseNestedInput
+  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCourseNestedInput
+  versions?: Prisma.CourseVersionUncheckedUpdateManyWithoutCourseNestedInput
+  instructors?: Prisma.CourseInstructorUncheckedUpdateManyWithoutCourseNestedInput
+  tagAssignments?: Prisma.CourseTagAssignmentUncheckedUpdateManyWithoutCourseNestedInput
+  prerequisites?: Prisma.CoursePrerequisiteUncheckedUpdateManyWithoutCourseNestedInput
+  prices?: Prisma.CoursePriceUncheckedUpdateManyWithoutCourseNestedInput
+}
+
+export type CourseCreateWithoutPricesInput = {
+  id?: string
+  title: string
+  slug: string
+  shortDescription?: string | null
+  description?: string | null
+  thumbnail?: string | null
+  level?: string
+  language?: string
+  estimatedHours?: number | null
+  highlights?: Prisma.CourseCreatehighlightsInput | string[]
+  price?: number
+  isFree?: boolean
+  isPublished?: boolean
+  status?: $Enums.CourseStatus
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  category?: Prisma.CourseCategoryCreateNestedOneWithoutCoursesInput
+  tutor?: Prisma.TutorCreateNestedOneWithoutCoursesInput
+  sections?: Prisma.CourseSectionCreateNestedManyWithoutCourseInput
+  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCourseInput
+  versions?: Prisma.CourseVersionCreateNestedManyWithoutCourseInput
+  instructors?: Prisma.CourseInstructorCreateNestedManyWithoutCourseInput
+  tagAssignments?: Prisma.CourseTagAssignmentCreateNestedManyWithoutCourseInput
+  prerequisites?: Prisma.CoursePrerequisiteCreateNestedManyWithoutCourseInput
+  prerequisiteOf?: Prisma.CoursePrerequisiteCreateNestedManyWithoutPrerequisiteCourseInput
+}
+
+export type CourseUncheckedCreateWithoutPricesInput = {
+  id?: string
+  title: string
+  slug: string
+  shortDescription?: string | null
+  description?: string | null
+  thumbnail?: string | null
+  level?: string
+  language?: string
+  estimatedHours?: number | null
+  highlights?: Prisma.CourseCreatehighlightsInput | string[]
+  price?: number
+  isFree?: boolean
+  isPublished?: boolean
+  status?: $Enums.CourseStatus
+  archivedAt?: Date | string | null
+  categoryId?: string | null
+  tutorId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sections?: Prisma.CourseSectionUncheckedCreateNestedManyWithoutCourseInput
+  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCourseInput
+  versions?: Prisma.CourseVersionUncheckedCreateNestedManyWithoutCourseInput
+  instructors?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutCourseInput
+  tagAssignments?: Prisma.CourseTagAssignmentUncheckedCreateNestedManyWithoutCourseInput
+  prerequisites?: Prisma.CoursePrerequisiteUncheckedCreateNestedManyWithoutCourseInput
+  prerequisiteOf?: Prisma.CoursePrerequisiteUncheckedCreateNestedManyWithoutPrerequisiteCourseInput
+}
+
+export type CourseCreateOrConnectWithoutPricesInput = {
+  where: Prisma.CourseWhereUniqueInput
+  create: Prisma.XOR<Prisma.CourseCreateWithoutPricesInput, Prisma.CourseUncheckedCreateWithoutPricesInput>
+}
+
+export type CourseUpsertWithoutPricesInput = {
+  update: Prisma.XOR<Prisma.CourseUpdateWithoutPricesInput, Prisma.CourseUncheckedUpdateWithoutPricesInput>
+  create: Prisma.XOR<Prisma.CourseCreateWithoutPricesInput, Prisma.CourseUncheckedCreateWithoutPricesInput>
+  where?: Prisma.CourseWhereInput
+}
+
+export type CourseUpdateToOneWithWhereWithoutPricesInput = {
+  where?: Prisma.CourseWhereInput
+  data: Prisma.XOR<Prisma.CourseUpdateWithoutPricesInput, Prisma.CourseUncheckedUpdateWithoutPricesInput>
+}
+
+export type CourseUpdateWithoutPricesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  shortDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  thumbnail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  level?: Prisma.StringFieldUpdateOperationsInput | string
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  estimatedHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  highlights?: Prisma.CourseUpdatehighlightsInput | string[]
+  price?: Prisma.IntFieldUpdateOperationsInput | number
+  isFree?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumCourseStatusFieldUpdateOperationsInput | $Enums.CourseStatus
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  category?: Prisma.CourseCategoryUpdateOneWithoutCoursesNestedInput
+  tutor?: Prisma.TutorUpdateOneWithoutCoursesNestedInput
+  sections?: Prisma.CourseSectionUpdateManyWithoutCourseNestedInput
+  enrollments?: Prisma.EnrollmentUpdateManyWithoutCourseNestedInput
+  versions?: Prisma.CourseVersionUpdateManyWithoutCourseNestedInput
+  instructors?: Prisma.CourseInstructorUpdateManyWithoutCourseNestedInput
+  tagAssignments?: Prisma.CourseTagAssignmentUpdateManyWithoutCourseNestedInput
+  prerequisites?: Prisma.CoursePrerequisiteUpdateManyWithoutCourseNestedInput
+  prerequisiteOf?: Prisma.CoursePrerequisiteUpdateManyWithoutPrerequisiteCourseNestedInput
+}
+
+export type CourseUncheckedUpdateWithoutPricesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  shortDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  thumbnail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  level?: Prisma.StringFieldUpdateOperationsInput | string
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  estimatedHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  highlights?: Prisma.CourseUpdatehighlightsInput | string[]
+  price?: Prisma.IntFieldUpdateOperationsInput | number
+  isFree?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumCourseStatusFieldUpdateOperationsInput | $Enums.CourseStatus
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tutorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sections?: Prisma.CourseSectionUncheckedUpdateManyWithoutCourseNestedInput
+  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCourseNestedInput
+  versions?: Prisma.CourseVersionUncheckedUpdateManyWithoutCourseNestedInput
+  instructors?: Prisma.CourseInstructorUncheckedUpdateManyWithoutCourseNestedInput
+  tagAssignments?: Prisma.CourseTagAssignmentUncheckedUpdateManyWithoutCourseNestedInput
+  prerequisites?: Prisma.CoursePrerequisiteUncheckedUpdateManyWithoutCourseNestedInput
+  prerequisiteOf?: Prisma.CoursePrerequisiteUncheckedUpdateManyWithoutPrerequisiteCourseNestedInput
 }
 
 export type CourseCreateWithoutEnrollmentsInput = {
@@ -869,6 +2071,7 @@ export type CourseCreateWithoutEnrollmentsInput = {
   title: string
   slug: string
   shortDescription?: string | null
+  description?: string | null
   thumbnail?: string | null
   level?: string
   language?: string
@@ -877,10 +2080,19 @@ export type CourseCreateWithoutEnrollmentsInput = {
   price?: number
   isFree?: boolean
   isPublished?: boolean
+  status?: $Enums.CourseStatus
+  archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  category?: Prisma.CourseCategoryCreateNestedOneWithoutCoursesInput
   tutor?: Prisma.TutorCreateNestedOneWithoutCoursesInput
   sections?: Prisma.CourseSectionCreateNestedManyWithoutCourseInput
+  versions?: Prisma.CourseVersionCreateNestedManyWithoutCourseInput
+  instructors?: Prisma.CourseInstructorCreateNestedManyWithoutCourseInput
+  tagAssignments?: Prisma.CourseTagAssignmentCreateNestedManyWithoutCourseInput
+  prerequisites?: Prisma.CoursePrerequisiteCreateNestedManyWithoutCourseInput
+  prerequisiteOf?: Prisma.CoursePrerequisiteCreateNestedManyWithoutPrerequisiteCourseInput
+  prices?: Prisma.CoursePriceCreateNestedManyWithoutCourseInput
 }
 
 export type CourseUncheckedCreateWithoutEnrollmentsInput = {
@@ -888,6 +2100,7 @@ export type CourseUncheckedCreateWithoutEnrollmentsInput = {
   title: string
   slug: string
   shortDescription?: string | null
+  description?: string | null
   thumbnail?: string | null
   level?: string
   language?: string
@@ -896,10 +2109,19 @@ export type CourseUncheckedCreateWithoutEnrollmentsInput = {
   price?: number
   isFree?: boolean
   isPublished?: boolean
+  status?: $Enums.CourseStatus
+  archivedAt?: Date | string | null
+  categoryId?: string | null
   tutorId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sections?: Prisma.CourseSectionUncheckedCreateNestedManyWithoutCourseInput
+  versions?: Prisma.CourseVersionUncheckedCreateNestedManyWithoutCourseInput
+  instructors?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutCourseInput
+  tagAssignments?: Prisma.CourseTagAssignmentUncheckedCreateNestedManyWithoutCourseInput
+  prerequisites?: Prisma.CoursePrerequisiteUncheckedCreateNestedManyWithoutCourseInput
+  prerequisiteOf?: Prisma.CoursePrerequisiteUncheckedCreateNestedManyWithoutPrerequisiteCourseInput
+  prices?: Prisma.CoursePriceUncheckedCreateNestedManyWithoutCourseInput
 }
 
 export type CourseCreateOrConnectWithoutEnrollmentsInput = {
@@ -923,6 +2145,7 @@ export type CourseUpdateWithoutEnrollmentsInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   shortDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   thumbnail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   level?: Prisma.StringFieldUpdateOperationsInput | string
   language?: Prisma.StringFieldUpdateOperationsInput | string
@@ -931,10 +2154,19 @@ export type CourseUpdateWithoutEnrollmentsInput = {
   price?: Prisma.IntFieldUpdateOperationsInput | number
   isFree?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumCourseStatusFieldUpdateOperationsInput | $Enums.CourseStatus
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  category?: Prisma.CourseCategoryUpdateOneWithoutCoursesNestedInput
   tutor?: Prisma.TutorUpdateOneWithoutCoursesNestedInput
   sections?: Prisma.CourseSectionUpdateManyWithoutCourseNestedInput
+  versions?: Prisma.CourseVersionUpdateManyWithoutCourseNestedInput
+  instructors?: Prisma.CourseInstructorUpdateManyWithoutCourseNestedInput
+  tagAssignments?: Prisma.CourseTagAssignmentUpdateManyWithoutCourseNestedInput
+  prerequisites?: Prisma.CoursePrerequisiteUpdateManyWithoutCourseNestedInput
+  prerequisiteOf?: Prisma.CoursePrerequisiteUpdateManyWithoutPrerequisiteCourseNestedInput
+  prices?: Prisma.CoursePriceUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseUncheckedUpdateWithoutEnrollmentsInput = {
@@ -942,6 +2174,7 @@ export type CourseUncheckedUpdateWithoutEnrollmentsInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   shortDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   thumbnail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   level?: Prisma.StringFieldUpdateOperationsInput | string
   language?: Prisma.StringFieldUpdateOperationsInput | string
@@ -950,10 +2183,19 @@ export type CourseUncheckedUpdateWithoutEnrollmentsInput = {
   price?: Prisma.IntFieldUpdateOperationsInput | number
   isFree?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumCourseStatusFieldUpdateOperationsInput | $Enums.CourseStatus
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tutorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sections?: Prisma.CourseSectionUncheckedUpdateManyWithoutCourseNestedInput
+  versions?: Prisma.CourseVersionUncheckedUpdateManyWithoutCourseNestedInput
+  instructors?: Prisma.CourseInstructorUncheckedUpdateManyWithoutCourseNestedInput
+  tagAssignments?: Prisma.CourseTagAssignmentUncheckedUpdateManyWithoutCourseNestedInput
+  prerequisites?: Prisma.CoursePrerequisiteUncheckedUpdateManyWithoutCourseNestedInput
+  prerequisiteOf?: Prisma.CoursePrerequisiteUncheckedUpdateManyWithoutPrerequisiteCourseNestedInput
+  prices?: Prisma.CoursePriceUncheckedUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseCreateManyTutorInput = {
@@ -961,6 +2203,7 @@ export type CourseCreateManyTutorInput = {
   title: string
   slug: string
   shortDescription?: string | null
+  description?: string | null
   thumbnail?: string | null
   level?: string
   language?: string
@@ -969,6 +2212,9 @@ export type CourseCreateManyTutorInput = {
   price?: number
   isFree?: boolean
   isPublished?: boolean
+  status?: $Enums.CourseStatus
+  archivedAt?: Date | string | null
+  categoryId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -978,6 +2224,7 @@ export type CourseUpdateWithoutTutorInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   shortDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   thumbnail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   level?: Prisma.StringFieldUpdateOperationsInput | string
   language?: Prisma.StringFieldUpdateOperationsInput | string
@@ -986,10 +2233,19 @@ export type CourseUpdateWithoutTutorInput = {
   price?: Prisma.IntFieldUpdateOperationsInput | number
   isFree?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumCourseStatusFieldUpdateOperationsInput | $Enums.CourseStatus
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  category?: Prisma.CourseCategoryUpdateOneWithoutCoursesNestedInput
   sections?: Prisma.CourseSectionUpdateManyWithoutCourseNestedInput
   enrollments?: Prisma.EnrollmentUpdateManyWithoutCourseNestedInput
+  versions?: Prisma.CourseVersionUpdateManyWithoutCourseNestedInput
+  instructors?: Prisma.CourseInstructorUpdateManyWithoutCourseNestedInput
+  tagAssignments?: Prisma.CourseTagAssignmentUpdateManyWithoutCourseNestedInput
+  prerequisites?: Prisma.CoursePrerequisiteUpdateManyWithoutCourseNestedInput
+  prerequisiteOf?: Prisma.CoursePrerequisiteUpdateManyWithoutPrerequisiteCourseNestedInput
+  prices?: Prisma.CoursePriceUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseUncheckedUpdateWithoutTutorInput = {
@@ -997,6 +2253,7 @@ export type CourseUncheckedUpdateWithoutTutorInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   shortDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   thumbnail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   level?: Prisma.StringFieldUpdateOperationsInput | string
   language?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1005,10 +2262,19 @@ export type CourseUncheckedUpdateWithoutTutorInput = {
   price?: Prisma.IntFieldUpdateOperationsInput | number
   isFree?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumCourseStatusFieldUpdateOperationsInput | $Enums.CourseStatus
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sections?: Prisma.CourseSectionUncheckedUpdateManyWithoutCourseNestedInput
   enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCourseNestedInput
+  versions?: Prisma.CourseVersionUncheckedUpdateManyWithoutCourseNestedInput
+  instructors?: Prisma.CourseInstructorUncheckedUpdateManyWithoutCourseNestedInput
+  tagAssignments?: Prisma.CourseTagAssignmentUncheckedUpdateManyWithoutCourseNestedInput
+  prerequisites?: Prisma.CoursePrerequisiteUncheckedUpdateManyWithoutCourseNestedInput
+  prerequisiteOf?: Prisma.CoursePrerequisiteUncheckedUpdateManyWithoutPrerequisiteCourseNestedInput
+  prices?: Prisma.CoursePriceUncheckedUpdateManyWithoutCourseNestedInput
 }
 
 export type CourseUncheckedUpdateManyWithoutTutorInput = {
@@ -1016,6 +2282,7 @@ export type CourseUncheckedUpdateManyWithoutTutorInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   shortDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   thumbnail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   level?: Prisma.StringFieldUpdateOperationsInput | string
   language?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1024,6 +2291,109 @@ export type CourseUncheckedUpdateManyWithoutTutorInput = {
   price?: Prisma.IntFieldUpdateOperationsInput | number
   isFree?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumCourseStatusFieldUpdateOperationsInput | $Enums.CourseStatus
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type CourseCreateManyCategoryInput = {
+  id?: string
+  title: string
+  slug: string
+  shortDescription?: string | null
+  description?: string | null
+  thumbnail?: string | null
+  level?: string
+  language?: string
+  estimatedHours?: number | null
+  highlights?: Prisma.CourseCreatehighlightsInput | string[]
+  price?: number
+  isFree?: boolean
+  isPublished?: boolean
+  status?: $Enums.CourseStatus
+  archivedAt?: Date | string | null
+  tutorId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type CourseUpdateWithoutCategoryInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  shortDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  thumbnail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  level?: Prisma.StringFieldUpdateOperationsInput | string
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  estimatedHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  highlights?: Prisma.CourseUpdatehighlightsInput | string[]
+  price?: Prisma.IntFieldUpdateOperationsInput | number
+  isFree?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumCourseStatusFieldUpdateOperationsInput | $Enums.CourseStatus
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tutor?: Prisma.TutorUpdateOneWithoutCoursesNestedInput
+  sections?: Prisma.CourseSectionUpdateManyWithoutCourseNestedInput
+  enrollments?: Prisma.EnrollmentUpdateManyWithoutCourseNestedInput
+  versions?: Prisma.CourseVersionUpdateManyWithoutCourseNestedInput
+  instructors?: Prisma.CourseInstructorUpdateManyWithoutCourseNestedInput
+  tagAssignments?: Prisma.CourseTagAssignmentUpdateManyWithoutCourseNestedInput
+  prerequisites?: Prisma.CoursePrerequisiteUpdateManyWithoutCourseNestedInput
+  prerequisiteOf?: Prisma.CoursePrerequisiteUpdateManyWithoutPrerequisiteCourseNestedInput
+  prices?: Prisma.CoursePriceUpdateManyWithoutCourseNestedInput
+}
+
+export type CourseUncheckedUpdateWithoutCategoryInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  shortDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  thumbnail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  level?: Prisma.StringFieldUpdateOperationsInput | string
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  estimatedHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  highlights?: Prisma.CourseUpdatehighlightsInput | string[]
+  price?: Prisma.IntFieldUpdateOperationsInput | number
+  isFree?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumCourseStatusFieldUpdateOperationsInput | $Enums.CourseStatus
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tutorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sections?: Prisma.CourseSectionUncheckedUpdateManyWithoutCourseNestedInput
+  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCourseNestedInput
+  versions?: Prisma.CourseVersionUncheckedUpdateManyWithoutCourseNestedInput
+  instructors?: Prisma.CourseInstructorUncheckedUpdateManyWithoutCourseNestedInput
+  tagAssignments?: Prisma.CourseTagAssignmentUncheckedUpdateManyWithoutCourseNestedInput
+  prerequisites?: Prisma.CoursePrerequisiteUncheckedUpdateManyWithoutCourseNestedInput
+  prerequisiteOf?: Prisma.CoursePrerequisiteUncheckedUpdateManyWithoutPrerequisiteCourseNestedInput
+  prices?: Prisma.CoursePriceUncheckedUpdateManyWithoutCourseNestedInput
+}
+
+export type CourseUncheckedUpdateManyWithoutCategoryInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  shortDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  thumbnail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  level?: Prisma.StringFieldUpdateOperationsInput | string
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  estimatedHours?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  highlights?: Prisma.CourseUpdatehighlightsInput | string[]
+  price?: Prisma.IntFieldUpdateOperationsInput | number
+  isFree?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumCourseStatusFieldUpdateOperationsInput | $Enums.CourseStatus
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tutorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1036,11 +2406,23 @@ export type CourseUncheckedUpdateManyWithoutTutorInput = {
 export type CourseCountOutputType = {
   sections: number
   enrollments: number
+  versions: number
+  instructors: number
+  tagAssignments: number
+  prerequisites: number
+  prerequisiteOf: number
+  prices: number
 }
 
 export type CourseCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   sections?: boolean | CourseCountOutputTypeCountSectionsArgs
   enrollments?: boolean | CourseCountOutputTypeCountEnrollmentsArgs
+  versions?: boolean | CourseCountOutputTypeCountVersionsArgs
+  instructors?: boolean | CourseCountOutputTypeCountInstructorsArgs
+  tagAssignments?: boolean | CourseCountOutputTypeCountTagAssignmentsArgs
+  prerequisites?: boolean | CourseCountOutputTypeCountPrerequisitesArgs
+  prerequisiteOf?: boolean | CourseCountOutputTypeCountPrerequisiteOfArgs
+  prices?: boolean | CourseCountOutputTypeCountPricesArgs
 }
 
 /**
@@ -1067,12 +2449,55 @@ export type CourseCountOutputTypeCountEnrollmentsArgs<ExtArgs extends runtime.Ty
   where?: Prisma.EnrollmentWhereInput
 }
 
+/**
+ * CourseCountOutputType without action
+ */
+export type CourseCountOutputTypeCountVersionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CourseVersionWhereInput
+}
+
+/**
+ * CourseCountOutputType without action
+ */
+export type CourseCountOutputTypeCountInstructorsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CourseInstructorWhereInput
+}
+
+/**
+ * CourseCountOutputType without action
+ */
+export type CourseCountOutputTypeCountTagAssignmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CourseTagAssignmentWhereInput
+}
+
+/**
+ * CourseCountOutputType without action
+ */
+export type CourseCountOutputTypeCountPrerequisitesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CoursePrerequisiteWhereInput
+}
+
+/**
+ * CourseCountOutputType without action
+ */
+export type CourseCountOutputTypeCountPrerequisiteOfArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CoursePrerequisiteWhereInput
+}
+
+/**
+ * CourseCountOutputType without action
+ */
+export type CourseCountOutputTypeCountPricesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CoursePriceWhereInput
+}
+
 
 export type CourseSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   title?: boolean
   slug?: boolean
   shortDescription?: boolean
+  description?: boolean
   thumbnail?: boolean
   level?: boolean
   language?: boolean
@@ -1081,12 +2506,22 @@ export type CourseSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   price?: boolean
   isFree?: boolean
   isPublished?: boolean
+  status?: boolean
+  archivedAt?: boolean
+  categoryId?: boolean
   tutorId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  category?: boolean | Prisma.Course$categoryArgs<ExtArgs>
   tutor?: boolean | Prisma.Course$tutorArgs<ExtArgs>
   sections?: boolean | Prisma.Course$sectionsArgs<ExtArgs>
   enrollments?: boolean | Prisma.Course$enrollmentsArgs<ExtArgs>
+  versions?: boolean | Prisma.Course$versionsArgs<ExtArgs>
+  instructors?: boolean | Prisma.Course$instructorsArgs<ExtArgs>
+  tagAssignments?: boolean | Prisma.Course$tagAssignmentsArgs<ExtArgs>
+  prerequisites?: boolean | Prisma.Course$prerequisitesArgs<ExtArgs>
+  prerequisiteOf?: boolean | Prisma.Course$prerequisiteOfArgs<ExtArgs>
+  prices?: boolean | Prisma.Course$pricesArgs<ExtArgs>
   _count?: boolean | Prisma.CourseCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["course"]>
 
@@ -1095,6 +2530,7 @@ export type CourseSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   title?: boolean
   slug?: boolean
   shortDescription?: boolean
+  description?: boolean
   thumbnail?: boolean
   level?: boolean
   language?: boolean
@@ -1103,9 +2539,13 @@ export type CourseSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   price?: boolean
   isFree?: boolean
   isPublished?: boolean
+  status?: boolean
+  archivedAt?: boolean
+  categoryId?: boolean
   tutorId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  category?: boolean | Prisma.Course$categoryArgs<ExtArgs>
   tutor?: boolean | Prisma.Course$tutorArgs<ExtArgs>
 }, ExtArgs["result"]["course"]>
 
@@ -1114,6 +2554,7 @@ export type CourseSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   title?: boolean
   slug?: boolean
   shortDescription?: boolean
+  description?: boolean
   thumbnail?: boolean
   level?: boolean
   language?: boolean
@@ -1122,9 +2563,13 @@ export type CourseSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   price?: boolean
   isFree?: boolean
   isPublished?: boolean
+  status?: boolean
+  archivedAt?: boolean
+  categoryId?: boolean
   tutorId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  category?: boolean | Prisma.Course$categoryArgs<ExtArgs>
   tutor?: boolean | Prisma.Course$tutorArgs<ExtArgs>
 }, ExtArgs["result"]["course"]>
 
@@ -1133,6 +2578,7 @@ export type CourseSelectScalar = {
   title?: boolean
   slug?: boolean
   shortDescription?: boolean
+  description?: boolean
   thumbnail?: boolean
   level?: boolean
   language?: boolean
@@ -1141,37 +2587,57 @@ export type CourseSelectScalar = {
   price?: boolean
   isFree?: boolean
   isPublished?: boolean
+  status?: boolean
+  archivedAt?: boolean
+  categoryId?: boolean
   tutorId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type CourseOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "slug" | "shortDescription" | "thumbnail" | "level" | "language" | "estimatedHours" | "highlights" | "price" | "isFree" | "isPublished" | "tutorId" | "createdAt" | "updatedAt", ExtArgs["result"]["course"]>
+export type CourseOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "slug" | "shortDescription" | "description" | "thumbnail" | "level" | "language" | "estimatedHours" | "highlights" | "price" | "isFree" | "isPublished" | "status" | "archivedAt" | "categoryId" | "tutorId" | "createdAt" | "updatedAt", ExtArgs["result"]["course"]>
 export type CourseInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  category?: boolean | Prisma.Course$categoryArgs<ExtArgs>
   tutor?: boolean | Prisma.Course$tutorArgs<ExtArgs>
   sections?: boolean | Prisma.Course$sectionsArgs<ExtArgs>
   enrollments?: boolean | Prisma.Course$enrollmentsArgs<ExtArgs>
+  versions?: boolean | Prisma.Course$versionsArgs<ExtArgs>
+  instructors?: boolean | Prisma.Course$instructorsArgs<ExtArgs>
+  tagAssignments?: boolean | Prisma.Course$tagAssignmentsArgs<ExtArgs>
+  prerequisites?: boolean | Prisma.Course$prerequisitesArgs<ExtArgs>
+  prerequisiteOf?: boolean | Prisma.Course$prerequisiteOfArgs<ExtArgs>
+  prices?: boolean | Prisma.Course$pricesArgs<ExtArgs>
   _count?: boolean | Prisma.CourseCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type CourseIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  category?: boolean | Prisma.Course$categoryArgs<ExtArgs>
   tutor?: boolean | Prisma.Course$tutorArgs<ExtArgs>
 }
 export type CourseIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  category?: boolean | Prisma.Course$categoryArgs<ExtArgs>
   tutor?: boolean | Prisma.Course$tutorArgs<ExtArgs>
 }
 
 export type $CoursePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Course"
   objects: {
+    category: Prisma.$CourseCategoryPayload<ExtArgs> | null
     tutor: Prisma.$TutorPayload<ExtArgs> | null
     sections: Prisma.$CourseSectionPayload<ExtArgs>[]
     enrollments: Prisma.$EnrollmentPayload<ExtArgs>[]
+    versions: Prisma.$CourseVersionPayload<ExtArgs>[]
+    instructors: Prisma.$CourseInstructorPayload<ExtArgs>[]
+    tagAssignments: Prisma.$CourseTagAssignmentPayload<ExtArgs>[]
+    prerequisites: Prisma.$CoursePrerequisitePayload<ExtArgs>[]
+    prerequisiteOf: Prisma.$CoursePrerequisitePayload<ExtArgs>[]
+    prices: Prisma.$CoursePricePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     title: string
     slug: string
     shortDescription: string | null
+    description: string | null
     thumbnail: string | null
     level: string
     language: string
@@ -1180,6 +2646,9 @@ export type $CoursePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     price: number
     isFree: boolean
     isPublished: boolean
+    status: $Enums.CourseStatus
+    archivedAt: Date | null
+    categoryId: string | null
     tutorId: string | null
     createdAt: Date
     updatedAt: Date
@@ -1577,9 +3046,16 @@ readonly fields: CourseFieldRefs;
  */
 export interface Prisma__CourseClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  category<T extends Prisma.Course$categoryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Course$categoryArgs<ExtArgs>>): Prisma.Prisma__CourseCategoryClient<runtime.Types.Result.GetResult<Prisma.$CourseCategoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   tutor<T extends Prisma.Course$tutorArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Course$tutorArgs<ExtArgs>>): Prisma.Prisma__TutorClient<runtime.Types.Result.GetResult<Prisma.$TutorPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   sections<T extends Prisma.Course$sectionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Course$sectionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CourseSectionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   enrollments<T extends Prisma.Course$enrollmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Course$enrollmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EnrollmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  versions<T extends Prisma.Course$versionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Course$versionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CourseVersionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  instructors<T extends Prisma.Course$instructorsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Course$instructorsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CourseInstructorPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  tagAssignments<T extends Prisma.Course$tagAssignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Course$tagAssignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CourseTagAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  prerequisites<T extends Prisma.Course$prerequisitesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Course$prerequisitesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CoursePrerequisitePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  prerequisiteOf<T extends Prisma.Course$prerequisiteOfArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Course$prerequisiteOfArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CoursePrerequisitePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  prices<T extends Prisma.Course$pricesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Course$pricesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CoursePricePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1613,6 +3089,7 @@ export interface CourseFieldRefs {
   readonly title: Prisma.FieldRef<"Course", 'String'>
   readonly slug: Prisma.FieldRef<"Course", 'String'>
   readonly shortDescription: Prisma.FieldRef<"Course", 'String'>
+  readonly description: Prisma.FieldRef<"Course", 'String'>
   readonly thumbnail: Prisma.FieldRef<"Course", 'String'>
   readonly level: Prisma.FieldRef<"Course", 'String'>
   readonly language: Prisma.FieldRef<"Course", 'String'>
@@ -1621,6 +3098,9 @@ export interface CourseFieldRefs {
   readonly price: Prisma.FieldRef<"Course", 'Int'>
   readonly isFree: Prisma.FieldRef<"Course", 'Boolean'>
   readonly isPublished: Prisma.FieldRef<"Course", 'Boolean'>
+  readonly status: Prisma.FieldRef<"Course", 'CourseStatus'>
+  readonly archivedAt: Prisma.FieldRef<"Course", 'DateTime'>
+  readonly categoryId: Prisma.FieldRef<"Course", 'String'>
   readonly tutorId: Prisma.FieldRef<"Course", 'String'>
   readonly createdAt: Prisma.FieldRef<"Course", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Course", 'DateTime'>
@@ -2025,6 +3505,25 @@ export type CourseDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Intern
 }
 
 /**
+ * Course.category
+ */
+export type Course$categoryArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CourseCategory
+   */
+  select?: Prisma.CourseCategorySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CourseCategory
+   */
+  omit?: Prisma.CourseCategoryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CourseCategoryInclude<ExtArgs> | null
+  where?: Prisma.CourseCategoryWhereInput
+}
+
+/**
  * Course.tutor
  */
 export type Course$tutorArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2089,6 +3588,150 @@ export type Course$enrollmentsArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   distinct?: Prisma.EnrollmentScalarFieldEnum | Prisma.EnrollmentScalarFieldEnum[]
+}
+
+/**
+ * Course.versions
+ */
+export type Course$versionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CourseVersion
+   */
+  select?: Prisma.CourseVersionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CourseVersion
+   */
+  omit?: Prisma.CourseVersionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CourseVersionInclude<ExtArgs> | null
+  where?: Prisma.CourseVersionWhereInput
+  orderBy?: Prisma.CourseVersionOrderByWithRelationInput | Prisma.CourseVersionOrderByWithRelationInput[]
+  cursor?: Prisma.CourseVersionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CourseVersionScalarFieldEnum | Prisma.CourseVersionScalarFieldEnum[]
+}
+
+/**
+ * Course.instructors
+ */
+export type Course$instructorsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CourseInstructor
+   */
+  select?: Prisma.CourseInstructorSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CourseInstructor
+   */
+  omit?: Prisma.CourseInstructorOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CourseInstructorInclude<ExtArgs> | null
+  where?: Prisma.CourseInstructorWhereInput
+  orderBy?: Prisma.CourseInstructorOrderByWithRelationInput | Prisma.CourseInstructorOrderByWithRelationInput[]
+  cursor?: Prisma.CourseInstructorWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CourseInstructorScalarFieldEnum | Prisma.CourseInstructorScalarFieldEnum[]
+}
+
+/**
+ * Course.tagAssignments
+ */
+export type Course$tagAssignmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CourseTagAssignment
+   */
+  select?: Prisma.CourseTagAssignmentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CourseTagAssignment
+   */
+  omit?: Prisma.CourseTagAssignmentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CourseTagAssignmentInclude<ExtArgs> | null
+  where?: Prisma.CourseTagAssignmentWhereInput
+  orderBy?: Prisma.CourseTagAssignmentOrderByWithRelationInput | Prisma.CourseTagAssignmentOrderByWithRelationInput[]
+  cursor?: Prisma.CourseTagAssignmentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CourseTagAssignmentScalarFieldEnum | Prisma.CourseTagAssignmentScalarFieldEnum[]
+}
+
+/**
+ * Course.prerequisites
+ */
+export type Course$prerequisitesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CoursePrerequisite
+   */
+  select?: Prisma.CoursePrerequisiteSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CoursePrerequisite
+   */
+  omit?: Prisma.CoursePrerequisiteOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CoursePrerequisiteInclude<ExtArgs> | null
+  where?: Prisma.CoursePrerequisiteWhereInput
+  orderBy?: Prisma.CoursePrerequisiteOrderByWithRelationInput | Prisma.CoursePrerequisiteOrderByWithRelationInput[]
+  cursor?: Prisma.CoursePrerequisiteWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CoursePrerequisiteScalarFieldEnum | Prisma.CoursePrerequisiteScalarFieldEnum[]
+}
+
+/**
+ * Course.prerequisiteOf
+ */
+export type Course$prerequisiteOfArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CoursePrerequisite
+   */
+  select?: Prisma.CoursePrerequisiteSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CoursePrerequisite
+   */
+  omit?: Prisma.CoursePrerequisiteOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CoursePrerequisiteInclude<ExtArgs> | null
+  where?: Prisma.CoursePrerequisiteWhereInput
+  orderBy?: Prisma.CoursePrerequisiteOrderByWithRelationInput | Prisma.CoursePrerequisiteOrderByWithRelationInput[]
+  cursor?: Prisma.CoursePrerequisiteWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CoursePrerequisiteScalarFieldEnum | Prisma.CoursePrerequisiteScalarFieldEnum[]
+}
+
+/**
+ * Course.prices
+ */
+export type Course$pricesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CoursePrice
+   */
+  select?: Prisma.CoursePriceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CoursePrice
+   */
+  omit?: Prisma.CoursePriceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CoursePriceInclude<ExtArgs> | null
+  where?: Prisma.CoursePriceWhereInput
+  orderBy?: Prisma.CoursePriceOrderByWithRelationInput | Prisma.CoursePriceOrderByWithRelationInput[]
+  cursor?: Prisma.CoursePriceWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CoursePriceScalarFieldEnum | Prisma.CoursePriceScalarFieldEnum[]
 }
 
 /**

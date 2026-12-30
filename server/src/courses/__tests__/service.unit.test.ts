@@ -5,6 +5,8 @@ import { decodeCursor, DEFAULT_PAGE_SIZE } from "../../lib/pagination.js"
 
 const prismaMock = vi.hoisted(() => ({
   course: { findMany: vi.fn(), findFirst: vi.fn() },
+  // No active version by default: legacy courses keep serving all sections.
+  courseVersion: { findFirst: vi.fn().mockResolvedValue(null) },
 }))
 
 vi.mock("../../lib/prisma.js", () => ({ prisma: prismaMock }))
