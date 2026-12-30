@@ -251,6 +251,8 @@ export type CourseVersionWhereInput = {
   course?: Prisma.XOR<Prisma.CourseScalarRelationFilter, Prisma.CourseWhereInput>
   sections?: Prisma.CourseSectionListRelationFilter
   batches?: Prisma.CourseBatchListRelationFilter
+  quizzes?: Prisma.QuizListRelationFilter
+  assignments?: Prisma.AssignmentListRelationFilter
 }
 
 export type CourseVersionOrderByWithRelationInput = {
@@ -266,6 +268,8 @@ export type CourseVersionOrderByWithRelationInput = {
   course?: Prisma.CourseOrderByWithRelationInput
   sections?: Prisma.CourseSectionOrderByRelationAggregateInput
   batches?: Prisma.CourseBatchOrderByRelationAggregateInput
+  quizzes?: Prisma.QuizOrderByRelationAggregateInput
+  assignments?: Prisma.AssignmentOrderByRelationAggregateInput
 }
 
 export type CourseVersionWhereUniqueInput = Prisma.AtLeast<{
@@ -285,6 +289,8 @@ export type CourseVersionWhereUniqueInput = Prisma.AtLeast<{
   course?: Prisma.XOR<Prisma.CourseScalarRelationFilter, Prisma.CourseWhereInput>
   sections?: Prisma.CourseSectionListRelationFilter
   batches?: Prisma.CourseBatchListRelationFilter
+  quizzes?: Prisma.QuizListRelationFilter
+  assignments?: Prisma.AssignmentListRelationFilter
 }, "id" | "courseId_versionNumber">
 
 export type CourseVersionOrderByWithAggregationInput = {
@@ -331,6 +337,8 @@ export type CourseVersionCreateInput = {
   course: Prisma.CourseCreateNestedOneWithoutVersionsInput
   sections?: Prisma.CourseSectionCreateNestedManyWithoutCourseVersionInput
   batches?: Prisma.CourseBatchCreateNestedManyWithoutCourseVersionInput
+  quizzes?: Prisma.QuizCreateNestedManyWithoutCourseVersionInput
+  assignments?: Prisma.AssignmentCreateNestedManyWithoutCourseVersionInput
 }
 
 export type CourseVersionUncheckedCreateInput = {
@@ -345,6 +353,8 @@ export type CourseVersionUncheckedCreateInput = {
   updatedAt?: Date | string
   sections?: Prisma.CourseSectionUncheckedCreateNestedManyWithoutCourseVersionInput
   batches?: Prisma.CourseBatchUncheckedCreateNestedManyWithoutCourseVersionInput
+  quizzes?: Prisma.QuizUncheckedCreateNestedManyWithoutCourseVersionInput
+  assignments?: Prisma.AssignmentUncheckedCreateNestedManyWithoutCourseVersionInput
 }
 
 export type CourseVersionUpdateInput = {
@@ -359,6 +369,8 @@ export type CourseVersionUpdateInput = {
   course?: Prisma.CourseUpdateOneRequiredWithoutVersionsNestedInput
   sections?: Prisma.CourseSectionUpdateManyWithoutCourseVersionNestedInput
   batches?: Prisma.CourseBatchUpdateManyWithoutCourseVersionNestedInput
+  quizzes?: Prisma.QuizUpdateManyWithoutCourseVersionNestedInput
+  assignments?: Prisma.AssignmentUpdateManyWithoutCourseVersionNestedInput
 }
 
 export type CourseVersionUncheckedUpdateInput = {
@@ -373,6 +385,8 @@ export type CourseVersionUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sections?: Prisma.CourseSectionUncheckedUpdateManyWithoutCourseVersionNestedInput
   batches?: Prisma.CourseBatchUncheckedUpdateManyWithoutCourseVersionNestedInput
+  quizzes?: Prisma.QuizUncheckedUpdateManyWithoutCourseVersionNestedInput
+  assignments?: Prisma.AssignmentUncheckedUpdateManyWithoutCourseVersionNestedInput
 }
 
 export type CourseVersionCreateManyInput = {
@@ -555,6 +569,34 @@ export type CourseVersionUpdateOneRequiredWithoutBatchesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.CourseVersionUpdateToOneWithWhereWithoutBatchesInput, Prisma.CourseVersionUpdateWithoutBatchesInput>, Prisma.CourseVersionUncheckedUpdateWithoutBatchesInput>
 }
 
+export type CourseVersionCreateNestedOneWithoutQuizzesInput = {
+  create?: Prisma.XOR<Prisma.CourseVersionCreateWithoutQuizzesInput, Prisma.CourseVersionUncheckedCreateWithoutQuizzesInput>
+  connectOrCreate?: Prisma.CourseVersionCreateOrConnectWithoutQuizzesInput
+  connect?: Prisma.CourseVersionWhereUniqueInput
+}
+
+export type CourseVersionUpdateOneRequiredWithoutQuizzesNestedInput = {
+  create?: Prisma.XOR<Prisma.CourseVersionCreateWithoutQuizzesInput, Prisma.CourseVersionUncheckedCreateWithoutQuizzesInput>
+  connectOrCreate?: Prisma.CourseVersionCreateOrConnectWithoutQuizzesInput
+  upsert?: Prisma.CourseVersionUpsertWithoutQuizzesInput
+  connect?: Prisma.CourseVersionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CourseVersionUpdateToOneWithWhereWithoutQuizzesInput, Prisma.CourseVersionUpdateWithoutQuizzesInput>, Prisma.CourseVersionUncheckedUpdateWithoutQuizzesInput>
+}
+
+export type CourseVersionCreateNestedOneWithoutAssignmentsInput = {
+  create?: Prisma.XOR<Prisma.CourseVersionCreateWithoutAssignmentsInput, Prisma.CourseVersionUncheckedCreateWithoutAssignmentsInput>
+  connectOrCreate?: Prisma.CourseVersionCreateOrConnectWithoutAssignmentsInput
+  connect?: Prisma.CourseVersionWhereUniqueInput
+}
+
+export type CourseVersionUpdateOneRequiredWithoutAssignmentsNestedInput = {
+  create?: Prisma.XOR<Prisma.CourseVersionCreateWithoutAssignmentsInput, Prisma.CourseVersionUncheckedCreateWithoutAssignmentsInput>
+  connectOrCreate?: Prisma.CourseVersionCreateOrConnectWithoutAssignmentsInput
+  upsert?: Prisma.CourseVersionUpsertWithoutAssignmentsInput
+  connect?: Prisma.CourseVersionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CourseVersionUpdateToOneWithWhereWithoutAssignmentsInput, Prisma.CourseVersionUpdateWithoutAssignmentsInput>, Prisma.CourseVersionUncheckedUpdateWithoutAssignmentsInput>
+}
+
 export type CourseVersionCreateWithoutCourseInput = {
   id?: string
   versionNumber: number
@@ -566,6 +608,8 @@ export type CourseVersionCreateWithoutCourseInput = {
   updatedAt?: Date | string
   sections?: Prisma.CourseSectionCreateNestedManyWithoutCourseVersionInput
   batches?: Prisma.CourseBatchCreateNestedManyWithoutCourseVersionInput
+  quizzes?: Prisma.QuizCreateNestedManyWithoutCourseVersionInput
+  assignments?: Prisma.AssignmentCreateNestedManyWithoutCourseVersionInput
 }
 
 export type CourseVersionUncheckedCreateWithoutCourseInput = {
@@ -579,6 +623,8 @@ export type CourseVersionUncheckedCreateWithoutCourseInput = {
   updatedAt?: Date | string
   sections?: Prisma.CourseSectionUncheckedCreateNestedManyWithoutCourseVersionInput
   batches?: Prisma.CourseBatchUncheckedCreateNestedManyWithoutCourseVersionInput
+  quizzes?: Prisma.QuizUncheckedCreateNestedManyWithoutCourseVersionInput
+  assignments?: Prisma.AssignmentUncheckedCreateNestedManyWithoutCourseVersionInput
 }
 
 export type CourseVersionCreateOrConnectWithoutCourseInput = {
@@ -633,6 +679,8 @@ export type CourseVersionCreateWithoutSectionsInput = {
   updatedAt?: Date | string
   course: Prisma.CourseCreateNestedOneWithoutVersionsInput
   batches?: Prisma.CourseBatchCreateNestedManyWithoutCourseVersionInput
+  quizzes?: Prisma.QuizCreateNestedManyWithoutCourseVersionInput
+  assignments?: Prisma.AssignmentCreateNestedManyWithoutCourseVersionInput
 }
 
 export type CourseVersionUncheckedCreateWithoutSectionsInput = {
@@ -646,6 +694,8 @@ export type CourseVersionUncheckedCreateWithoutSectionsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   batches?: Prisma.CourseBatchUncheckedCreateNestedManyWithoutCourseVersionInput
+  quizzes?: Prisma.QuizUncheckedCreateNestedManyWithoutCourseVersionInput
+  assignments?: Prisma.AssignmentUncheckedCreateNestedManyWithoutCourseVersionInput
 }
 
 export type CourseVersionCreateOrConnectWithoutSectionsInput = {
@@ -675,6 +725,8 @@ export type CourseVersionUpdateWithoutSectionsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   course?: Prisma.CourseUpdateOneRequiredWithoutVersionsNestedInput
   batches?: Prisma.CourseBatchUpdateManyWithoutCourseVersionNestedInput
+  quizzes?: Prisma.QuizUpdateManyWithoutCourseVersionNestedInput
+  assignments?: Prisma.AssignmentUpdateManyWithoutCourseVersionNestedInput
 }
 
 export type CourseVersionUncheckedUpdateWithoutSectionsInput = {
@@ -688,6 +740,8 @@ export type CourseVersionUncheckedUpdateWithoutSectionsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   batches?: Prisma.CourseBatchUncheckedUpdateManyWithoutCourseVersionNestedInput
+  quizzes?: Prisma.QuizUncheckedUpdateManyWithoutCourseVersionNestedInput
+  assignments?: Prisma.AssignmentUncheckedUpdateManyWithoutCourseVersionNestedInput
 }
 
 export type CourseVersionCreateWithoutBatchesInput = {
@@ -701,6 +755,8 @@ export type CourseVersionCreateWithoutBatchesInput = {
   updatedAt?: Date | string
   course: Prisma.CourseCreateNestedOneWithoutVersionsInput
   sections?: Prisma.CourseSectionCreateNestedManyWithoutCourseVersionInput
+  quizzes?: Prisma.QuizCreateNestedManyWithoutCourseVersionInput
+  assignments?: Prisma.AssignmentCreateNestedManyWithoutCourseVersionInput
 }
 
 export type CourseVersionUncheckedCreateWithoutBatchesInput = {
@@ -714,6 +770,8 @@ export type CourseVersionUncheckedCreateWithoutBatchesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   sections?: Prisma.CourseSectionUncheckedCreateNestedManyWithoutCourseVersionInput
+  quizzes?: Prisma.QuizUncheckedCreateNestedManyWithoutCourseVersionInput
+  assignments?: Prisma.AssignmentUncheckedCreateNestedManyWithoutCourseVersionInput
 }
 
 export type CourseVersionCreateOrConnectWithoutBatchesInput = {
@@ -743,6 +801,8 @@ export type CourseVersionUpdateWithoutBatchesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   course?: Prisma.CourseUpdateOneRequiredWithoutVersionsNestedInput
   sections?: Prisma.CourseSectionUpdateManyWithoutCourseVersionNestedInput
+  quizzes?: Prisma.QuizUpdateManyWithoutCourseVersionNestedInput
+  assignments?: Prisma.AssignmentUpdateManyWithoutCourseVersionNestedInput
 }
 
 export type CourseVersionUncheckedUpdateWithoutBatchesInput = {
@@ -756,6 +816,160 @@ export type CourseVersionUncheckedUpdateWithoutBatchesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sections?: Prisma.CourseSectionUncheckedUpdateManyWithoutCourseVersionNestedInput
+  quizzes?: Prisma.QuizUncheckedUpdateManyWithoutCourseVersionNestedInput
+  assignments?: Prisma.AssignmentUncheckedUpdateManyWithoutCourseVersionNestedInput
+}
+
+export type CourseVersionCreateWithoutQuizzesInput = {
+  id?: string
+  versionNumber: number
+  titleSnapshot: string
+  descriptionSnapshot?: string | null
+  status?: $Enums.CourseVersionStatus
+  publishedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  course: Prisma.CourseCreateNestedOneWithoutVersionsInput
+  sections?: Prisma.CourseSectionCreateNestedManyWithoutCourseVersionInput
+  batches?: Prisma.CourseBatchCreateNestedManyWithoutCourseVersionInput
+  assignments?: Prisma.AssignmentCreateNestedManyWithoutCourseVersionInput
+}
+
+export type CourseVersionUncheckedCreateWithoutQuizzesInput = {
+  id?: string
+  courseId: string
+  versionNumber: number
+  titleSnapshot: string
+  descriptionSnapshot?: string | null
+  status?: $Enums.CourseVersionStatus
+  publishedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sections?: Prisma.CourseSectionUncheckedCreateNestedManyWithoutCourseVersionInput
+  batches?: Prisma.CourseBatchUncheckedCreateNestedManyWithoutCourseVersionInput
+  assignments?: Prisma.AssignmentUncheckedCreateNestedManyWithoutCourseVersionInput
+}
+
+export type CourseVersionCreateOrConnectWithoutQuizzesInput = {
+  where: Prisma.CourseVersionWhereUniqueInput
+  create: Prisma.XOR<Prisma.CourseVersionCreateWithoutQuizzesInput, Prisma.CourseVersionUncheckedCreateWithoutQuizzesInput>
+}
+
+export type CourseVersionUpsertWithoutQuizzesInput = {
+  update: Prisma.XOR<Prisma.CourseVersionUpdateWithoutQuizzesInput, Prisma.CourseVersionUncheckedUpdateWithoutQuizzesInput>
+  create: Prisma.XOR<Prisma.CourseVersionCreateWithoutQuizzesInput, Prisma.CourseVersionUncheckedCreateWithoutQuizzesInput>
+  where?: Prisma.CourseVersionWhereInput
+}
+
+export type CourseVersionUpdateToOneWithWhereWithoutQuizzesInput = {
+  where?: Prisma.CourseVersionWhereInput
+  data: Prisma.XOR<Prisma.CourseVersionUpdateWithoutQuizzesInput, Prisma.CourseVersionUncheckedUpdateWithoutQuizzesInput>
+}
+
+export type CourseVersionUpdateWithoutQuizzesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  versionNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  titleSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  descriptionSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumCourseVersionStatusFieldUpdateOperationsInput | $Enums.CourseVersionStatus
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  course?: Prisma.CourseUpdateOneRequiredWithoutVersionsNestedInput
+  sections?: Prisma.CourseSectionUpdateManyWithoutCourseVersionNestedInput
+  batches?: Prisma.CourseBatchUpdateManyWithoutCourseVersionNestedInput
+  assignments?: Prisma.AssignmentUpdateManyWithoutCourseVersionNestedInput
+}
+
+export type CourseVersionUncheckedUpdateWithoutQuizzesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  courseId?: Prisma.StringFieldUpdateOperationsInput | string
+  versionNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  titleSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  descriptionSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumCourseVersionStatusFieldUpdateOperationsInput | $Enums.CourseVersionStatus
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sections?: Prisma.CourseSectionUncheckedUpdateManyWithoutCourseVersionNestedInput
+  batches?: Prisma.CourseBatchUncheckedUpdateManyWithoutCourseVersionNestedInput
+  assignments?: Prisma.AssignmentUncheckedUpdateManyWithoutCourseVersionNestedInput
+}
+
+export type CourseVersionCreateWithoutAssignmentsInput = {
+  id?: string
+  versionNumber: number
+  titleSnapshot: string
+  descriptionSnapshot?: string | null
+  status?: $Enums.CourseVersionStatus
+  publishedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  course: Prisma.CourseCreateNestedOneWithoutVersionsInput
+  sections?: Prisma.CourseSectionCreateNestedManyWithoutCourseVersionInput
+  batches?: Prisma.CourseBatchCreateNestedManyWithoutCourseVersionInput
+  quizzes?: Prisma.QuizCreateNestedManyWithoutCourseVersionInput
+}
+
+export type CourseVersionUncheckedCreateWithoutAssignmentsInput = {
+  id?: string
+  courseId: string
+  versionNumber: number
+  titleSnapshot: string
+  descriptionSnapshot?: string | null
+  status?: $Enums.CourseVersionStatus
+  publishedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sections?: Prisma.CourseSectionUncheckedCreateNestedManyWithoutCourseVersionInput
+  batches?: Prisma.CourseBatchUncheckedCreateNestedManyWithoutCourseVersionInput
+  quizzes?: Prisma.QuizUncheckedCreateNestedManyWithoutCourseVersionInput
+}
+
+export type CourseVersionCreateOrConnectWithoutAssignmentsInput = {
+  where: Prisma.CourseVersionWhereUniqueInput
+  create: Prisma.XOR<Prisma.CourseVersionCreateWithoutAssignmentsInput, Prisma.CourseVersionUncheckedCreateWithoutAssignmentsInput>
+}
+
+export type CourseVersionUpsertWithoutAssignmentsInput = {
+  update: Prisma.XOR<Prisma.CourseVersionUpdateWithoutAssignmentsInput, Prisma.CourseVersionUncheckedUpdateWithoutAssignmentsInput>
+  create: Prisma.XOR<Prisma.CourseVersionCreateWithoutAssignmentsInput, Prisma.CourseVersionUncheckedCreateWithoutAssignmentsInput>
+  where?: Prisma.CourseVersionWhereInput
+}
+
+export type CourseVersionUpdateToOneWithWhereWithoutAssignmentsInput = {
+  where?: Prisma.CourseVersionWhereInput
+  data: Prisma.XOR<Prisma.CourseVersionUpdateWithoutAssignmentsInput, Prisma.CourseVersionUncheckedUpdateWithoutAssignmentsInput>
+}
+
+export type CourseVersionUpdateWithoutAssignmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  versionNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  titleSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  descriptionSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumCourseVersionStatusFieldUpdateOperationsInput | $Enums.CourseVersionStatus
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  course?: Prisma.CourseUpdateOneRequiredWithoutVersionsNestedInput
+  sections?: Prisma.CourseSectionUpdateManyWithoutCourseVersionNestedInput
+  batches?: Prisma.CourseBatchUpdateManyWithoutCourseVersionNestedInput
+  quizzes?: Prisma.QuizUpdateManyWithoutCourseVersionNestedInput
+}
+
+export type CourseVersionUncheckedUpdateWithoutAssignmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  courseId?: Prisma.StringFieldUpdateOperationsInput | string
+  versionNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  titleSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  descriptionSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumCourseVersionStatusFieldUpdateOperationsInput | $Enums.CourseVersionStatus
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sections?: Prisma.CourseSectionUncheckedUpdateManyWithoutCourseVersionNestedInput
+  batches?: Prisma.CourseBatchUncheckedUpdateManyWithoutCourseVersionNestedInput
+  quizzes?: Prisma.QuizUncheckedUpdateManyWithoutCourseVersionNestedInput
 }
 
 export type CourseVersionCreateManyCourseInput = {
@@ -780,6 +994,8 @@ export type CourseVersionUpdateWithoutCourseInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sections?: Prisma.CourseSectionUpdateManyWithoutCourseVersionNestedInput
   batches?: Prisma.CourseBatchUpdateManyWithoutCourseVersionNestedInput
+  quizzes?: Prisma.QuizUpdateManyWithoutCourseVersionNestedInput
+  assignments?: Prisma.AssignmentUpdateManyWithoutCourseVersionNestedInput
 }
 
 export type CourseVersionUncheckedUpdateWithoutCourseInput = {
@@ -793,6 +1009,8 @@ export type CourseVersionUncheckedUpdateWithoutCourseInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sections?: Prisma.CourseSectionUncheckedUpdateManyWithoutCourseVersionNestedInput
   batches?: Prisma.CourseBatchUncheckedUpdateManyWithoutCourseVersionNestedInput
+  quizzes?: Prisma.QuizUncheckedUpdateManyWithoutCourseVersionNestedInput
+  assignments?: Prisma.AssignmentUncheckedUpdateManyWithoutCourseVersionNestedInput
 }
 
 export type CourseVersionUncheckedUpdateManyWithoutCourseInput = {
@@ -814,11 +1032,15 @@ export type CourseVersionUncheckedUpdateManyWithoutCourseInput = {
 export type CourseVersionCountOutputType = {
   sections: number
   batches: number
+  quizzes: number
+  assignments: number
 }
 
 export type CourseVersionCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   sections?: boolean | CourseVersionCountOutputTypeCountSectionsArgs
   batches?: boolean | CourseVersionCountOutputTypeCountBatchesArgs
+  quizzes?: boolean | CourseVersionCountOutputTypeCountQuizzesArgs
+  assignments?: boolean | CourseVersionCountOutputTypeCountAssignmentsArgs
 }
 
 /**
@@ -845,6 +1067,20 @@ export type CourseVersionCountOutputTypeCountBatchesArgs<ExtArgs extends runtime
   where?: Prisma.CourseBatchWhereInput
 }
 
+/**
+ * CourseVersionCountOutputType without action
+ */
+export type CourseVersionCountOutputTypeCountQuizzesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.QuizWhereInput
+}
+
+/**
+ * CourseVersionCountOutputType without action
+ */
+export type CourseVersionCountOutputTypeCountAssignmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AssignmentWhereInput
+}
+
 
 export type CourseVersionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -859,6 +1095,8 @@ export type CourseVersionSelect<ExtArgs extends runtime.Types.Extensions.Interna
   course?: boolean | Prisma.CourseDefaultArgs<ExtArgs>
   sections?: boolean | Prisma.CourseVersion$sectionsArgs<ExtArgs>
   batches?: boolean | Prisma.CourseVersion$batchesArgs<ExtArgs>
+  quizzes?: boolean | Prisma.CourseVersion$quizzesArgs<ExtArgs>
+  assignments?: boolean | Prisma.CourseVersion$assignmentsArgs<ExtArgs>
   _count?: boolean | Prisma.CourseVersionCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["courseVersion"]>
 
@@ -905,6 +1143,8 @@ export type CourseVersionInclude<ExtArgs extends runtime.Types.Extensions.Intern
   course?: boolean | Prisma.CourseDefaultArgs<ExtArgs>
   sections?: boolean | Prisma.CourseVersion$sectionsArgs<ExtArgs>
   batches?: boolean | Prisma.CourseVersion$batchesArgs<ExtArgs>
+  quizzes?: boolean | Prisma.CourseVersion$quizzesArgs<ExtArgs>
+  assignments?: boolean | Prisma.CourseVersion$assignmentsArgs<ExtArgs>
   _count?: boolean | Prisma.CourseVersionCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type CourseVersionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -920,6 +1160,8 @@ export type $CourseVersionPayload<ExtArgs extends runtime.Types.Extensions.Inter
     course: Prisma.$CoursePayload<ExtArgs>
     sections: Prisma.$CourseSectionPayload<ExtArgs>[]
     batches: Prisma.$CourseBatchPayload<ExtArgs>[]
+    quizzes: Prisma.$QuizPayload<ExtArgs>[]
+    assignments: Prisma.$AssignmentPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1328,6 +1570,8 @@ export interface Prisma__CourseVersionClient<T, Null = never, ExtArgs extends ru
   course<T extends Prisma.CourseDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CourseDefaultArgs<ExtArgs>>): Prisma.Prisma__CourseClient<runtime.Types.Result.GetResult<Prisma.$CoursePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   sections<T extends Prisma.CourseVersion$sectionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CourseVersion$sectionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CourseSectionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   batches<T extends Prisma.CourseVersion$batchesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CourseVersion$batchesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CourseBatchPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  quizzes<T extends Prisma.CourseVersion$quizzesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CourseVersion$quizzesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QuizPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  assignments<T extends Prisma.CourseVersion$assignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CourseVersion$assignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1812,6 +2056,54 @@ export type CourseVersion$batchesArgs<ExtArgs extends runtime.Types.Extensions.I
   take?: number
   skip?: number
   distinct?: Prisma.CourseBatchScalarFieldEnum | Prisma.CourseBatchScalarFieldEnum[]
+}
+
+/**
+ * CourseVersion.quizzes
+ */
+export type CourseVersion$quizzesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Quiz
+   */
+  select?: Prisma.QuizSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Quiz
+   */
+  omit?: Prisma.QuizOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.QuizInclude<ExtArgs> | null
+  where?: Prisma.QuizWhereInput
+  orderBy?: Prisma.QuizOrderByWithRelationInput | Prisma.QuizOrderByWithRelationInput[]
+  cursor?: Prisma.QuizWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.QuizScalarFieldEnum | Prisma.QuizScalarFieldEnum[]
+}
+
+/**
+ * CourseVersion.assignments
+ */
+export type CourseVersion$assignmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Assignment
+   */
+  select?: Prisma.AssignmentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Assignment
+   */
+  omit?: Prisma.AssignmentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AssignmentInclude<ExtArgs> | null
+  where?: Prisma.AssignmentWhereInput
+  orderBy?: Prisma.AssignmentOrderByWithRelationInput | Prisma.AssignmentOrderByWithRelationInput[]
+  cursor?: Prisma.AssignmentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AssignmentScalarFieldEnum | Prisma.AssignmentScalarFieldEnum[]
 }
 
 /**

@@ -13,6 +13,7 @@ import { contactRouter } from "./contact/router.js"
 import { paymentsRouter } from "./payments/router.js"
 import { batchesRouter } from "./batches/router.js"
 import { learningRouter } from "./learning/router.js"
+import { assessmentsRouter } from "./assessments/router.js"
 import { imagesRouter } from "./images/router.js"
 import { cacheRouter } from "./cache/router.js"
 import { createCoursePageRouter } from "./seo/router.js"
@@ -110,6 +111,7 @@ export function createApp() {
   app.use("/api/payments", paymentsRouter)
   app.use("/api/batches", batchesRouter)
   app.use("/api/learning", learningRouter)
+  app.use("/api/assessments", assessmentsRouter)
   app.use("/api/images", imagesRouter)
   app.use("/api/cache", cacheRouter)
 

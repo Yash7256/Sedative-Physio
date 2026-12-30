@@ -159,3 +159,28 @@ export const LessonProgressStatus = {
 } as const
 
 export type LessonProgressStatus = (typeof LessonProgressStatus)[keyof typeof LessonProgressStatus]
+
+
+export const QuestionType = {
+  SINGLE_CHOICE: 'SINGLE_CHOICE',
+  MULTIPLE_CHOICE: 'MULTIPLE_CHOICE',
+  TRUE_FALSE: 'TRUE_FALSE'
+} as const
+
+export type QuestionType = (typeof QuestionType)[keyof typeof QuestionType]
+
+
+export const QuizAttemptStatus = {
+  IN_PROGRESS: 'IN_PROGRESS',
+  SUBMITTED: 'SUBMITTED'
+} as const
+
+export type QuizAttemptStatus = (typeof QuizAttemptStatus)[keyof typeof QuizAttemptStatus]
+
+
+export const SubmissionStatus = {
+  SUBMITTED: 'SUBMITTED',
+  REVIEWED: 'REVIEWED'
+} as const
+
+export type SubmissionStatus = (typeof SubmissionStatus)[keyof typeof SubmissionStatus]
