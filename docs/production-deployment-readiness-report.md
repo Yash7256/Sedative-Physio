@@ -133,6 +133,23 @@ modified/removed applied files are tolerated by Prisma 7 (empirically
 verified above). **This procedure must not be executed until Phases 2–4
 pass with operator authorization.**
 
+## Phase 2 — backup authorization record (2026-12-31)
+
+Operator authorization received for **Option A only**: create a Prisma
+Cloud snapshot of the production PostgreSQL database
+(`db.prisma.io:5432`, database `postgres`), named
+`pre-lms-2e5876c5-<timestamp>`, retention ≥30 days and until
+post-release verification completes; then restore it into a separate
+scratch database in the same project and verify restorability.
+Explicitly **not** authorized by this grant: running migrations,
+modifying production data, `migrate resolve`, or releasing the
+application. Execution is by the operator in the Prisma Cloud console
+(no credentialed access exists from the agent session, and none may be
+shared through chat). Status: **pending operator execution** — snapshot
+identifier, creation timestamp and restore-test outcome to be recorded
+here when reported back. Phases 3–8 remain gated on explicit,
+separate authorizations.
+
 ## Blockers for Phases 2–8
 
 - **Phase 2 (backup)**: production database identity, provider backup
