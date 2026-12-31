@@ -1,13 +1,17 @@
 import "dotenv/config";
-import { defineConfig, env } from "prisma/config";
+import {
+  defineConfig as orm,
+  postgres17,
+  postgresDriver,
+  prisma7Schema,
+} from "@prisma/orm-postgres/config";
+import { definePrismaConfig } from "prisma/config";
 
-export default defineConfig({
-  schema: "prisma/schema.prisma",
-  migrations: {
-    path: "prisma/migrations",
-    seed: "tsx prisma/seeds/seed.ts",
-  },
-  datasource: {
-    url: env("DATABASE_URL"),
-  },
+export default definePrismaConfig({
+  orm: orm({
+    contract: prisma7Schema("prisma/schema.prisma", {
+      requiredCapabilities: [...postgres17, ...postgresDriver],
+    }),
+    output: "src/prisma",
+  }),
 });
