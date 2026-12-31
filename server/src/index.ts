@@ -3,6 +3,30 @@ import path from "node:path"
 import { readFile } from "node:fs"
 import express from "express"
 import { createApp } from "./app.js"
+import service from "../service.js"
+
+/**
+ * Values only the user has arrive through the service's input: module.mjs
+ * binds the platform variables, and the deploy carries the input document.
+ * The Clerk SDK reads its keys from the environment, so the input values are
+ * placed there before the app is built. Outside the service runtime — a
+ * plain `npm start` or the test harness — the read is refused and the
+ * shell/.env keeps supplying these as before.
+ */
+try {
+  const input = service.input()
+  if (input.clerkPublishableKey !== undefined) {
+    process.env.CLERK_PUBLISHABLE_KEY = input.clerkPublishableKey
+  }
+  if (input.clerkSecretKey !== undefined) {
+    process.env.CLERK_SECRET_KEY = input.clerkSecretKey.expose()
+  }
+  if (input.clerkWebhookSecret !== undefined) {
+    process.env.CLERK_WEBHOOK_SECRET = input.clerkWebhookSecret.expose()
+  }
+} catch {
+  // Not running as the service (local `npm start`, tests): .env supplies these.
+}
 
 const port = Number(process.env.PORT ?? 4000)
 const app = createApp()

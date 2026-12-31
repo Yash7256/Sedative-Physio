@@ -1,5 +1,7 @@
 import { compute } from "@prisma/composer-prisma-cloud"
 import nodeBuild from "@prisma/composer/node"
+import { type } from "arktype"
+import { field, secretString } from "@prisma/composer/arktype"
 import { dataContract, postgres } from "@prisma/composer-prisma-cloud/orm"
 import contractJson from "./src/prisma/contract.json" with { type: "json" }
 import type { Contract } from "./src/prisma/contract.js"
@@ -10,6 +12,20 @@ import type { Contract } from "./src/prisma/contract.js"
  * database resource (module.mjs) and this service's dependency on it.
  */
 export const appData = dataContract<Contract>(contractJson)
+
+/**
+ * Values only the user has. module.mjs declares each as a platform variable
+ * and binds its value here. Every field is optional: a variable left unset
+ * on the platform leaves the field out, and the app still starts (the
+ * Clerk-gated routes fail per request until the value is set, as they do
+ * without a local .env). No field may transform its input: a schema morph
+ * would copy a bound secret and lose its value.
+ */
+const input = type({
+  "clerkPublishableKey?": field(type("string")),
+  "clerkSecretKey?": secretString(),
+  "clerkWebhookSecret?": secretString(),
+})
 
 /**
  * The service declaration. The runtime entry imports this file to read its
@@ -24,6 +40,7 @@ export const appData = dataContract<Contract>(contractJson)
 const api = compute({
   name: "api",
   deps: { db: postgres(appData) },
+  input,
   build: nodeBuild({
     module: import.meta.url,
     dir: "./dist",
