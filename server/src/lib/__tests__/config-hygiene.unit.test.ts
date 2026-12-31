@@ -49,25 +49,4 @@ describe("configuration error hygiene", () => {
     expect(message).not.toMatch(/CLERK_|\.env/)
     expect(logged).toContain("CLERK_SECRET_KEY")
   })
-
-  it("returns a generic error when the Clerk webhook secret is missing", async () => {
-    vi.resetModules()
-    vi.stubEnv("CLERK_WEBHOOK_SECRET", "")
-    const log = vi.spyOn(console, "error").mockImplementation(() => undefined)
-    const { verifyClerkEvent } = await import("../../auth/services/webhook-verify.js")
-
-    let message = ""
-    try {
-      verifyClerkEvent("{}", {})
-    } catch (err) {
-      message = err instanceof Error ? err.message : String(err)
-    }
-    const logged = JSON.stringify(log.mock.calls)
-    log.mockRestore()
-    vi.unstubAllEnvs()
-
-    expect(message).toMatch(/temporarily unavailable/i)
-    expect(message).not.toMatch(/CLERK_|\.env/)
-    expect(logged).toContain("CLERK_WEBHOOK_SECRET")
-  })
 })

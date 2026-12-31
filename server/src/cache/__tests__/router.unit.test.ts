@@ -5,11 +5,6 @@ import { createCatalogCache, type CatalogName } from "../../lib/catalog-cache.js
 import { createFakeRedis } from "../../test/fake-redis.js"
 import { anonymous, asUser, fakeAuth, withServer, type FakeSession } from "../../test/harness.js"
 
-const recordAuditEventSafely = vi.hoisted(() => vi.fn())
-vi.mock("../../auth/services/audit.js", () => ({
-  recordAuditEventSafely: (...args: unknown[]) => recordAuditEventSafely(...args),
-}))
-
 import { createCacheRouter, purgeVercelCache } from "../router.js"
 
 type Purge = (catalogs: readonly CatalogName[]) => Promise<void>
@@ -91,13 +86,6 @@ describe("POST /cache/purge", () => {
       expect(cache.version("courses")).toBe(1)
       expect(cache.version("notes")).toBe(1)
       expect(cache.version("models")).toBe(0)
-      expect(recordAuditEventSafely).toHaveBeenCalledWith(
-        expect.objectContaining({
-          userId: null,
-          event: "cache_purged",
-          metadata: expect.objectContaining({ clerkUserId: "user_admin", catalogs: "courses,notes" }),
-        }),
-      )
     })
   })
 

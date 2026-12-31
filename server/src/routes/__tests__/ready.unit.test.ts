@@ -6,9 +6,7 @@ import { withServer } from "../../test/harness.js"
 const mocks = vi.hoisted(() => ({
   storageReady: true,
   storageReachable: true,
-  databaseReady: true,
   redisReady: true,
-  paymentsReady: true,
 }))
 vi.mock("../../notes/r2.js", () => ({
   r2Configured: () => mocks.storageReady,
@@ -19,19 +17,10 @@ vi.mock("../../lib/redis.js", () => ({
     get: () => mocks.redisReady ? Promise.resolve(null) : Promise.reject(new Error("redis down")),
   }),
 }))
-vi.mock("../../payments/service.js", () => ({
-  paymentsReachable: (env: NodeJS.ProcessEnv) => Promise.resolve(
-    Boolean(env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET) && mocks.paymentsReady,
-  ),
-}))
-vi.mock("../../lib/prisma.js", () => ({
-  prisma: { $queryRaw: () => mocks.databaseReady ? Promise.resolve([{ ok: 1 }]) : Promise.reject(new Error("db down")) },
-}))
 
 import { healthRouter, readinessReport } from "../health.js"
 
 const complete: Record<string, string> = {
-  DATABASE_URL: "postgres://db.internal/private",
   CLERK_SECRET_KEY: "secret-value",
   CLERK_WEBHOOK_SECRET: "webhook-secret-value",
   CLERK_PUBLISHABLE_KEY: "pk_test_ZXhhbXBsZSQ",
@@ -51,9 +40,7 @@ function app() {
 beforeEach(() => {
   mocks.storageReady = true
   mocks.storageReachable = true
-  mocks.databaseReady = true
   mocks.redisReady = true
-  mocks.paymentsReady = true
   for (const key of Object.keys(complete)) {
     originals.set(key, process.env[key])
     process.env[key] = complete[key]!
@@ -88,7 +75,6 @@ describe("health and readiness", () => {
       expect(JSON.parse(body)).toEqual({
         status: "ready",
         checks: {
-          database: true,
           clerk: true,
           clerkWebhook: true,
           redis: true,
@@ -97,7 +83,7 @@ describe("health and readiness", () => {
         },
       })
       for (const value of Object.values(complete)) expect(body).not.toContain(value)
-      expect(body).not.toMatch(/RAZORPAY|UPSTASH|CLERK|DATABASE_URL|R2_/)
+      expect(body).not.toMatch(/RAZORPAY|UPSTASH|CLERK|R2_/)
     })
   })
 
@@ -121,20 +107,20 @@ describe("health and readiness", () => {
     expect(report.status).toBe("unavailable")
   })
 
-  it("reports an unreachable database as unavailable", async () => {
-    mocks.databaseReady = false
+  it("reports an unreachable redis as unavailable", async () => {
+    mocks.redisReady = false
 
     await withServer(app(), async (base) => {
       const res = await fetch(`${base}/api/health/ready`)
       expect(res.status).toBe(503)
-      expect((await res.json() as { checks: { database: boolean } }).checks.database).toBe(false)
+      expect((await res.json() as { checks: { redis: boolean } }).checks.redis).toBe(false)
     })
   })
 
   it("does not report ready when configured dependencies cannot be reached", async () => {
     mocks.redisReady = false
     mocks.storageReachable = false
-    mocks.paymentsReady = false
+    delete process.env.RAZORPAY_KEY_SECRET
 
     await withServer(app(), async (base) => {
       const res = await fetch(`${base}/api/health/ready`)

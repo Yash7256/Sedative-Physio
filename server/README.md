@@ -10,154 +10,24 @@ Node.js + Express API server for Sedative Physio.
 - `npm run typecheck` — type-check without emitting
 - `npm run lint` — run oxlint
 - `npm run test` — run the vitest suite
-- `npm run db:seed` — seed base data (`db:seed:courses`, `db:seed:notes`, `db:seed:models`)
+- (Database layer removed 2026-12-31 — see note below; no seed commands.)
 
 ## Endpoints
 
 - `GET /api/health` — health check
-- `GET /api/auth/me` — the caller's identity and local profile. Requires a valid
-  Clerk session (cookie or `Authorization: Bearer <clerk session token>`).
-  Returns `{ "clerkUserId", "userId", "email", "fullName",
-  "collegeName", "emailVerified" }`. Creates the profile row from Clerk if it does
-  not exist yet (see *Just-in-time provisioning*), so `401` now means Clerk itself
-  no longer has the user — a deleted account — rather than "the webhook is late".
-- `PATCH /api/auth/me` — edits the caller's own profile. Accepts `fullName`
-  and/or `collegeName` as strings; an empty or whitespace-only value clears that
-  field. Email, phone, password and every other credential field are rejected —
-  they are Clerk's, and a write this API kept but Clerk did not would be undone
-  by the next webhook. `fullName` is written to Clerk *before* the local row, so
-  the failure mode is a name Clerk has that our row has not caught up with (the
-  webhook repairs it) rather than a local name the next `user.updated` silently
-  reverts. Returns the same shape as `GET`.
-- `GET /api/payments/my-orders` — the caller's own orders, newest first, as
-  `{ id, amount, currency, status, courseIds, createdAt }`. `amount` is in paise.
-  *Optional*-auth like `my-enrollments`: an anonymous caller gets `200 []` rather
-  than a `401`, so the same URL is safe to render in a shell that may not be
-  signed in. Order rows are scoped by the resolved local user id, never by a
-  client-supplied identifier.
-- `POST /api/auth/webhooks/clerk` — mirrors Clerk user state into the local
-  profile. Authenticates via the Svix signature, not a Clerk session.
-  Handles `user.created`, `user.updated` and `user.deleted`; unknown event
-  types are ignored. Always `200` for a correctly signed event, so Clerk does
-  not retry work that already succeeded.
+- `GET /api/health` — health check
+- `GET /api/health/ready` — readiness booleans (Clerk, webhook secret,
+  Redis, storage, payments-env presence)
+- `POST /api/contact` — contact form (SMTP)
+- `POST /api/analytics` — anonymous allowlisted telemetry (Redis-backed)
+- `GET /api/images` — allowlisted image proxy (SSRF-safe fetch)
+- `POST /api/cache/purge` — CDN cache purge (Clerk auth + admin allowlist)
 
-Everything else that looks like auth — sign-up, sign-in, sign-out, session
-refresh, password reset, email/phone verification, social login — is Clerk's
-and is exercised through the Clerk SDK. Those routes intentionally do not exist
-here; reimplementing them would mean two authorities disagreeing about who is
-signed in.
+Everything that looks like auth — sign-up, sign-in, session refresh,
+password reset, verification, social login — is Clerk's and exercised
+through the Clerk SDK. There is intentionally no local profile store
+anymore (database layer removed, see last section).
 
-### Just-in-time provisioning
-
-The webhook is the fast path, not a precondition. A Clerk webhook can only be
-delivered to a publicly reachable HTTPS URL, so a sign-in on a laptop has nowhere
-to send it — and until the row exists there is no name, role or college to show,
-which presents as a signed-in user with a blank account rather than as an error.
-
-So a verified session with no row creates one on the spot, by reading the user
-from Clerk's Backend API and running it through the same `syncProfileFromClerk`
-the webhook uses. Clerk is the source of truth, so this copies rather than
-invents, and it inherits the sync's rules: a pre-Clerk row with the same email is
-adopted rather than duplicated, an existing `fullName` is not overwritten, and a
-tombstoned row is never revived. It applies to `resolveLocalUserId` as well, so
-an order placed right after a first sign-in is still attributable.
-
-A Clerk outage propagates as a `5xx` rather than being flattened into the missing-
-user case, because a permanent `401` the user cannot act on is worse than a
-retryable error.
-
-What this cannot conjure is data Clerk never received. A Google sign-in yields an
-email, a name and an avatar, and that is the whole set — see *What OAuth
-actually gives us*.
-
-### What OAuth actually gives us
-
-For a Google sign-in, Clerk holds three things: **email** (verified), **name**
-(`firstName` + `lastName`) and **avatar** (`imageUrl`). The app mirrors the first
-two into `User`; the avatar is read live from Clerk and never stored, so a Google
-avatar change shows up without a sync.
-
-That is the whole set, and it is worth being blunt about why, because "fetch
-everything from Google automatically" is not on offer:
-
-- **Date of birth is not available.** Google exposes it only through
-  `userinfo.birthday`, which is a restricted scope limited to verified apps, and
-  Clerk neither requests nor surfaces it. There is no `birthday` on Clerk's user
-  resource to mirror from, and no column here to put it in. If the product needs
-  a date of birth it has to be a field the person fills in — which is also the
-  better privacy position, since a DOB is personal data that a sign-in button
-  should not quietly acquire.
-- **Only the primary email is mirrored.** Secondary addresses and phone numbers
-  stay in Clerk.
-- **Names are split on the last space** when written back to Clerk, which is
-  wrong for mononyms and for names that put the family name first. It is a
-  display string and is never parsed back apart.
-- **No gender, location or contacts.** Google does not return them, and Clerk does
-  not model them.
-
-`User.fullName` is also only ever *filled in*, never overwritten, by the sync —
-it is collected in this app, so letting a Clerk-side rename blank it out would
-destroy something the person typed deliberately. An explicit edit through
-`PATCH /api/auth/me` does overwrite it, because that is the user asking.
-
-### Who owns what
-
-| Concern | Owner |
-|---|---|
-| Credentials, sessions, OAuth, email/phone verification, rate limiting, lockout | Clerk |
-| `fullName`, `collegeName`, orders, enrollments, audit log | this API + Postgres |
-
-The two are joined by `User.clerkUserId`. A Clerk session proves *who is
-calling*; the local row supplies everything the app acts on. Profile data
-deliberately stays in Postgres rather than Clerk `publicMetadata`, so it remains
-queryable in SQL and portable if the auth provider ever changes.
-
-
-### Auth layout
-
-| Path | Owns |
-|---|---|
-| `constants.ts` | profile field caps, audit event names |
-| `types.ts` | `RequestContext` (provenance passed into services) |
-| `context.ts` | lifts ip/user-agent off the request |
-| `middleware/require-auth.ts` | 401 for anonymous callers |
-| `routes/me.ts` | `GET /me` |
-| `webhook.ts` | Clerk webhook receiver (raw body + signature) |
-| `services/webhook-verify.ts` | svix signature check, Clerk payload → mirror fields |
-| `services/profile-sync.ts` | create / relink / sync / anonymise the profile row |
-| `services/me.ts` | resolves the caller's profile |
-| `services/audit.ts` | single writer for `AuthAuditLog` |
-
-`clerkMiddleware()` is mounted globally in `app.ts` and attaches `req.auth`,
-but never rejects anonymous callers — `requireAuth` is where "optional" becomes
-"required", which is what lets `/api/payments` do optional auth off the same
-middleware. `GET /api/health` is mounted *before* it deliberately, so a
-misconfigured Clerk key cannot take the health check down with everything else.
-
-`@clerk/express` v2 attaches `req.auth` as a **function** and does not augment
-Express globally, so read it through `readAuth()` in `src/lib/clerk.ts` rather
-than assuming `req.auth.userId` exists.
-
-### Profile synchronisation
-
-`user.created` resolves in three steps, all idempotent because Clerk retries
-and can deliver out of order:
-
-1. A row already has this `clerkUserId` → sync it.
-2. Otherwise an **unlinked** row (`clerkUserId IS NULL`, not tombstoned) matches
-   the primary email → adopt it. This is the migration path for anyone who
-   registered before the Clerk cutover; their orders and enrollments are
-   already attached to that row.
-3. Otherwise create it.
-
-`fullName` is only ever filled in, never overwritten, because it is collected in
-this app's own post-sign-up step.
-
-`user.deleted` **anonymises** rather than deletes: `clerkUserId` is nulled and
-`deletedAt` stamped. A hard delete would fail outright, because `Order.userId`
-is `ON DELETE RESTRICT`, and where there are no orders it would succeed and
-silently drop enrollments, since `Enrollment.userId` is `ON DELETE CASCADE`.
-Neither is acceptable for a record of what someone paid for.
 
 ## Caching
 
@@ -210,113 +80,31 @@ depend on the upstream fetch.
 Environment variables are loaded from `.env` (see `.env.example`):
 
 - `PORT` — server port (default `4000`)
-- `DATABASE_URL` — Postgres connection string; required
 - `CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` — from the Clerk dashboard
-- `CLERK_WEBHOOK_SECRET` — per-endpoint signing secret, for
-  `POST /api/auth/webhooks/clerk`. Without it that endpoint fails loudly rather
-  than skipping verification
+- `CLERK_AUTHORIZED_PARTIES` — exact browser origins Clerk accepts sessions from
 - `CORS_ALLOWED_ORIGINS` — comma-separated origins allowed to send
   credentialed requests (Clerk's session cookies are HttpOnly and must be
   sent cross-origin)
-- `RAZORPAY_*`, `GITHUB_*`, `SMTP_*`, `CONTACT_EMAIL` — see `.env.example`
+- `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` — shared cache /
+  rate-limit store
+- `SMTP_*`, `CONTACT_EMAIL` — contact-form mail
 
-Point the Clerk webhook at `<your-api-host>/api/auth/webhooks/clerk`, and
-subscribe it to `user.created`, `user.updated` and `user.deleted`.
+There is no database connection string anymore: nothing in this server
+talks to a database, and Clerk webhook delivery is not consumed (no
+local profile store).
 
-### Webhook hardening
 
-The signature makes a delivery *authentic*; it says nothing about whether the
-payload is *well-formed*. Clerk's API still lets a caller put arbitrary strings
-in a name field, so `services/webhook-verify.ts` re-derives the payload field by
-field through `classifyClerkEvent` instead of trusting a cast.
+## Database layer removed (2026-12-31)
 
-That check is load-bearing, not defensive decoration. The payload used to be
-consumed as `VerifiedClerkEvent` on the strength of `JSON.parse(...) as`, and
-everything downstream assumed that held:
-
-- `data: null` made `event.data.id` throw, turning one malformed delivery into a
-  500 and an unbounded Clerk retry loop.
-- A `data` object **with no `id`** was worse than a crash. Profile sync and
-  anonymisation both look a user up by `clerkUserId`, and Prisma treats
-  `undefined` as "omit this filter" — so the query silently degraded into "the
-  first user in the table". A `user.deleted` event with a missing `id` would
-  have anonymised an arbitrary account. Nothing reaches the database without a
-  non-empty string id now.
-
-Mirrored values are capped on the way in (id 128, email 254, name 120, role 32,
-20 addresses) so a single delivery cannot write unbounded text into a `varchar`.
-`readRole` additionally requires a slug, because a role is compared against a
-literal in a future authorisation check and must not be able to arrive as
-arbitrary text. `FULL_NAME_MAX_LENGTH` already declared this intent; the webhook
-is what enforces it.
-
-Anything signed but unusable returns **200** with `{"ignored": "<reason>"}` and
-a `console.warn`, never a non-2xx. Retrying an authentic payload that cannot
-become valid can never succeed, so failing it would only provoke a redelivery
-storm — the same reasoning that already applies to unknown event types.
-
-### Webhook rate limiting
-
-`createDeliveryLimiters` allows 300 requests/minute/IP, mounted **ahead of**
-signature verification so an unauthenticated caller cannot make the server
-perform an HMAC check and a JSON parse per request. It is a flood guard, not an
-auth control — the signature is still the only thing that grants access.
-
-The ceiling is set far above any real delivery rate on purpose. Clerk retries on
-non-2xx and bursts on bulk changes and dashboard test events, so a limit tight
-enough to matter against an attacker would also 429 a legitimate burst, and each
-429 provokes more deliveries. 429 is retryable and Clerk backs off, so the limit
-clears itself. `trust proxy` is set to 1, so `req.ip` reflects the client rather
-than the load balancer.
-
-#### Why there are two limiters
-
-The per-IP limiter is only as trustworthy as `req.ip`, and `req.ip` comes from
-`X-Forwarded-For` via `app.set("trust proxy", 1)`. That is correct only while
-the edge **appends** to that header. An edge that forwards a client-supplied
-`X-Forwarded-For` verbatim lets a caller send a different value on every request,
-appear as a different IP each time, and never trip a per-IP limit at all.
-
-The deployment topology is not something the app can verify, so the per-IP
-limiter is treated as the fine-grained control and `globalCeiling` — keyed on a
-constant, which no request header can influence — is the backstop that bounds the
-damage either way. It sits at 3000/minute, deliberately loose: its only job is
-to make a flood finite, and that is still ~50x any plausible real delivery rate,
-so it is not a product limit in disguise.
-
-`validate: { trustProxy, xForwardedForHeader }` enables the library's own
-misconfiguration warnings, so a change that breaks the trust-proxy assumption is
-reported rather than silently weakening the control.
-
-Measured against the running app: a flood rotating `X-Forwarded-For` on every
-request is cut off at request #3001 by the ceiling, where the per-IP limiter
-alone would have let all of it through.
-
-## LMS endpoints (P1–P7)
-
-Full model map: `implmentation/LMS_DATABASE_ARCHITECTURE.md`. Migration
-rules: `implmentation/LMS_MIGRATION_POLICY.md`.
-
-- `GET /api/courses`, `GET /api/courses/:slug` — published catalogue
-  (active curriculum version's sections only); `GET /api/courses/:slug/curriculum`
-  — `{ courseId, activeVersionId, sections }`
-- `POST /api/payments/create-order` / `verify` / `webhook` — relational
-  commerce (OrderItems, Payment + Refund records, ledgered webhook);
-  `GET /api/payments/my-orders` (includes `items`), `/my-enrollments`
-- `GET /api/batches`, `GET /api/batches/:id`, `GET /api/batches/course/:courseId`
-  — public batches; `POST /api/batches/:id/register-included`,
-  `POST /api/batches/:id/checkout`, `GET /api/batches/mine` (auth);
-  `GET /api/batches/:id/sessions` (enrolled only, meeting links included);
-  `POST /api/batches/sessions/:sessionId/attendance` (instructor/admin)
-- `GET /api/learning/lessons/:lessonId/access|progress`,
-  `PUT /api/learning/lessons/:lessonId/progress`,
-  `GET /api/learning/courses/:courseId/progress`,
-  `GET /api/learning/assets/:assetId/download` (signed URL after access check),
-  `GET /api/learning/batches/:batchId/attendance/me`
-- `POST /api/assessments/quizzes` + questions/publish (admin);
-  `GET /api/assessments/quizzes/:quizId`, `POST …/attempts`,
-  `POST /api/assessments/attempts/:attemptId/submit` (server-graded),
-  `GET /api/assessments/attempts/:attemptId` (own result);
-  assignments + submissions + review under the same prefix
-- `GET /api/certificates/verify/:verificationId` (public, minimal fields);
-  `GET /api/certificates/mine`; admin issue/revoke under the same prefix
+The Prisma/PostgreSQL layer was removed end to end at the owner's
+direction (branch `chore/remove-db-layer`): schema, migrations, generated
+client, seeds, and every DB-backed service/route (courses, payments,
+batches, learning, assessments, certificates, models, notes,
+auth profile sync/webhooks) are deleted. What remains is the
+stateless surface: Clerk session verification (`auth/config.ts`,
+`auth/middleware/require-auth.ts`, `lib/clerk.ts`), health/readiness
+(Clerk, Redis, storage, payments-env presence), contact mail, anonymous
+analytics, the image proxy, and Redis-backed CDN cache purge.
+Persistence will be rebuilt from scratch in a follow-up design; until
+then, catalogue/payment/learning APIs return 404 by design. Historical
+LMS docs remain under `implmentation/` for reference.

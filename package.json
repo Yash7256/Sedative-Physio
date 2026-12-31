@@ -13,19 +13,13 @@
     "check:deploy": "node scripts/check-deploy-deps.mjs",
     "test:deps": "node --test scripts/__tests__/*.test.mjs",
     "dev": "concurrently \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
-    "install:all": "npm install && npm --prefix server install && npm --prefix client install",
-    "db:seed": "npm --prefix server run db:seed",
-    "db:seed:courses": "npm --prefix server run db:seed:courses",
-    "db:seed:notes": "npm --prefix server run db:seed:notes",
-    "db:seed:models": "npm --prefix server run db:seed:models"
+    "install:all": "npm install && npm --prefix server install && npm --prefix client install"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1177.0",
     "@aws-sdk/s3-request-presigner": "^3.1177.0",
     "@clerk/backend": "^3.31.1",
     "@clerk/express": "^2.1.98",
-    "@prisma/adapter-pg": "^7.10.1",
-    "@prisma/client": "^7.10.1",
     "@upstash/redis": "^1.41.0",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
@@ -35,24 +29,18 @@
     "helmet": "^8.1.0",
     "lru-cache": "^11.5.3",
     "nodemailer": "^10.6.1",
-    "pg": "^8.23.0",
-    "razorpay": "^2.9.8",
-    "sharp": "^0.35.4",
-    "svix": "^2.10.0"
+    "sharp": "^0.35.4"
   },
   "devDependencies": {
     "@types/cors": "^2.8.17",
     "@types/express": "^5.0.6",
     "@types/node": "^24.13.3",
     "@types/nodemailer": "^8.0.2",
-    "@types/pg": "^8.23.1",
     "@vercel/node": "^32.0.0",
     "concurrently": "^9.1.2",
-    "prisma": "^7.10.0",
     "typescript": "~6.0.2"
   },
   "overrides": {
-    "effect": "3.22.5",
-    "mysql2": "^3.27.0"
+    "effect": "3.22.5"
   }
 }

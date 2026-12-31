@@ -5,19 +5,9 @@ import cookieParser from "cookie-parser"
 import { clerkMiddleware } from "@clerk/express"
 
 import { analyticsRouter } from "./analytics/router.js"
-import { authRouter } from "./auth/router.js"
-import { notesPublicRouter } from "./notes/router.js"
-import { modelsRouter } from "./models/router.js"
-import { coursesRouter } from "./courses/router.js"
 import { contactRouter } from "./contact/router.js"
-import { paymentsRouter } from "./payments/router.js"
-import { batchesRouter } from "./batches/router.js"
-import { learningRouter } from "./learning/router.js"
-import { assessmentsRouter } from "./assessments/router.js"
-import { certificatesRouter } from "./certificates/router.js"
 import { imagesRouter } from "./images/router.js"
 import { cacheRouter } from "./cache/router.js"
-import { createCoursePageRouter } from "./seo/router.js"
 import { healthRouter } from "./routes/health.js"
 import {
   assertProductionConfig,
@@ -85,18 +75,9 @@ export function createApp() {
   // the same reason tells you nothing about whether the app is otherwise up.
   app.use("/api/health", healthRouter)
 
-  // Public catalog reads and note previews are anonymous by design and mounted
-  // before Clerk so an auth configuration change cannot gate them.
-  app.use("/api/courses", coursesRouter)
-  app.use("/api/models", modelsRouter)
-  app.use("/api/notes", notesPublicRouter)
   // Anonymous, allowlisted product telemetry. It stays ahead of Clerk and
   // never reads the session cookie.
   app.use("/api/analytics", analyticsRouter)
-
-  // Canonical public course URLs carry their metadata in the first HTML
-  // response; anonymous by design, so this stays ahead of Clerk as well.
-  app.use("/courses", createCoursePageRouter())
 
   // Clerk verifies the session token (header or `__session` cookie) and attaches
   // the result to `req.auth` on every request. It does not reject anonymous
@@ -107,13 +88,7 @@ export function createApp() {
     publishableKey: getClerkPublishableKey(),
   }))
 
-  app.use("/api/auth", authRouter)
   app.use("/api/contact", contactRouter)
-  app.use("/api/payments", paymentsRouter)
-  app.use("/api/batches", batchesRouter)
-  app.use("/api/learning", learningRouter)
-  app.use("/api/assessments", assessmentsRouter)
-  app.use("/api/certificates", certificatesRouter)
   app.use("/api/images", imagesRouter)
   app.use("/api/cache", cacheRouter)
 

@@ -4,10 +4,8 @@ import {
   getClerkPublishableKey,
   isPublishableKeyConfigured,
 } from "../auth/config.js"
-import { prisma } from "../lib/prisma.js"
 import { getRedisClient } from "../lib/redis.js"
 import { probeStorage } from "../notes/r2.js"
-import { paymentsReachable } from "../payments/service.js"
 
 export const healthRouter = Router()
 
@@ -19,7 +17,6 @@ healthRouter.get("/", (_req, res) => {
 export interface ReadinessReport {
   status: "ready" | "unavailable"
   checks: {
-    database: boolean
     clerk: boolean
     clerkWebhook: boolean
     redis: boolean
@@ -55,15 +52,7 @@ async function bounded<T>(work: Promise<T>, fallback: T): Promise<T> {
  * traffic here, not a place to publish connection strings or error messages.
  */
 export async function readinessReport(env: NodeJS.ProcessEnv = process.env): Promise<ReadinessReport> {
-  const [database, redis, storage, payments] = await Promise.all([
-    bounded(
-      Promise.resolve().then(async () => {
-        if (!env.DATABASE_URL) return false
-        await prisma.$queryRaw`SELECT 1`
-        return true
-      }),
-      false,
-    ),
+  const [redis, storage, payments] = await Promise.all([
     bounded(
       Promise.resolve().then(async () => {
         if (!env.UPSTASH_REDIS_REST_URL || !env.UPSTASH_REDIS_REST_TOKEN) return false
@@ -73,11 +62,13 @@ export async function readinessReport(env: NodeJS.ProcessEnv = process.env): Pro
       false,
     ),
     bounded(probeStorage(), false),
-    bounded(paymentsReachable(env), false),
+    // Payments configuration presence (the payments module itself was
+    // removed with the database layer; readiness only reports whether the
+    // gateway env vars are configured).
+    Promise.resolve(Boolean(env.RAZORPAY_KEY_ID?.trim() && env.RAZORPAY_KEY_SECRET?.trim())),
   ])
 
   const checks = {
-    database,
     clerk: Boolean(env.CLERK_SECRET_KEY?.trim()) && isPublishableKeyConfigured(getClerkPublishableKey(env)),
     clerkWebhook: Boolean(env.CLERK_WEBHOOK_SECRET?.trim()),
     redis,

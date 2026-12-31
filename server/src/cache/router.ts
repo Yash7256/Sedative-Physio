@@ -1,9 +1,6 @@
 import { Router, type RequestHandler } from "express"
 
-import { AUDIT_EVENT } from "../auth/constants.js"
-import { requestContext } from "../auth/context.js"
 import { requireAuth } from "../auth/middleware/require-auth.js"
-import { recordAuditEventSafely } from "../auth/services/audit.js"
 import { readAuthUserId } from "../lib/clerk.js"
 import {
   CATALOG_NAMES,
@@ -131,16 +128,6 @@ export function createCacheRouter(options: CacheRouterOptions): Router {
       } catch {
         throw new ServiceUnavailableError("Catalog version store unavailable")
       }
-
-      // Administrative action: leave a trail. The actor is identified by
-      // Clerk user id in metadata; this path does not resolve a local
-      // profile row, so `userId` stays null rather than mixing id spaces.
-      await recordAuditEventSafely({
-        userId: null,
-        event: AUDIT_EVENT.CACHE_PURGED,
-        context: requestContext(req),
-        metadata: { clerkUserId: readAuthUserId(req), catalogs: catalogs.join(",") },
-      })
 
       res.json({ purged: catalogs, cdn: "purged" })
     } catch (err) {

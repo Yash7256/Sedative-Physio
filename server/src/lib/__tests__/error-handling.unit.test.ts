@@ -33,9 +33,9 @@ describe("JSON error handling (F-11)", () => {
     expect(body).not.toHaveProperty("stack")
   })
 
-  it("a non-JSON webhook body returns 400 JSON without a stack", async () => {
+  it("a non-JSON body on a remaining route returns 400 JSON without a stack", async () => {
     const res = await withServer(createApp(), (baseUrl) =>
-      fetch(`${baseUrl}/api/auth/webhooks/clerk`, {
+      fetch(`${baseUrl}/api/contact`, {
         method: "POST",
         headers: { "content-type": "text/plain" },
         body: "not json",
