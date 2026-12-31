@@ -145,10 +145,22 @@ Explicitly **not** authorized by this grant: running migrations,
 modifying production data, `migrate resolve`, or releasing the
 application. Execution is by the operator in the Prisma Cloud console
 (no credentialed access exists from the agent session, and none may be
-shared through chat). Status: **pending operator execution** — snapshot
-identifier, creation timestamp and restore-test outcome to be recorded
-here when reported back. Phases 3–8 remain gated on explicit,
-separate authorizations.
+shared through chat).
+
+**Update (2026-12-31): the operator declined the backup.** No snapshot
+will be taken. Consequences, accepted by the operator if deployment
+proceeds: there is no restore point if a migration's backfill
+assumptions are wrong for live data (notably the contract drops of
+`Order.courseIds`, the legacy `Enrollment` table, `Course.isPublished`
+/`price`/`isFree`, `Lesson.isPublished`/`content`/`videoUrl`, and
+`CourseSection.courseId` are irreversible without a restore), and
+Phase 2's restore-verification step cannot be completed. Minimum
+remaining safeguards if deployment proceeds without a backup: Phase 3
+read-only baseline recording (row counts + `migrate status`) and the
+Phase 4 schema-equivalence diff must both be done first, and the
+operator must explicitly accept running without a restore point for
+each gated step. Status: **backup waived by operator; Phases 3–8
+remain gated on explicit, separate authorizations.**
 
 ## Blockers for Phases 2–8
 
