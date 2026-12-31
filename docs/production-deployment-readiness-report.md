@@ -159,8 +159,18 @@ remaining safeguards if deployment proceeds without a backup: Phase 3
 read-only baseline recording (row counts + `migrate status`) and the
 Phase 4 schema-equivalence diff must both be done first, and the
 operator must explicitly accept running without a restore point for
-each gated step. Status: **backup waived by operator; Phases 3–8
-remain gated on explicit, separate authorizations.**
+each gated step.
+
+**Update (2026-12-31): operator confirmed production data is
+disposable and elected a full reset + replay** (`prisma migrate
+reset` on the squashed chain, executed by the operator in their own
+terminal against `db.prisma.io`), in place of the
+resolve-and-deploy path. This voids the need for Phases 3–6 baseline
+preservation on the old database: all local rows (users, orders,
+enrollments, notes metadata) are intentionally discarded; Clerk
+identities and R2 objects are unaffected. Status: **backup waived +
+reset elected by operator; Phases 3–8 remain gated on explicit,
+separate authorizations.**
 
 ## Blockers for Phases 2–8
 
