@@ -6,7 +6,12 @@ import { definePrismaConfig } from "prisma/config";
 export default definePrismaConfig({
   deploy: defineConfig({
     entry: "./module.mjs",
-    extensions: [prismaCloud(), nodeBuild()],
+    extensions: [
+      // The project is created by the first deploy, which needs a region:
+      // without one the Management API refuses to resolve the containers.
+      prismaCloud({ region: "us-east-1" }),
+      nodeBuild(),
+    ],
     state: prismaState(),
   }),
 });
