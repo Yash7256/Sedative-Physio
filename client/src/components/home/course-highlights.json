@@ -1,0 +1,72 @@
+[
+  {
+    "id": "orthopedics-masterclass",
+    "logo": "Orthopedics Masterclass with X-Ray Interpretation ",
+    "title": "Orthopedics Masterclass with X-Ray Interpretation ",
+    "image": "/highlights/ortho-masterclass.webp",
+    "description": "Master orthopedics with concept-focused live lectures, comprehensive X-ray interpretation, clinical case discussions, and practical insights into fractures, spine disorders, bone diseases, joint conditions, and orthopedic surgeries.",
+    "link": "/cart?item=orthopedics-masterclass",
+    "cta": "Purchase",
+    "stats": [
+      {
+        "value": "48h+",
+        "label": "Estimated Hours"
+      },
+      {
+        "value": "6",
+        "label": "Learning Sections"
+      },
+      {
+        "value": "2M",
+        "label": "Duration"
+      },
+      {
+        "value": "₹1999",
+        "label": "Course Fee"
+      },
+      {
+        "value": "LIVE",
+        "label": "Lecture Mode"
+      },
+      {
+        "value": "ENG",
+        "label": "Language"
+      }
+    ]
+  },
+  {
+    "id": "osteoporosis-webinar",
+    "logo": "Osteoporosis & Its Physiotherapy Relevance",
+    "title": "Orthopedics Masterclass with X-Ray Interpretation ",
+    "image": "/highlights/webinar.webp",
+    "description": "Understand osteoporosis from a clinical and physiotherapy perspective through an interactive live webinar covering pathophysiology, clinical features, X-ray interpretation, medical management, scientific evidence, and physiotherapy rehabilitation.",
+    "link": "/cart?item=osteoporosis-webinar",
+    "cta": "Register",
+    "stats": [
+      {
+        "value": "2h",
+        "label": "Session Duration"
+      },
+      {
+        "value": "6",
+        "label": "Learning Topics"
+      },
+      {
+        "value": "₹199",
+        "label": "Registration Fee"
+      },
+      {
+        "value": "LIVE",
+        "label": "Webinar Mode"
+      },
+      {
+        "value": "BI",
+        "label": "Hindi & English"
+      },
+      {
+        "value": "10 JAN",
+        "label": "Webinar Date"
+      }
+    ]
+  }
+]
