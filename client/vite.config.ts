@@ -1,13 +1,34 @@
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
+import { createHash } from "node:crypto"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
+import type { IndexHtmlTransformContext, Plugin } from "vite"
 import { defineConfig } from "vitest/config"
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
+// Built asset names are fixed (main.js / index.css), so add a content-based
+// query to bypass immutable browser caches of older deployments.
+const versionBuiltAssets: Plugin = {
+  name: "version-built-assets",
+  apply: "build",
+  transformIndexHtml: {
+    order: "post",
+    handler(html, ctx: IndexHtmlTransformContext) {
+      const hash = createHash("sha256")
+      for (const [name, output] of Object.entries(ctx.bundle ?? {})) {
+        const content = output.type === "chunk" ? output.code : output.source
+        hash.update(name).update(content)
+      }
+      const version = hash.digest("hex").slice(0, 8)
+      return html.replace(/((?:src|href)="\/assets\/[^"?]+)"/g, `$1?v=${version}"`)
+    },
+  },
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), versionBuiltAssets],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
