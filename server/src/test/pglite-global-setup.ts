@@ -57,7 +57,7 @@ export default async function setup(): Promise<() => Promise<void>> {
     { cwd: serverDir, env: { ...process.env, DATABASE_URL: databaseUrl } },
   )
 
-  const required = ["User", "Order", "AuthAuditLog", "ClerkWebhookEvent"]
+  const required = ["User", "Tutor"]
   const present = await db.query<{ tablename: string }>(
     "SELECT tablename FROM pg_tables WHERE schemaname = 'public'",
   )

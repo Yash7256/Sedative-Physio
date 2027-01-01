@@ -1,17 +1,10 @@
-import { Route, Routes, useParams } from "react-router-dom"
+import { Route, Routes } from "react-router-dom"
 import { Layout } from "@/components/Layout"
+import { RequireAuth } from "@/components/RequireAuth"
 import { About } from "@/pages/About"
 import { Account } from "@/pages/Account"
-import { Cart } from "@/pages/Cart"
 import { Contact } from "@/pages/Contact"
-import { CourseDetailPage } from "@/pages/CourseDetailPage"
 import { Home } from "@/pages/Home"
-import { Resources } from "@/pages/Resources"
-
-function CourseDetailRoute() {
-  const { slug } = useParams()
-  return <CourseDetailPage slug={slug ?? ""} />
-}
 
 function App() {
   return (
@@ -19,15 +12,20 @@ function App() {
       <Route element={<Layout />}>
         <Route index element={<Home />} />
         <Route path="/about" element={<About />} />
-        <Route path="/resources" element={<Resources />} />
-        {/* Canonical URL served by the Express SEO shell; the SPA takes over
-            the empty #root and keeps metadata in sync on client navigation. */}
-        <Route path="/courses/:slug" element={<CourseDetailRoute />} />
         <Route path="/contact" element={<Contact />} />
-        <Route path="/cart" element={<Cart />} />
-        {/* Reachable signed-out. Account renders its own sign-in prompt, so the
-            URL stays a valid destination and only checkout needs a session. */}
-        <Route path="/account" element={<Account />} />
+        {/* The only route that genuinely needs a session. RequireAuth keeps
+            the URL, renders nothing while Clerk restores the session, and
+            swaps its prompt for the page once signed in — Account keeps its
+            own signed-out branch as defence in depth. Every route above
+            stays public. */}
+        <Route
+          path="/account"
+          element={
+            <RequireAuth>
+              <Account />
+            </RequireAuth>
+          }
+        />
       </Route>
     </Routes>
   )

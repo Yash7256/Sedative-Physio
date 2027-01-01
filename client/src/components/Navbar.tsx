@@ -1,12 +1,10 @@
 import { useEffect, useState } from "react"
-import { Bell, Moon, Search, ShoppingCart, Sun } from "lucide-react"
+import { Bell, Moon, Sun } from "lucide-react"
 import { SignedIn } from "@clerk/clerk-react"
-import { Link, useNavigate } from "react-router-dom"
-import { useCart } from "../lib/cartContext"
+import { Link } from "react-router-dom"
 import { UserNav } from "./UserNav"
 
 const navItems = [
-  { label: "Resources", to: "/resources" },
   { label: "About", to: "/about" },
   { label: "Contact", to: "/contact" },
 ]
@@ -15,9 +13,6 @@ const themeKey = "sedative-physio-theme"
 export function Navbar() {
   const [isDark, setIsDark] = useState(false)
   const [isVisible, setIsVisible] = useState(true)
-  const navigate = useNavigate()
-  const { items } = useCart()
-  const cartCount = items.length
 
   useEffect(() => {
     const savedTheme = localStorage.getItem(themeKey)
@@ -59,11 +54,11 @@ export function Navbar() {
 
   return (
     <header
-      className={`site-header fixed inset-x-0 top-0 z-30 px-2 pt-2 sm:px-8 sm:pt-6 lg:px-[51px] lg:pt-10 ${
+      className={`site-header fixed inset-x-0 top-0 z-30 px-2 pt-2 sm:px-8 sm:pt-6 lg:px-10 lg:pt-6 ${
         isVisible ? "site-header--visible" : "site-header--hidden"
       }`}
     >
-      <nav className="site-nav mx-auto grid min-h-[52px] max-w-[1280px] grid-cols-[1fr_auto_1fr] items-center rounded-full border px-5 sm:min-h-[80px] sm:px-12">
+      <nav className="site-nav mx-auto grid min-h-[52px] max-w-[1120px] grid-cols-[1fr_auto_1fr] items-center rounded-full border px-5 sm:min-h-[80px] sm:px-12 lg:min-h-[68px] lg:px-8">
         {/* Left – nav links */}
         <div className="col-start-1 hidden items-center gap-7 md:flex">
           {navItems.map((item) => (
@@ -87,26 +82,6 @@ export function Navbar() {
 
         {/* Right – actions */}
         <div className="col-start-3 flex items-center justify-self-end gap-4 sm:gap-6">
-          <button aria-label="Search" className="site-nav-link hidden sm:block">
-            <Search className="size-[18px]" />
-          </button>
-
-          {/* The cart is part of evaluating a purchase, so it stays visible
-              signed-out; the checkout button asks for the session. Notifications
-              belong to a profile and remain account-only. */}
-          <button
-            aria-label={`Cart${cartCount > 0 ? `, ${cartCount} item${cartCount > 1 ? "s" : ""}` : ""}`}
-            onClick={() => navigate("/cart")}
-            className="site-nav-link relative"
-          >
-            <ShoppingCart className="size-[18px]" />
-            {cartCount > 0 && (
-              <span className="absolute -right-1.5 -top-1.5 grid size-4 place-items-center rounded-full bg-[#1683f6] text-[9px] font-bold text-white">
-                {cartCount > 9 ? "9+" : cartCount}
-              </span>
-            )}
-          </button>
-
           <UserNav />
 
           <SignedIn>

@@ -27,15 +27,23 @@ secret values in this document, in tickets, or in chat logs.**
   applies the event through the idempotent profile sync. Deliveries are
   recorded in the `ClerkWebhookEvent` ledger keyed by the unique Svix
   delivery id; duplicates are acknowledged without re-running side
-  effects, failures are recorded (error name only) and become reclaimable
-  when Clerk retries. Out-of-order events cannot regress a profile: a
-  stale payload triggers a fresh authoritative Clerk read instead.
+  effects, failures are recorded (safe error class only) and become reclaimable
+  when Clerk retries. A retry that sees a still-processing delivery receives
+  503; only a durable `processed` transition or an already-processed duplicate
+  receives 200. Out-of-order events cannot regress a profile: a stale payload
+  triggers a fresh authoritative Clerk read instead.
 - **Authorization**: user-owned data is always scoped by the local user id
   resolved from the verified Clerk identity. The one admin operation
   (CDN cache purge, `POST /api/cache/purge`) requires a Clerk user id on
   the server-side `CACHE_ADMIN_USER_IDS` allowlist.
 - **Rate limiting**: shared Upstash Redis store in production
-  (server/src/lib/rate-limit.ts); sensitive routes fail closed.
+  (server/src/lib/rate-limit.ts); sensitive routes fail closed. Public
+  catalog, analytics, image-proxy and contact limiters explicitly fail open
+  during a store outage to preserve public availability; store failures emit
+  a structured log containing the limiter name and safe error class only.
+- **Cookie request protection**: state-changing requests carrying Clerk's
+  `__session` cookie must include an exact configured allowed `Origin`.
+  Bearer-only requests and the Clerk/Razorpay webhook paths are excluded.
 
 ## 2. Secret management
 
@@ -109,7 +117,22 @@ design (they name no variable and echo no value), and logs record error
    confirm no new `webhook_verification_failed` rows.
 4. Failed deliveries before rotation are reclaimable: our handler marks
    processing failures `failed`, and Clerk's retry (or manual redelivery)
-   reclaims them atomically — side effects will not run twice.
+   reclaims them atomically. Processing failures emit a structured
+   `clerk_webhook_processing_failed` log with `svixId`, normalized event
+   type, error class, resulting failure status and whether the ledger recorded
+   the failure; raw provider messages and payloads are excluded.
+5. To investigate exhausted retries, inspect failed ledger rows with a
+   read-only query:
+   ```sql
+   SELECT "svixId", "eventType", "status", "errorName", "receivedAt", "updatedAt"
+   FROM "ClerkWebhookEvent"
+   WHERE "status" = 'failed'
+   ORDER BY "updatedAt" ASC;
+   ```
+   Redeliver the event from Clerk's webhook delivery UI. This sends it
+   through the existing signature-verified endpoint and conditional ledger
+   claim. Do not expose a retry endpoint, edit ledger status by hand, or
+   replay stored payloads; the ledger intentionally does not store payloads.
 
 ## 5. Clerk outage
 
@@ -124,6 +147,22 @@ design (they name no variable and echo no value), and logs record error
 - **Recovery**: verify `/api/health/ready` (`clerk` check), test sign-in,
   then confirm provisioning resumes (check for `profile_created` audit
   rows); no data repair should be needed.
+
+### Profile update reconciliation
+
+- A profile name update writes Clerk first, then performs an optimistic,
+  tombstone-scoped PostgreSQL update. If Clerk rejects the write, the API
+  returns a gateway error and the local row is untouched. If PostgreSQL
+  fails after Clerk succeeds, the API also returns a retryable gateway error;
+  it never reports success and does not attempt a rollback that could replace
+  a newer Clerk edit.
+- For `fullName`, retry the identical PATCH or use Clerk's verified
+  `user.updated` webhook redelivery. The webhook sync is idempotent and
+  rereads current Clerk state when the delivery is stale. For `collegeName`,
+  which Clerk does not own, retry the identical PATCH. Do not edit the local
+  row or clear a tombstone manually. If retries continue failing, use the
+  request ID and sanitized profile-update error class to investigate the
+  database/provider outage before retrying.
 
 ## 6. Redis outage (Upstash)
 
@@ -140,6 +179,9 @@ design (they name no variable and echo no value), and logs record error
 - **Recovery**: restore Upstash connectivity/credentials, remove the
   stopgap env var, redeploy, confirm 429 behaviour with a burst test
   against a sensitive route; check for `503` spikes subsiding.
+- **Store failure logs**: inspect `rate_limit_store_failed` events. They
+  include only limiter name, operation and a safe error class. Public
+  routes continue on store failure; sensitive routes return a generic 503.
 
 ## 7. Suspicious authentication activity
 
@@ -174,18 +216,22 @@ Signals and first checks:
 ## 8. Account deletion and recovery
 
 - Deleting a user in Clerk sends `user.deleted`; the app **anonymises**
-  the local row in one transaction: `clerkUserId`, `email`,
-  `emailVerifiedAt`, `fullName`, `collegeName` are nulled and `deletedAt`
-  is stamped. The row and its orders/enrollments are retained for
-  financial/history integrity (`Order.userId` is `ON DELETE RESTRICT` by
-  design). An audit row (`profile_anonymised`) records the event.
-- A tombstoned profile can never be adopted or revived: if the same
-  person registers again with the same email, they get a clean new
-  profile with no access to the old account's history.
+  the local row: email, verification timestamp, name and college are
+  cleared, and `deletedAt` is stamped. The Clerk ID remains on the
+  tombstone as a unique lifecycle key so delayed or concurrent provisioning
+  cannot recreate that identity. If deletion arrives before local
+  provisioning, a minimal tombstone is created. The row and its
+  orders/enrollments are retained for financial/history integrity
+  (`Order.userId` is `ON DELETE RESTRICT` by design). An audit row
+  (`profile_anonymised`) records the event.
+- A tombstoned profile can never be adopted or revived. A genuinely new
+  Clerk identity registering with the same email gets a clean profile with
+  no access to the old account's history.
 - Recovery of an accidentally deleted account is a manual, product-owner
-  decision: the PII is gone by design; enrollments/orders remain attached
-  to the tombstoned row and can be re-linked to a recreated profile only
-  after verifying identity out-of-band. Escalate before attempting.
+  decision: profile PII is gone by design; enrollments/orders remain
+  attached to the tombstoned row. Any recovery requires verifying identity
+  out-of-band and an explicit lifecycle procedure; do not clear the
+  tombstone key as part of normal provisioning. Escalate before attempting.
 
 ## 9. Audit-log retention
 
@@ -196,14 +242,34 @@ Signals and first checks:
   `webhook_verification_failed` (error name only). Each row carries the
   local user id where resolvable, request IP and truncated user-agent.
   Audit-write failures never fail the user request.
-- **Retention policy (target, not yet automated)**: retain `AuthAuditLog`
-  rows for at least 90 days; retain `ClerkWebhookEvent` rows until 90 days
-  after `processedAt`, dropping only terminal (`processed`) rows —
-  `failed` rows are kept until a retry resolves them. **No automated
-  pruning exists today** — this is a known gap (Phase 10 follow-up):
-  until a pruning job exists, run the deletions manually on a schedule
-  and monitor table growth, especially `webhook_verification_failed`
-  volume during any signing-secret incident (§4).
+- **Retention policy**: retain `AuthAuditLog` rows for at least 90 days.
+  `pruneProcessedWebhookEvents` deletes only `ClerkWebhookEvent` rows with
+  `status = 'processed'` and `processedAt` older than 90 days; failed and
+  processing rows are excluded. Cleanup failures emit a structured
+  `clerk_webhook_cleanup_failed` log with an error class only. **There is
+  no scheduler configured in this repository**, so automatic pruning is
+  not active. Configure a private database scheduler (daily is recommended)
+  to run this exact retention predicate with a least-privilege database role:
+  ```sql
+  DELETE FROM "ClerkWebhookEvent"
+  WHERE "status" = 'processed'
+    AND "processedAt" < NOW() - INTERVAL '90 days';
+  ```
+  This operation is repeatable and excludes `failed` and `processing`
+  records. The scheduler is deployment infrastructure and remains unverified
+  until its schedule, role and execution logs are confirmed. Configure the
+  database scheduler's own failed-run notification for this SQL job; the
+  application's `clerk_webhook_cleanup_failed` event applies when the
+  repository cleanup function is invoked. Do not expose
+  the cleanup as a public route. Until the schedule is active, monitor table
+  growth and the `webhook_verification_failed` volume during signing-secret incidents
+  (§4).
+- **Audit persistence failures**: application operations retain the existing
+  best-effort audit policy. Inspect `audit_persistence_failed` structured
+  logs and alert on sustained or repeated failures. Each record includes the
+  safe audit event name, request ID and error class; it excludes IP,
+  user-agent, database message and credential data. Correlate using the
+  request ID in platform logs.
 - **Access**: audit tables are server-side only; never expose them via
   API. Investigate with read-only DB access; do not edit rows in place.
 
@@ -215,6 +281,9 @@ Signals and first checks:
 - [ ] `CLERK_AUTHORIZED_PARTIES` and `CORS_ALLOWED_ORIGINS` set to the
       exact production origins (no trailing slash, no localhost, no
       wildcards; `www` and apex are distinct origins).
+- [ ] Cookie-authenticated browser writes are verified against those exact
+      origins; missing or unapproved origins receive 403, and both provider
+      webhook endpoints remain reachable without browser-origin headers.
 - [ ] Clerk dashboard: email verification required at sign-up; webhook
       endpoint `/api/auth/webhooks/clerk` subscribed to `user.created`,
       `user.updated`, `user.deleted`; redirect URLs limited to real
@@ -235,3 +304,124 @@ Signals and first checks:
 - [ ] After deploy: sign in a test account, load `/api/auth/me`, update
       the profile, sign out, and confirm protected routes reject the
       signed-out request.
+
+## 11. Session and deployment boundaries
+
+- Clerk session JWTs are verified statelessly by `clerkMiddleware`; this
+  application does not perform a session-state lookup on each API request.
+  A revoked session stops receiving refreshed tokens, while an already-issued
+  JWT can remain cryptographically valid until its `exp`. This repository
+  requires and verifies expiration but does not configure a fixed JWT
+  lifetime. Confirm the actual lifetime in the Clerk instance configuration.
+- After Clerk deletion is reflected in the local tombstone, local profile
+  resolution excludes the account and protected application data is denied
+  even if a token has not yet expired. Until the deletion webhook is applied,
+  the remaining exposure is bounded by webhook delivery/recovery and the
+  token's expiration; immediate revocation is not implemented here.
+- Implemented in repository: Clerk token verification, exact origin allowlists,
+  cookie-origin check, webhook ledger and safe logs, shared production Redis
+  rate limiting, and safe profile/tombstone checks.
+- Requires deployment configuration: exact CORS/authorized-party origins,
+  Upstash credentials, production database credentials, and a daily private
+  database schedule for the processed-webhook retention predicate above.
+- Requires external provider settings: Clerk webhook subscriptions and JWT
+  session lifetime, plus provider delivery/redelivery access. These settings
+  are not verified by repository inspection.
+- Not yet verified: production cookie attributes/browser behavior, proxy
+  forwarding, external cleanup schedule, backup/restore drills, and alert
+  delivery for the structured operational logs.
+
+## 12. Production configuration status
+
+The statuses below describe repository evidence only. No production values
+or provider settings were inspected or changed.
+
+| Configuration item | Status | Evidence or missing requirement |
+|---|---|---|
+| Clerk production secret | REQUIRES PRODUCTION CONFIGURATION | `assertProductionConfig` requires a non-empty server secret; the deployed value is not inspected here. |
+| Clerk production publishable key | REQUIRES PRODUCTION CONFIGURATION | The repository validates key shape at startup; the production key and instance are external. |
+| Clerk authorized-party origins | REQUIRES PRODUCTION CONFIGURATION | Exact-origin parsing and production localhost rejection are implemented; production origins must be supplied and verified. |
+| Clerk webhook endpoint | IMPLEMENTED IN REPOSITORY | The handler is mounted at `/api/auth/webhooks/clerk`; public endpoint reachability after deployment is unverified. |
+| Clerk webhook signing secret | REQUIRES PRODUCTION CONFIGURATION | Startup checks its presence; the deployed secret and signature verification delivery are external. |
+| Clerk `user.created` event subscription | REQUIRES EXTERNAL VERIFICATION | The code handles this event; the Clerk dashboard subscription is not visible in the repo. |
+| Clerk `user.updated` event subscription | REQUIRES EXTERNAL VERIFICATION | The code handles this event; the Clerk dashboard subscription is not visible in the repo. |
+| Clerk `user.deleted` event subscription | REQUIRES EXTERNAL VERIFICATION | The code handles this event; the Clerk dashboard subscription is not visible in the repo. |
+| Clerk session/JWT lifetime | REQUIRES EXTERNAL VERIFICATION | JWT expiration is verified in code, but the actual Clerk session lifetime is not configured in this repository. |
+| Clerk cookie security settings | REQUIRES EXTERNAL VERIFICATION | Cookie issuance and attributes are Clerk-managed. Verify `Secure` and `HttpOnly`, select `SameSite` for the deployed origin topology, and test browser requests with credentials. |
+| PostgreSQL production connection | REQUIRES PRODUCTION CONFIGURATION | Prisma reads `DATABASE_URL`; the production connection target is external. |
+| PostgreSQL connection/query timeouts | REQUIRES EXTERNAL VERIFICATION | Catalog reads have a 5-second application deadline; no repository-wide production PostgreSQL connection timeout is configured here. Verify driver and host limits. |
+| Webhook ledger retention schedule | REQUIRES PRODUCTION CONFIGURATION | The safe 90-day function and exact daily SQL predicate are documented; no repository scheduler exists. |
+| CORS production frontend origins | REQUIRES PRODUCTION CONFIGURATION | CORS accepts configured exact origins with credentials; production values are external. |
+| Credentialed CORS behavior | IMPLEMENTED IN REPOSITORY | Express CORS uses the exact configured origin list and `credentials: true`. |
+| CSRF origin validation | IMPLEMENTED IN REPOSITORY | Cookie-authenticated state-changing requests require an allowed `Origin`; webhook paths are excluded. |
+| Upstash production credentials | REQUIRES PRODUCTION CONFIGURATION | Production shared storage needs the Upstash REST URL and token; values are external. |
+| Shared production rate-limit storage | IMPLEMENTED IN REPOSITORY | Production uses the shared Upstash store unless the documented memory override is enabled. Actual deployment behavior is unverified. |
+| Rate-limit store failure policy | IMPLEMENTED IN REPOSITORY | Sensitive routes fail closed; public catalog, analytics, image, and contact routes explicitly fail open. |
+| Webhook failure alert | REQUIRES PRODUCTION CONFIGURATION | Configure the production log monitor for `clerk_webhook_processing_failed` and `clerk_webhook_cleanup_failed`; no alert integration is present in the repository. |
+| Audit failure alert | REQUIRES PRODUCTION CONFIGURATION | Configure the production log monitor for `audit_persistence_failed`; no alert integration is present in the repository. |
+| Rate-limit failure alert | REQUIRES PRODUCTION CONFIGURATION | Configure the production log monitor for `rate_limit_store_failed`; no alert integration is present in the repository. |
+| Database connection pool limits | REQUIRES EXTERNAL VERIFICATION | `PrismaPg` receives `DATABASE_URL` without explicit repository pool limits; verify and configure host/driver limits for the deployment. |
+| Automated backup schedule and retention | REQUIRES PRODUCTION CONFIGURATION | No backup configuration is present. Configure schedule and retention according to the owner-approved recovery objectives. |
+| Database restoration procedure and test | NOT IMPLEMENTED | No documented restore procedure or restore-drill evidence was found. Prepare and test restoration using an isolated target before relying on backups. |
+| Database monitoring | REQUIRES PRODUCTION CONFIGURATION | No database monitoring integration is present in the repository; configure availability, connection saturation, storage, and backup-failure monitoring in the production platform. |
+| Upstash credential validation | IMPLEMENTED IN REPOSITORY | Production limiter construction requires URL and token and does not silently fall back to per-instance memory. Missing config can prevent startup; sensitive operation failures return 503. Readiness reports Redis false when the app can run. |
+| Integration test isolation | IMPLEMENTED IN REPOSITORY | Vitest starts fresh in-memory PGlite on loopback with an ephemeral port, sets `DATABASE_URL` to it, syncs current Prisma schema, and closes the instance at teardown. |
+| Integration test execution consent | REQUIRES EXTERNAL VERIFICATION | The setup invokes `prisma db push --accept-data-loss`; Prisma’s explicit AI-action consent guard must be satisfied before the integration project runs. |
+
+For monitoring, route these structured event names from the production
+application logs to the existing hosting/log-monitoring alert facility and
+configure notifications to the responsible operators. The repository does
+not identify a monitoring vendor, destination, threshold, or on-call target;
+those must be selected and verified by the deployment owner. Do not include
+raw request bodies, headers, provider messages, or secret values in alerts.
+
+## 13. Integration test preparation
+
+The complete server suite, including integration tests, is:
+
+```sh
+npm --prefix server test
+```
+
+To run only the integration project:
+
+```sh
+npm --prefix server test -- --project integration
+```
+
+Vitest integration setup creates an in-memory PGlite database, binds it to a
+random local loopback port, sets `DATABASE_URL` to that temporary endpoint,
+and runs `prisma db push --accept-data-loss` to create the schema from the
+current Prisma schema. The instance is closed at teardown; it is not a shared
+or production database. The Prisma safety guard still requires explicit
+current-user consent before an AI-invoked integration run. Do not bypass the
+guard or point the harness at any other database. Unit tests do not start
+PGlite and can run without this consent.
+
+Before an authorized integration run, ensure no inherited `DATABASE_URL`
+override is used for another environment; the harness replaces it with the
+fresh loopback PGlite URL before invoking Prisma. No Clerk, Upstash, backup,
+or production credentials are required by the PGlite harness; provider calls
+in the auth integration tests are mocked.
+
+## 14. Database backup and recovery procedure
+
+This repository does not configure database backups or provide evidence of a
+restore drill. The production owner must:
+
+1. Configure automated PostgreSQL backups and retention in the database
+   provider according to owner-approved recovery-point and recovery-time
+   objectives. Record those objectives, schedule, retention, and responsible
+   operators in the deployment runbook; this repository sets no values.
+2. Configure alerts for backup failures and database availability, storage,
+   and connection saturation using the existing provider monitoring facility.
+3. Test recovery by restoring a selected backup to a separate isolated
+   database using the provider-supported procedure. Never restore over
+   production during a drill.
+4. Point an isolated application/test environment at the restored database,
+   verify schema and representative data integrity, then run approved
+   application checks. Record the restore point, duration, outcome, and
+   follow-up actions.
+5. Keep the tested restore procedure and operator access requirements with
+   the production incident runbook. Restoration remains unverified until an
+   owner completes and records a restore drill.

@@ -1,16 +1,13 @@
-import { render, screen } from "@testing-library/react"
+import { render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { MemoryRouter } from "react-router-dom"
+import { MemoryRouter, Route, Routes } from "react-router-dom"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { Navbar } from "../Navbar"
-import { CartProvider } from "@/lib/cartContext"
 
 /**
- * Which navbar actions are shown is a function of the session. The cart is
- * deliberately not one of them: browsing a cart is part of evaluating a
- * purchase, so it is visible signed-out and the checkout button asks for the
- * session. Notifications remain session-only because they belong to a profile.
+ * Profile notifications and session controls depend on whether Clerk reports
+ * an active session.
  */
 const clerk = vi.hoisted(() => ({ isSignedIn: false, signOut: vi.fn(() => Promise.resolve()) }))
 
@@ -43,26 +40,42 @@ vi.mock("@clerk/clerk-react", () => ({
 }))
 
 // The profile round trip has its own coverage in `auth.test.tsx`; stubbing it
-// keeps this focused on which controls the navbar chooses to render.
-vi.mock("@/lib/auth", () => ({
-  useAuthProfile: () => ({
-    profile: { fullName: "Test User", email: "test@example.com" },
-    isProfilePending: false,
-    error: null,
-  }),
-}))
+// keeps this focused on which controls the navbar chooses to render. The
+// real `useLogout` is kept (via importOriginal) so the shared logout policy
+// is exercised against the mocked Clerk `signOut` above, not a stub of it.
+vi.mock("@/lib/auth", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/auth")>()
+  return {
+    ...actual,
+    useAuthProfile: () => ({
+      profile: { fullName: "Test User", email: "test@example.com" },
+      isProfilePending: false,
+      error: null,
+      sessionExpired: false,
+    }),
+  }
+})
 
 function renderNavbar() {
   return render(
     <MemoryRouter>
-      <CartProvider>
-        <Navbar />
-      </CartProvider>
+      <Navbar />
     </MemoryRouter>,
   )
 }
 
-const cartButton = () => screen.queryByRole("button", { name: /^Cart/ })
+/** Starts away from home so logout navigation is observable. */
+function renderNavbarWithRoutes() {
+  return render(
+    <MemoryRouter initialEntries={["/account"]}>
+      <Routes>
+        <Route path="/" element={<p>Public home</p>} />
+        <Route path="/account" element={<Navbar />} />
+      </Routes>
+    </MemoryRouter>,
+  )
+}
+
 const notificationButton = () => screen.queryByRole("button", { name: "Notifications" })
 const themeToggle = () => screen.queryByRole("button", { name: /switch to (dark|light) mode/i })
 
@@ -72,13 +85,12 @@ afterEach(() => {
 })
 
 describe("navbar session-aware actions", () => {
-  it("offers the cart while signed out, but no account-only actions", () => {
+  it("offers sign-in while signed out, but no account-only actions", () => {
     clerk.isSignedIn = false
     renderNavbar()
 
     expect(screen.getByRole("button", { name: /sign in/i })).toBeInTheDocument()
     expect(themeToggle()).toBeInTheDocument()
-    expect(cartButton()).toBeInTheDocument()
 
     expect(notificationButton()).not.toBeInTheDocument()
   })
@@ -94,7 +106,6 @@ describe("navbar session-aware actions", () => {
     clerk.isSignedIn = true
     renderNavbar()
 
-    expect(cartButton()).toBeInTheDocument()
     expect(notificationButton()).toBeInTheDocument()
     expect(themeToggle()).toBeInTheDocument()
 
@@ -117,5 +128,52 @@ describe("navbar session-aware actions", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Sign out" }))
     expect(clerk.signOut).toHaveBeenCalled()
+  })
+
+  it("shows exactly one sign-out control, visible at every breakpoint, while signed in", () => {
+    clerk.isSignedIn = true
+    renderNavbar()
+
+    // One control for all widths: a `hidden`/`sm:hidden` variant pair would
+    // duplicate the accessible name, and `hidden sm:block` (the old classes)
+    // left mobile with no logout at all.
+    const controls = screen.getAllByRole("button", { name: "Sign out" })
+    expect(controls).toHaveLength(1)
+    expect(controls[0]?.className).not.toMatch(/(^|\s)(sm:)?hidden(\s|$)/)
+  })
+
+  it("offers no sign-out control while signed out", () => {
+    clerk.isSignedIn = false
+    renderNavbar()
+
+    expect(screen.queryByRole("button", { name: "Sign out" })).not.toBeInTheDocument()
+  })
+
+  it("navigates home after a successful sign-out", async () => {
+    clerk.isSignedIn = true
+    clerk.signOut.mockResolvedValue(undefined)
+    renderNavbarWithRoutes()
+
+    await userEvent.click(screen.getByRole("button", { name: "Sign out" }))
+
+    await waitFor(() => expect(screen.getByText("Public home")).toBeInTheDocument())
+    expect(clerk.signOut).toHaveBeenCalledTimes(1)
+  })
+
+  it("stays put and reports the failure when sign-out rejects", async () => {
+    clerk.isSignedIn = true
+    clerk.signOut.mockRejectedValueOnce(new Error("Clerk unavailable"))
+    renderNavbarWithRoutes()
+
+    await userEvent.click(screen.getByRole("button", { name: "Sign out" }))
+
+    // Same policy as Account: a failed sign-out must not pretend the user
+    // logged out — no navigation, an accessible error, still signed in.
+    await waitFor(() =>
+      expect(screen.getByRole("alert")).toHaveTextContent(/could not sign out/i),
+    )
+    expect(screen.queryByText("Public home")).not.toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Sign out" })).toBeInTheDocument()
+    expect(clerk.signOut).toHaveBeenCalledTimes(1)
   })
 })

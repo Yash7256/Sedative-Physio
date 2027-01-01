@@ -2,7 +2,6 @@ import express from "express"
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
 
 import { cacheControl, fileEtag, NO_STORE, noStore } from "../cache.js"
-import { CATALOG_CACHE_POLICY } from "../catalog-cache.js"
 
 /**
  * Driven over a real socket with fetch rather than an in-process request
@@ -25,7 +24,7 @@ function buildApp() {
   a.set("etag", false)
   a.use(noStore())
 
-  a.get("/public", cacheControl(CATALOG_CACHE_POLICY), (_req, res) => {
+  a.get("/public", cacheControl({ cdn: 120, browser: 60, swr: 120 }), (_req, res) => {
     res.json({ items: [1, 2, 3] })
   })
   a.get("/private", (_req, res) => {

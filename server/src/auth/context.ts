@@ -5,6 +5,7 @@ import { NO_REQUEST_CONTEXT, type RequestContext } from "./types.js"
 
 /** Cap for the user-agent string stored on audit rows. */
 const USER_AGENT_MAX_LENGTH = 200
+const REQUEST_ID_MAX_LENGTH = 128
 
 const requestStorage = new AsyncLocalStorage<RequestContext>()
 
@@ -14,9 +15,14 @@ const requestStorage = new AsyncLocalStorage<RequestContext>()
  */
 export function requestContext(req: Request): RequestContext {
   const userAgent = req.get("user-agent")?.trim()
+  const rawRequestId = req.headers["x-vercel-request-id"] ?? req.headers["x-request-id"]
+  const requestId = Array.isArray(rawRequestId) ? rawRequestId[0] : rawRequestId
   return {
     ipAddress: req.ip ?? null,
     userAgent: userAgent ? userAgent.slice(0, USER_AGENT_MAX_LENGTH) : null,
+    requestId: typeof requestId === "string" && /^[A-Za-z0-9._:-]{1,128}$/.test(requestId)
+      ? requestId.slice(0, REQUEST_ID_MAX_LENGTH)
+      : null,
   }
 }
 

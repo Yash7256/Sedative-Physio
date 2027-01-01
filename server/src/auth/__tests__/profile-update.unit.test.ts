@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 const userFindFirst = vi.fn()
-const userUpdate = vi.fn()
+const userUpdateMany = vi.fn()
 const clerkUpdateUser = vi.fn()
 const recordAuditEventSafely = vi.fn()
 
@@ -13,7 +13,7 @@ vi.mock("../../lib/prisma.js", () => ({
   prisma: {
     user: {
       findFirst: (...args: unknown[]) => userFindFirst(...args),
-      update: (...args: unknown[]) => userUpdate(...args),
+      updateMany: (...args: unknown[]) => userUpdateMany(...args),
     },
   },
 }))
@@ -52,15 +52,15 @@ const PROFILE = {
 
 beforeEach(() => {
   vi.clearAllMocks()
-  userFindFirst.mockResolvedValue({ id: LOCAL_ID })
-  userUpdate.mockResolvedValue({})
+  userFindFirst.mockResolvedValue({ id: LOCAL_ID, updatedAt: new Date("2026-01-01T00:00:00.000Z") })
+  userUpdateMany.mockResolvedValue({ count: 1 })
   clerkUpdateUser.mockResolvedValue({})
   mockedGetAuthProfile.mockResolvedValue(PROFILE)
 })
 
 /** The `data` payload of the `user.update` call. */
 function updateData(): Record<string, unknown> {
-  return (userUpdate.mock.calls[0] as unknown as [{ data: Record<string, unknown> }])[0].data
+  return (userUpdateMany.mock.calls[0] as unknown as [{ data: Record<string, unknown> }])[0].data
 }
 
 describe("updateAuthProfile", () => {
@@ -76,6 +76,11 @@ describe("updateAuthProfile", () => {
       lastName: "Lovelace",
     })
     expect(updateData()).toEqual({ fullName: "Ada Lovelace", collegeName: "King's College" })
+    expect(userUpdateMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ id: LOCAL_ID, clerkUserId: CLERK_ID, deletedAt: null }),
+      }),
+    )
     expect(recordAuditEventSafely).toHaveBeenCalledWith(
       expect.objectContaining({
         userId: LOCAL_ID,
@@ -92,13 +97,42 @@ describe("updateAuthProfile", () => {
     expect(recordAuditEventSafely).not.toHaveBeenCalled()
   })
 
+  it("surfaces a generic retryable error when the database write fails after Clerk succeeded", async () => {
+    userUpdateMany.mockRejectedValue(
+      Object.assign(new Error("db exploded internal detail"), { name: "PrismaClientKnownRequestError" }),
+    )
+    const errSpy = vi.spyOn(console, "error").mockImplementation(() => undefined)
+
+    await expect(updateAuthProfile(CLERK_ID, { fullName: "New Name" })).rejects.toThrow(
+      /could not be completed/i,
+    )
+    try {
+      // Clerk was written first (sequence preserved, no rollback attempted)…
+      expect(clerkUpdateUser).toHaveBeenCalledTimes(1)
+      // …the client sees no internal detail, while diagnostics keep only
+      // the error name…
+      expect(errSpy.mock.calls.flat().join(" ")).toContain("PrismaClientKnownRequestError")
+      expect(errSpy.mock.calls.flat().join(" ")).not.toContain("db exploded")
+      // …and nothing was audited for a write that never landed.
+      expect(recordAuditEventSafely).not.toHaveBeenCalled()
+    } finally {
+      errSpy.mockRestore()
+    }
+
+    // Safe retry: the identical update is idempotent across both systems
+    // (Clerk write repeats the same value, DB upserts), and audits once.
+    userUpdateMany.mockResolvedValue({ count: 1 })
+    await expect(updateAuthProfile(CLERK_ID, { fullName: "New Name" })).resolves.toEqual(PROFILE)
+    expect(recordAuditEventSafely).toHaveBeenCalledTimes(1)
+  })
+
   it("writes the name to Clerk first, or the webhook reverts the local edit", async () => {
     const order: string[] = []
     clerkUpdateUser.mockImplementation(async () => {
       order.push("clerk")
       return {}
     })
-    userUpdate.mockImplementation(async () => {
+    userUpdateMany.mockImplementation(async () => {
       order.push("local")
       return {}
     })
@@ -160,7 +194,7 @@ describe("updateAuthProfile", () => {
     await expect(updateAuthProfile(CLERK_ID, { fullName: "x".repeat(121) })).rejects.toThrow(
       /120 characters or fewer/,
     )
-    expect(userUpdate).not.toHaveBeenCalled()
+    expect(userUpdateMany).not.toHaveBeenCalled()
     expect(clerkUpdateUser).not.toHaveBeenCalled()
   })
 
@@ -168,7 +202,33 @@ describe("updateAuthProfile", () => {
     await expect(updateAuthProfile(CLERK_ID, { collegeName: "x".repeat(161) })).rejects.toThrow(
       /160 characters or fewer/,
     )
-    expect(userUpdate).not.toHaveBeenCalled()
+    expect(userUpdateMany).not.toHaveBeenCalled()
+  })
+
+  it("does not audit or report success when deletion wins the conditional write", async () => {
+    let releaseWrite!: () => void
+    let writeStarted!: () => void
+    const writeGate = new Promise<void>((resolve) => {
+      releaseWrite = resolve
+    })
+    const writeEntered = new Promise<void>((resolve) => {
+      writeStarted = resolve
+    })
+    userUpdateMany.mockImplementationOnce(async () => {
+      writeStarted()
+      await writeGate
+      return { count: 0 }
+    })
+    mockedGetAuthProfile.mockResolvedValueOnce(null)
+
+    const pending = updateAuthProfile(CLERK_ID, { collegeName: "King's College" })
+    await writeEntered
+    // Model the deletion winning the database race before the conditional
+    // update executes. The zero-row result must not be audited as success.
+    releaseWrite()
+
+    await expect(pending).rejects.toThrow(/Account not found/)
+    expect(recordAuditEventSafely).not.toHaveBeenCalled()
   })
 
   it("validates every field before writing any of them", async () => {
@@ -182,14 +242,14 @@ describe("updateAuthProfile", () => {
 
   it("refuses a request that changes nothing", async () => {
     await expect(updateAuthProfile(CLERK_ID, {})).rejects.toThrow(/at least one of/i)
-    expect(userUpdate).not.toHaveBeenCalled()
+    expect(userUpdateMany).not.toHaveBeenCalled()
   })
 
   it("rejects an unknown account rather than creating one", async () => {
     userFindFirst.mockResolvedValue(null)
 
     await expect(updateAuthProfile(CLERK_ID, { fullName: "Ada" })).rejects.toThrow(/Account not found/)
-    expect(userUpdate).not.toHaveBeenCalled()
+    expect(userUpdateMany).not.toHaveBeenCalled()
   })
 
   it("surfaces a Clerk write failure instead of reporting a false success", async () => {
@@ -204,7 +264,7 @@ describe("updateAuthProfile", () => {
     log.mockRestore()
 
     // The local row must not claim a name Clerk does not have.
-    expect(userUpdate).not.toHaveBeenCalled()
+    expect(userUpdateMany).not.toHaveBeenCalled()
     // An SDK error can carry a request payload or a stack; keep it out of logs.
     expect(logged).toContain("Failed to update name in Clerk")
     expect(typeof loggedDetail).toBe("string")

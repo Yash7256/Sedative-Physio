@@ -26,24 +26,51 @@ export class UpstashStore implements Store {
   }
 
   async increment(key: string): Promise<{ totalHits: number; resetTime: Date }> {
-    const redisKey = `${this.prefix}:${key}`
-    const result = (await this.redis.multi().incr(redisKey).pttl(redisKey).exec()) as unknown[]
-    const totalHits = Number(result[0])
-    const ttl = Number(result[1])
+    try {
+      const redisKey = `${this.prefix}:${key}`
+      const result = (await this.redis.multi().incr(redisKey).pttl(redisKey).exec()) as unknown[]
+      const totalHits = Number(result[0])
+      const ttl = Number(result[1])
 
-    if (ttl < 0) {
-      await this.redis.pexpire(redisKey, this.windowMs)
+      if (ttl < 0) {
+        await this.redis.pexpire(redisKey, this.windowMs)
+      }
+
+      return { totalHits, resetTime: new Date(Date.now() + this.windowMs) }
+    } catch (err) {
+      this.logStoreFailure("increment", err)
+      throw err
     }
-
-    return { totalHits, resetTime: new Date(Date.now() + this.windowMs) }
   }
 
   async decrement(key: string): Promise<void> {
-    await this.redis.decr(`${this.prefix}:${key}`)
+    try {
+      await this.redis.decr(`${this.prefix}:${key}`)
+    } catch (err) {
+      this.logStoreFailure("decrement", err)
+      throw err
+    }
   }
 
   async resetKey(key: string): Promise<void> {
-    await this.redis.del(`${this.prefix}:${key}`)
+    try {
+      await this.redis.del(`${this.prefix}:${key}`)
+    } catch (err) {
+      this.logStoreFailure("reset", err)
+      throw err
+    }
+  }
+
+  private logStoreFailure(operation: "increment" | "decrement" | "reset", err: unknown): void {
+    const errorClass = err instanceof Error && (err.name === "AbortError" || err.name === "TimeoutError")
+      ? "timeout"
+      : "store"
+    console.error(JSON.stringify({
+      event: "rate_limit_store_failed",
+      limiter: this.prefix,
+      operation,
+      errorClass,
+    }))
   }
 }
 
@@ -143,6 +170,7 @@ export const catalogListLimiter = createLimiter({
   windowMs: 60 * 1000,
   limit: 300,
   keyGenerator: catalogIpKey,
+  failClosed: false,
   message: { error: "Too many catalog requests. Please try again later." },
 })
 
@@ -152,6 +180,7 @@ export const courseDetailLimiter = createLimiter({
   windowMs: 60 * 1000,
   limit: 120,
   keyGenerator: catalogIpKey,
+  failClosed: false,
   message: { error: "Too many course detail requests. Please try again later." },
 })
 
@@ -161,5 +190,6 @@ export const analyticsLimiter = createLimiter({
   windowMs: 60 * 1000,
   limit: 120,
   keyGenerator: analyticsIpKey,
+  failClosed: false,
   message: { error: "Too many analytics events. Please try again later." },
 })

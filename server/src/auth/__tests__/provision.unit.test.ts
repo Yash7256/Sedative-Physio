@@ -33,6 +33,9 @@ const userFindFirst = vi.fn(async (args: { where: Record<string, unknown>; selec
 })
 
 const userCreate = vi.fn(async (args: { data: Partial<Row> }) => {
+  if (args.data.clerkUserId && rows.some((row) => row.clerkUserId === args.data.clerkUserId)) {
+    throw Object.assign(new Error("unique constraint"), { code: "P2002", meta: { target: ["clerkUserId"] } })
+  }
   const row: Row = {
     id: `local_${nextId++}`,
     clerkUserId: null,
@@ -76,6 +79,14 @@ vi.mock("../../lib/prisma.js", () => ({
       updateMany: (...a: unknown[]) => userUpdateMany(...(a as [never])),
     },
     authAuditLog: { create: (...a: unknown[]) => authAuditLogCreate(...(a as [never])) },
+    $transaction: (arg: unknown) =>
+      typeof arg === "function"
+        ? (arg as (tx: unknown) => Promise<unknown>)({
+            user: {
+              updateMany: (...a: unknown[]) => userUpdateMany(...(a as [never])),
+            },
+          })
+        : Promise.all(arg as Promise<unknown>[]),
   },
 }))
 
@@ -85,6 +96,7 @@ vi.mock("../../lib/clerk.js", () => ({
 }))
 
 const { ensureAuthProfile } = await import("../services/provision.js")
+const { anonymiseProfile } = await import("../services/profile-sync.js")
 
 const CLERK_ID = "user_2provision"
 
@@ -220,11 +232,10 @@ describe("ensureAuthProfile", () => {
     expect(rows).toHaveLength(0)
   })
 
-  it("does not revive a deleted account; creates a clean profile from Clerk", async () => {
-    // A tombstoned row keeps its history but anonymiseProfile nulls clerkUserId and PII.
+  it("does not recreate a deleted Clerk identity", async () => {
     rows.push({
       id: "local_dead",
-      clerkUserId: null,
+      clerkUserId: CLERK_ID,
       email: null,
       fullName: null,
       collegeName: null,
@@ -235,8 +246,37 @@ describe("ensureAuthProfile", () => {
     const profile = await ensureAuthProfile(CLERK_ID)
 
     expect(clerkGetUser).toHaveBeenCalledWith(CLERK_ID)
-    expect(profile?.clerkUserId).toBe(CLERK_ID)
-    expect(rows).toHaveLength(2)
+    expect(profile).toBeNull()
+    expect(rows).toHaveLength(1)
+    expect(rows[0]).toMatchObject({ clerkUserId: CLERK_ID, deletedAt: expect.any(Date) })
+  })
+
+  it("does not recreate identity when deletion lands after Clerk read but before sync", async () => {
+    let releaseSyncRead!: () => void
+    let syncReadStarted!: () => void
+    const syncReadGate = new Promise<void>((resolve) => {
+      releaseSyncRead = resolve
+    })
+    const syncReadEntered = new Promise<void>((resolve) => {
+      syncReadStarted = resolve
+    })
+    userFindFirst.mockImplementation(async (args) => {
+      if (args.where.deletedAt === undefined && args.select?.fullName) {
+        syncReadStarted()
+        await syncReadGate
+      }
+      const match = rows.find((row) => matches(row, args.where))
+      return match ? pick(match, args.select) : null
+    })
+
+    const pendingProvision = ensureAuthProfile(CLERK_ID)
+    await syncReadEntered
+    await anonymiseProfile(CLERK_ID)
+    releaseSyncRead()
+
+    await expect(pendingProvision).resolves.toBeNull()
+    expect(rows).toHaveLength(1)
+    expect(rows[0]).toMatchObject({ clerkUserId: CLERK_ID, deletedAt: expect.any(Date) })
   })
 
   it("lets a Clerk outage surface as an error, not as a missing account", async () => {

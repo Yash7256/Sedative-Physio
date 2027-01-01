@@ -1,12 +1,11 @@
 import { Link, useLocation } from "react-router-dom"
-import { Home, Contact, Clock, CircleUser, User } from "lucide-react"
+import { Home, Contact, CircleUser, User } from "lucide-react"
 import { scrollToTop } from "@/lib/animations"
 
 const tabs = [
   { label: "Home", icon: Home, to: "/" },
-  { label: "Resources", icon: Clock, to: "/resources" },
   { label: "Contact", icon: Contact, to: "/contact" },
-  { label: "Profile", icon: CircleUser, to: "/cart" },
+  { label: "Profile", icon: CircleUser, to: "/account" },
   { label: "About", icon: User, to: "/about" },
 ] as const
 

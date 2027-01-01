@@ -6,8 +6,6 @@ import {
 } from "../auth/config.js"
 import { prisma } from "../lib/prisma.js"
 import { getRedisClient } from "../lib/redis.js"
-import { probeStorage } from "../notes/r2.js"
-import { paymentsReachable } from "../payments/service.js"
 
 export const healthRouter = Router()
 
@@ -23,8 +21,6 @@ export interface ReadinessReport {
     clerk: boolean
     clerkWebhook: boolean
     redis: boolean
-    storage: boolean
-    payments: boolean
   }
 }
 
@@ -55,7 +51,7 @@ async function bounded<T>(work: Promise<T>, fallback: T): Promise<T> {
  * traffic here, not a place to publish connection strings or error messages.
  */
 export async function readinessReport(env: NodeJS.ProcessEnv = process.env): Promise<ReadinessReport> {
-  const [database, redis, storage, payments] = await Promise.all([
+  const [database, redis] = await Promise.all([
     bounded(
       Promise.resolve().then(async () => {
         if (!env.DATABASE_URL) return false
@@ -72,8 +68,6 @@ export async function readinessReport(env: NodeJS.ProcessEnv = process.env): Pro
       }),
       false,
     ),
-    bounded(probeStorage(), false),
-    bounded(paymentsReachable(env), false),
   ])
 
   const checks = {
@@ -81,8 +75,6 @@ export async function readinessReport(env: NodeJS.ProcessEnv = process.env): Pro
     clerk: Boolean(env.CLERK_SECRET_KEY?.trim()) && isPublishableKeyConfigured(getClerkPublishableKey(env)),
     clerkWebhook: Boolean(env.CLERK_WEBHOOK_SECRET?.trim()),
     redis,
-    storage,
-    payments,
   }
   return {
     status: Object.values(checks).every(Boolean) ? "ready" : "unavailable",

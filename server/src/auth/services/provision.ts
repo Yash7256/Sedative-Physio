@@ -1,3 +1,4 @@
+import { GatewayError } from "../../lib/errors.js"
 import { getClerkClient } from "../../lib/clerk.js"
 import { getAuthProfile } from "./me.js"
 import { syncProfileFromClerk } from "./profile-sync.js"
@@ -25,7 +26,18 @@ export async function ensureAuthProfile(clerkUserId: string) {
   const clerkUser = await readClerkUser(clerkUserId)
   if (!clerkUser) return null
 
-  await syncProfileFromClerk(clerkUser, { allowCreate: true })
+  const outcome = await syncProfileFromClerk(clerkUser, { allowCreate: true })
+  if (outcome.action === "stale") {
+    // A webhook or profile write moved the row while this request fetched
+    // Clerk. Take a new snapshot and retry once rather than returning the
+    // potentially stale row to the caller.
+    const fresh = await readClerkUser(clerkUserId)
+    if (!fresh) return null
+    const retry = await syncProfileFromClerk(fresh, { allowCreate: true, authoritative: true })
+    if (retry.action === "stale") {
+      throw new GatewayError("Profile sync could not be completed. Please try again.")
+    }
+  }
   return getAuthProfile(clerkUserId)
 }
 

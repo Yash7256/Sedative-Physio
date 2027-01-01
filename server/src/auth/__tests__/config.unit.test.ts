@@ -39,6 +39,18 @@ describe("auth config (F-07)", () => {
 })
 
 describe("publishable key config", () => {
+  it("derives the exact Clerk session issuer from the publishable key", async () => {
+    const { getClerkIssuer } = await import("../config.js")
+    expect(getClerkIssuer(testPublishableKey)).toBe("https://clerk.example.com")
+  })
+
+  it("fails closed for a malformed publishable-key issuer", async () => {
+    const { getClerkIssuer } = await import("../config.js")
+    expect(() => getClerkIssuer("pk_test_not-a-valid-encoded-host")).toThrow(
+      "Clerk publishable key configuration is invalid.",
+    )
+  })
+
   it("prefers the server variable and falls back to the Vite variable", async () => {
     const { getClerkPublishableKey } = await import("../config.js")
 
@@ -154,6 +166,27 @@ describe("CORS origin config", () => {
       expect(message).toMatch(/secret/i)
       expect(message).not.toMatch(/CLERK_|VITE_|\.env/)
     }
+  })
+
+  it("production rejects insecure browser and authorized-party origins", async () => {
+    const { assertProductionConfig } = await import("../config.js")
+    const base = {
+      NODE_ENV: "production",
+      CLERK_PUBLISHABLE_KEY: livePublishableKey,
+      CLERK_SECRET_KEY: secretLikeKey,
+      CLERK_WEBHOOK_SECRET: "whsec_fixture",
+      CORS_ALLOWED_ORIGINS: "https://example.com",
+      CLERK_AUTHORIZED_PARTIES: "https://example.com",
+    }
+
+    expect(() => assertProductionConfig({
+      ...base,
+      CORS_ALLOWED_ORIGINS: "http://example.com",
+    } as unknown as NodeJS.ProcessEnv)).toThrow(/HTTPS/)
+    expect(() => assertProductionConfig({
+      ...base,
+      CLERK_AUTHORIZED_PARTIES: "http://example.com",
+    } as unknown as NodeJS.ProcessEnv)).toThrow(/HTTPS/)
   })
 
   it("production refuses localhost authorized parties", async () => {

@@ -29,7 +29,7 @@ export function RequireAuth({ children }: { children: React.ReactNode }) {
             Sign in to view this page
           </h1>
           <p className="max-w-sm text-sm text-[#686a6b] dark:text-[#b4b4af]">
-            Your account, courses and orders are tied to your profile.
+            Your profile is tied to your account.
           </p>
         </div>
         <SignInButton mode="modal">

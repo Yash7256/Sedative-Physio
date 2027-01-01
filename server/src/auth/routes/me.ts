@@ -66,28 +66,41 @@ meRouter.get("/", requireAuth, readLimiter, (req, res) =>
  * Clerk, and accepting an edit here that Clerk does not know about would be
  * reverted by the next `user.updated` webhook.
  */
-meRouter.patch("/", requireAuth, updateLimiter, async (req, res) => {
-  try {
-    const clerkUserId = readAuthUserId(req)!
-    const body = (req.body ?? {}) as Record<string, unknown>
+meRouter.patch("/", requireAuth, updateLimiter, (req, res) =>
+  runWithRequestContext(requestContext(req), async () => {
+    try {
+      const clerkUserId = readAuthUserId(req)!
+      const body = (req.body ?? {}) as Record<string, unknown>
 
-    // Reject non-strings rather than letting them reach the length check, where a
-    // number would be compared against a limit and a `null` would silently clear
-    // a field the caller never mentioned.
-    const updates: { fullName?: string; collegeName?: string } = {}
-    for (const field of ["fullName", "collegeName"] as const) {
-      const value = body[field]
-      if (value === undefined) continue
-      if (typeof value !== "string") {
-        res.status(400).json({ error: `${field} must be a string` })
-        return
+      // Strict shape: only the two editable fields may appear at all.
+      // Unknown properties (role, email, password, ids, anything else) are
+      // rejected outright instead of being silently dropped, so a client
+      // can never believe it changed a field this API does not own.
+      for (const key of Object.keys(body)) {
+        if (key !== "fullName" && key !== "collegeName") {
+          res.status(400).json({ error: `Unknown field: ${key}` })
+          return
+        }
       }
-      updates[field] = value
-    }
 
-    const profile = await updateAuthProfile(clerkUserId, updates)
-    res.json(profile)
-  } catch (err) {
-    handleError(err, res, req)
-  }
-})
+      // Reject non-strings rather than letting them reach the length check, where a
+      // number would be compared against a limit and a `null` would silently clear
+      // a field the caller never mentioned.
+      const updates: { fullName?: string; collegeName?: string } = {}
+      for (const field of ["fullName", "collegeName"] as const) {
+        const value = body[field]
+        if (value === undefined) continue
+        if (typeof value !== "string") {
+          res.status(400).json({ error: `${field} must be a string` })
+          return
+        }
+        updates[field] = value
+      }
+
+      const profile = await updateAuthProfile(clerkUserId, updates)
+      res.json(profile)
+    } catch (err) {
+      handleError(err, res, req)
+    }
+  }),
+)

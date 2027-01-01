@@ -1,23 +1,23 @@
-import { Router, type Request, type Response } from "express"
+﻿import { Router, type Request, type Response } from "express"
 import type { Store } from "express-rate-limit"
 
-import { BadRequestError, handleError } from "../lib/errors.js"
+import { BadRequestError, GatewayError, handleError } from "../lib/errors.js"
 import { createLimiter } from "../lib/rate-limit.js"
 import { requestContext, runWithRequestContext } from "./context.js"
 import { AUDIT_EVENT } from "./constants.js"
 import { recordAuditEventSafely } from "./services/audit.js"
 import { anonymiseProfile, syncProfileFromClerk } from "./services/profile-sync.js"
+import { ensureAuthProfile, readClerkUser } from "./services/provision.js"
+import { classifyClerkEvent, verifyClerkEvent } from "./services/webhook-verify.js"
 import {
   claimWebhookEvent,
   markWebhookEventFailed,
   markWebhookEventProcessed,
 } from "./services/webhook-events.js"
-import { ensureAuthProfile, readClerkUser } from "./services/provision.js"
-import { classifyClerkEvent, verifyClerkEvent } from "./services/webhook-verify.js"
 
 /**
  * Clerk webhook receiver. The one inbound endpoint that is not itself
- * authenticated by Clerk — the signature is the credential.
+ * authenticated by Clerk â€” the signature is the credential.
  */
 export const clerkWebhookRouter = Router()
 
@@ -26,7 +26,7 @@ const WINDOW_MS = 60 * 1000
 /**
  * A flood guard, deliberately far above any real delivery rate.
  *
- * The threat is not forgery — the signature stops that — it is that every
+ * The threat is not forgery â€” the signature stops that â€” it is that every
  * inbound request costs an HMAC verification and a JSON parse whether or not
  * it is legitimate, so an unauthenticated caller can spend server CPU for free.
  * Limiting here, ahead of `verifyClerkEvent`, is what makes that expensive.
@@ -89,7 +89,7 @@ const GLOBAL_KEY = "clerk-webhook-global"
 const { perIp, globalCeiling } = createDeliveryLimiters({ perIp: 300, global: 3000 })
 
 /**
- * POST /api/auth/webhooks/clerk — mirrors Clerk user state into the local
+ * POST /api/auth/webhooks/clerk â€” mirrors Clerk user state into the local
  * profile table.
  *
  * Always answers 200 for a correctly signed event, including unknown event
@@ -106,9 +106,6 @@ clerkWebhookRouter.post("/", perIp, globalCeiling, (req: Request, res: Response)
       try {
         event = classifyClerkEvent(verifyClerkEvent(rawBody, req.headers))
       } catch (err) {
-        // Verification failures are the signal an attacker (or a rotated
-        // secret) is probing this endpoint. Record the error *name* only —
-        // never the payload, headers or signature values.
         await recordAuditEventSafely({
           userId: null,
           event: AUDIT_EVENT.WEBHOOK_VERIFICATION_FAILED,
@@ -118,9 +115,6 @@ clerkWebhookRouter.post("/", perIp, globalCeiling, (req: Request, res: Response)
         throw err
       }
 
-      // Persistent deduplication: claim this Svix delivery before running
-      // any side effect. A duplicate (already processed, or in flight from a
-      // concurrent delivery) is acknowledged without re-executing anything.
       const svixIdHeader = req.headers["svix-id"]
       const svixId = typeof svixIdHeader === "string" && svixIdHeader.length > 0 ? svixIdHeader : null
       const eventLabel =
@@ -136,44 +130,33 @@ clerkWebhookRouter.post("/", perIp, globalCeiling, (req: Request, res: Response)
           case "upsert": {
             const out = await syncProfileFromClerk(event.data, { allowCreate: false })
             if (out.action === "stale") {
-              // Out-of-order delivery: never apply the stale payload. Re-read
-              // Clerk (the authoritative current state) and apply that instead.
               const fresh = await readClerkUser(event.data.id)
               if (fresh) {
-                await syncProfileFromClerk(fresh, { allowCreate: false, authoritative: true })
+                const retry = await syncProfileFromClerk(fresh, { allowCreate: false, authoritative: true })
+                if (retry.action === "stale") {
+                  throw new GatewayError("Profile sync could not be completed. Please retry the webhook.")
+                }
               }
             } else if (out.action === "noop" && event.eventType === "user.created") {
               const profile = await ensureAuthProfile(event.data.id)
-              if (!profile) {
-                console.warn("Clerk webhook: user.created for a user Clerk no longer has")
-              }
+              if (!profile) console.warn("Clerk webhook: user.created for a user Clerk no longer has")
             }
             break
           }
-
           case "delete":
             await anonymiseProfile(event.clerkUserId)
             break
-
           case "ignore":
-            // Authenticated but not actionable. Warned rather than swallowed: the
-            // response is 200, so nothing else would surface this.
             console.warn("Clerk webhook ignored:", event.reason)
             break
         }
       } catch (err) {
-        // Record the failure (error name only) so Clerk's retry can reclaim
-        // this delivery instead of it being lost or double-applied.
         await markWebhookEventFailed(svixId, err instanceof Error ? err.name : "Unknown")
         throw err
       }
-      await markWebhookEventProcessed(svixId)
 
-      res.status(200).json(
-        event.kind === "ignore"
-          ? { received: true, ignored: event.reason }
-          : { received: true },
-      )
+      await markWebhookEventProcessed(svixId)
+      res.status(200).json(event.kind === "ignore" ? { received: true, ignored: event.reason } : { received: true })
     } catch (err) {
       handleError(err, res, req)
     }
@@ -193,3 +176,4 @@ function readRawBody(req: Request): string {
   if (Buffer.isBuffer(raw) && raw.length > 0) return raw.toString("utf8")
   throw new BadRequestError("A JSON request body is required.")
 }
+

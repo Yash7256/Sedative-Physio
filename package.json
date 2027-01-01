@@ -13,11 +13,7 @@
     "check:deploy": "node scripts/check-deploy-deps.mjs",
     "test:deps": "node --test scripts/__tests__/*.test.mjs",
     "dev": "concurrently \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
-    "install:all": "npm install && npm --prefix server install && npm --prefix client install",
-    "db:seed": "npm --prefix server run db:seed",
-    "db:seed:courses": "npm --prefix server run db:seed:courses",
-    "db:seed:notes": "npm --prefix server run db:seed:notes",
-    "db:seed:models": "npm --prefix server run db:seed:models"
+    "install:all": "npm install && npm --prefix server install && npm --prefix client install"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1177.0",

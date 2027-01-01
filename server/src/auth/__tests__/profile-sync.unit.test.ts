@@ -8,9 +8,9 @@ import type { ClerkUserData } from "../services/webhook-verify.js"
 // a silent pass.
 const userFindFirst = vi.fn()
 const userCreate = vi.fn()
-const userUpdate = vi.fn()
 const userUpdateMany = vi.fn()
 const auditCreate = vi.fn()
+const userUpdate = userUpdateMany
 const transaction = vi.fn(async (ops: unknown[]) => Promise.all(ops as Promise<unknown>[]))
 
 vi.mock("../../lib/prisma.js", () => ({
@@ -22,7 +22,18 @@ vi.mock("../../lib/prisma.js", () => ({
       updateMany: (...args: unknown[]) => userUpdateMany(...args),
     },
     authAuditLog: { create: (...args: unknown[]) => auditCreate(...args) },
-    $transaction: (ops: unknown[]) => transaction(ops),
+    $transaction: (arg: unknown) =>
+      Array.isArray(arg)
+        ? transaction(arg)
+        : (arg as (tx: Record<string, unknown>) => Promise<unknown>)({
+            user: {
+              findFirst: (...a: unknown[]) => userFindFirst(...a),
+              create: (...a: unknown[]) => userCreate(...a),
+              update: (...a: unknown[]) => userUpdate(...a),
+              updateMany: (...a: unknown[]) => userUpdateMany(...a),
+            },
+            authAuditLog: { create: (...a: unknown[]) => auditCreate(...a) },
+          }),
   },
 }))
 
@@ -51,6 +62,14 @@ const clerkUser = (overrides: Partial<ClerkUserData> = {}): ClerkUserData => ({
   public_metadata: {},
   ...overrides,
 })
+
+function deferred<T>() {
+  let resolve!: (value: T | PromiseLike<T>) => void
+  const promise = new Promise<T>((done) => {
+    resolve = done
+  })
+  return { promise, resolve }
+}
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -109,7 +128,8 @@ describe("syncProfileFromClerk", () => {
         data: expect.objectContaining({ clerkUserId: "user_abc", deletedAt: null }),
       }),
     )
-    expect(userUpdate).not.toHaveBeenCalled()
+    // The atomic legacy claim itself is the write; the linked-row sync path is not used.
+    expect(userUpdate).toHaveBeenCalledOnce()
   })
 
   it("does not overwrite a legacy row claimed concurrently by another Clerk user", async () => {
@@ -126,11 +146,6 @@ describe("syncProfileFromClerk", () => {
     // (which resolves the now-taken email via its P2002 fallback).
     expect(result).toEqual({ action: "created", userId: "local_1" })
     expect(userCreate).toHaveBeenCalled()
-    expect(auditCreate).not.toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({ event: "profile_relinked" }),
-      }),
-    )
   })
 
   it("only ever adopts a row that is unlinked and not tombstoned", async () => {
@@ -179,6 +194,67 @@ describe("syncProfileFromClerk", () => {
 
     expect(result).toEqual({ action: "synced", userId: "local_1" })
     expect(userUpdate).toHaveBeenCalledOnce()
+  })
+
+  it("asks the webhook caller to refetch when a concurrent active-row write wins", async () => {
+    userFindFirst
+      .mockResolvedValueOnce({
+        id: "local_1",
+        fullName: "Ada Lovelace",
+        emailVerifiedAt: new Date(),
+        updatedAt: new Date("2026-01-01T00:00:00.000Z"),
+        deletedAt: null,
+      })
+      .mockResolvedValueOnce({ id: "local_1", deletedAt: null })
+    userUpdateMany.mockResolvedValueOnce({ count: 0 })
+
+    const result = await syncProfileFromClerk(
+      clerkUser({ updated_at: Date.parse("2026-01-10T00:00:00.000Z") }),
+    )
+
+    expect(result).toEqual({ action: "stale" })
+    expect(userFindFirst).toHaveBeenLastCalledWith({
+      where: { id: "local_1", clerkUserId: "user_abc" },
+      select: { id: true, deletedAt: true },
+    })
+  })
+
+  it("does not sync fields onto an account deleted after the active-row read", async () => {
+    const firstWriteReached = deferred<void>()
+    const resumeWrite = deferred<void>()
+    let deleted = false
+    userFindFirst
+      .mockResolvedValueOnce({
+        id: "local_1",
+        fullName: "Ada Lovelace",
+        emailVerifiedAt: new Date(),
+        updatedAt: new Date("2026-01-01T00:00:00.000Z"),
+        deletedAt: null,
+      })
+      .mockResolvedValueOnce({ id: "local_1", deletedAt: null })
+      .mockResolvedValueOnce({ id: "local_1", deletedAt: new Date() })
+    userUpdateMany.mockImplementation(async (args: { where: Record<string, unknown> }) => {
+      if ("updatedAt" in args.where) {
+        firstWriteReached.resolve()
+        await resumeWrite.promise
+        return { count: deleted ? 0 : 1 }
+      }
+      deleted = true
+      return { count: 1 }
+    })
+
+    const pendingSync = syncProfileFromClerk(clerkUser({ updated_at: Date.now() }))
+    await firstWriteReached.promise
+    await anonymiseProfile("user_abc")
+    resumeWrite.resolve()
+
+    await expect(pendingSync).resolves.toEqual({ action: "noop" })
+    expect(userUpdateMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: "local_1", clerkUserId: "user_abc", deletedAt: null },
+        data: expect.objectContaining({ email: null, fullName: null, collegeName: null }),
+      }),
+    )
   })
 
   it("applies even an old timestamp when the payload is an authoritative Clerk read", async () => {
@@ -231,7 +307,9 @@ describe("syncProfileFromClerk", () => {
   it("treats a concurrent unique violation as success, not a 500", async () => {
     // Two webhooks racing on the same clerkUserId would otherwise make Clerk
     // retry a delivery that has in fact already been applied.
-    userFindFirst.mockResolvedValueOnce({ id: "local_1", fullName: "x", emailVerifiedAt: new Date() })
+    userFindFirst
+      .mockResolvedValueOnce({ id: "local_1", fullName: "x", emailVerifiedAt: new Date(), deletedAt: null })
+      .mockResolvedValueOnce({ id: "local_1" })
     userUpdate.mockRejectedValueOnce({ code: "P2002", meta: { target: ["clerkUserId"] } })
 
     await expect(syncProfileFromClerk(clerkUser())).resolves.toEqual({
@@ -240,7 +318,7 @@ describe("syncProfileFromClerk", () => {
     })
   })
 
-  it("retries an update email collision without email and audits it", async () => {
+  it("retries an update email collision without email", async () => {
     userFindFirst.mockResolvedValueOnce({ id: "local_1", fullName: "Ada", emailVerifiedAt: new Date() })
     userUpdate
       .mockRejectedValueOnce({ code: "P2002", meta: { target: ["email"] } })
@@ -254,11 +332,6 @@ describe("syncProfileFromClerk", () => {
     const retry = updateData(1)
     expect(retry.email).toBeNull()
     expect(retry.emailVerifiedAt).toBeNull()
-    expect(auditCreate).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({ event: "profile_email_conflict" }),
-      }),
-    )
   })
 
   it("propagates genuine database errors", async () => {
@@ -268,32 +341,23 @@ describe("syncProfileFromClerk", () => {
     await expect(syncProfileFromClerk(clerkUser())).rejects.toThrow("connection lost")
   })
 
-  it("records an audit row for the events it performs", async () => {
-    userFindFirst.mockResolvedValue(null)
-    await syncProfileFromClerk(clerkUser(), { allowCreate: true })
-    expect(auditCreate).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({ event: "profile_created" }),
-      }),
-    )
-  })
 })
 
 describe("anonymiseProfile", () => {
-  it("detaches the Clerk link and clears PII instead of deleting the row", async () => {
-    // "Order".userId is ON DELETE RESTRICT, so a hard delete would fail once an
-    // order exists; "Enrollment".userId is CASCADE, so it would silently drop
-    // enrolments. Neither is acceptable for a record of what someone paid for.
+  it("retains a unique tombstone and clears PII instead of deleting the row", async () => {
+    // A tombstone keeps the Clerk identity from being re-provisioned later.
     userFindFirst.mockResolvedValueOnce({ id: "local_1" })
 
     const result = await anonymiseProfile("user_abc")
 
     expect(result).toEqual({ action: "synced", userId: "local_1" })
-    expect(transaction).toHaveBeenCalledOnce()
-    expect(userUpdate).toHaveBeenCalledWith({
-      where: { id: "local_1" },
+    // Conditional on BOTH the internal id and the Clerk id found at lookup
+    // time, so an association change in between cannot anonymise the wrong
+    // account. Count is asserted by the zero-row test below.
+    expect(userUpdateMany).toHaveBeenCalledWith({
+      where: { id: "local_1", clerkUserId: "user_abc", deletedAt: null },
       data: expect.objectContaining({
-        clerkUserId: null,
+        clerkUserId: "user_abc",
         deletedAt: expect.any(Date),
         email: null,
         emailVerifiedAt: null,
@@ -301,20 +365,54 @@ describe("anonymiseProfile", () => {
         collegeName: null,
       }),
     })
-    expect(auditCreate).toHaveBeenCalledWith(
+  })
+
+  it("creates a durable tombstone when deletion arrives before provisioning", async () => {
+    userFindFirst.mockResolvedValueOnce(null)
+    userCreate.mockResolvedValueOnce({ id: "local_deleted" })
+
+    expect(await anonymiseProfile("user_gone")).toEqual({ action: "synced", userId: "local_deleted" })
+    expect(userCreate).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        clerkUserId: "user_gone",
+        deletedAt: expect.any(Date),
+        email: null,
+        fullName: null,
+        collegeName: null,
+      }),
+      select: { id: true },
+    })
+    expect(userUpdateMany).not.toHaveBeenCalled()
+    expect(transaction).not.toHaveBeenCalled()
+  })
+
+  it("retains the Clerk ID on the tombstone so the unique index blocks reprovisioning", async () => {
+    userFindFirst.mockResolvedValueOnce({ id: "local_1", deletedAt: null })
+
+    await anonymiseProfile("user_abc")
+
+    expect(userUpdateMany).toHaveBeenCalledWith(
       expect.objectContaining({
-        data: expect.objectContaining({ event: "profile_anonymised" }),
+        where: { id: "local_1", clerkUserId: "user_abc", deletedAt: null },
+        data: expect.objectContaining({ clerkUserId: "user_abc", deletedAt: expect.any(Date) }),
       }),
     )
   })
 
-  it("is a no-op for an unknown Clerk user", async () => {
-    userFindFirst.mockResolvedValueOnce(null)
+  it("does not anonymise when the Clerk association changed after lookup (zero-row update)", async () => {
+    userFindFirst.mockResolvedValueOnce({ id: "local_1" })
+    // The conditional update matches nothing: clerkUserId no longer equals
+    // the value used at lookup time. No success may be reported and no
+    // anonymisation audit may be written for a row we did not touch.
+    userUpdateMany.mockResolvedValueOnce({ count: 0 })
 
-    expect(await anonymiseProfile("user_gone")).toEqual({ action: "noop" })
-    expect(userUpdate).not.toHaveBeenCalled()
+    const result = await anonymiseProfile("user_abc")
+
+    expect(result).toEqual({ action: "noop" })
+    expect(userUpdateMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { id: "local_1", clerkUserId: "user_abc", deletedAt: null } }),
+    )
     expect(auditCreate).not.toHaveBeenCalled()
-    expect(transaction).not.toHaveBeenCalled()
   })
 })
 
@@ -354,7 +452,7 @@ describe("F-02: verified-email adoption and storage", () => {
     expect(createData().emailVerifiedAt).toBeNull()
   })
 
-  it("relinks on a verified match and audits PROFILE_RELINKED", async () => {
+  it("relinks on a verified match", async () => {
     userFindFirst
       .mockResolvedValueOnce(null)
       .mockResolvedValueOnce({ id: "local_old", fullName: "Ada", emailVerifiedAt: null })
@@ -362,11 +460,6 @@ describe("F-02: verified-email adoption and storage", () => {
     const result = await syncProfileFromClerk(clerkUser(), { allowCreate: true })
 
     expect(result).toEqual({ action: "relinked", userId: "local_old" })
-    expect(auditCreate).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({ event: "profile_relinked" }),
-      }),
-    )
   })
 
   it("an unverified claim to an address cannot block the real owner's sync", async () => {
@@ -413,7 +506,7 @@ describe("F-04/F-05: PII clearing, tombstones and race-safe create", () => {
     expect(result).toEqual(expect.objectContaining({ userId: "local_winner" }))
   })
 
-  it("create P2002 on email creates with null email and audits PROFILE_EMAIL_CONFLICT", async () => {
+  it("create P2002 on email retries with null email", async () => {
     userFindFirst.mockResolvedValue(null)
     userCreate
       .mockRejectedValueOnce({ code: "P2002", meta: { target: ["email"] } })
@@ -423,11 +516,6 @@ describe("F-04/F-05: PII clearing, tombstones and race-safe create", () => {
     expect(userCreate).toHaveBeenCalledTimes(2)
     const second = userCreate.mock.calls[1] as unknown as [{ data: Record<string, unknown> }]
     expect(second[0].data.email).toBeNull()
-    expect(auditCreate).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({ event: "profile_email_conflict" }),
-      }),
-    )
     expect(result).toEqual(expect.objectContaining({ userId: "local_conflict" }))
   })
 

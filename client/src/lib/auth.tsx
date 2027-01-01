@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react"
-import { useAuth } from "@clerk/clerk-react"
+import { useAuth, useClerk } from "@clerk/clerk-react"
 import { QueryClientContext } from "@tanstack/react-query"
+import { useNavigate } from "react-router-dom"
 
 import { ApiError, apiJson, isRetryableApiError } from "./api"
 
@@ -35,6 +36,14 @@ interface AuthContextValue {
   isProfilePending: boolean
   /** Set only when the session is valid but the profile could not be read. */
   error: string | null
+  /**
+   * The backend rejected the session with 401 while Clerk still reports a
+   * sign-in (expired/revoked token, or a backend sync issue). This is a
+   * deliberate, visible state — never an automatic sign-out: Clerk remains
+   * the authority for frontend identity, and sign-out stays a user action.
+   * Only 401 sets it; 403/5xx/network failures never do.
+   */
+  sessionExpired: boolean
   refresh: () => void
   /**
    * Saves an edit to the caller's own profile and returns the stored result.
@@ -78,6 +87,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [profile, setProfile] = useState<AuthProfile | null>(null)
   const [isProfilePending, setIsProfilePending] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [sessionExpired, setSessionExpired] = useState(false)
   const [reloadNonce, setReloadNonce] = useState(0)
   // Nullable: the provider also mounts in tests without a QueryClient.
   const queryClient = useContext(QueryClientContext)
@@ -112,6 +122,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (!isSignedIn || !clerkUserId) {
       setProfile(null)
       setError(null)
+      setSessionExpired(false)
       setIsProfilePending(false)
       return
     }
@@ -127,11 +138,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     const attempt = async (delays: number[]) => {
       setIsProfilePending(true)
+      setSessionExpired(false)
       try {
         const next = await apiJson<AuthProfile>("/api/auth/me")
         if (cancelled) return
         setProfile(next)
         setError(null)
+        setSessionExpired(false)
         setIsProfilePending(false)
       } catch (err) {
         if (cancelled) return
@@ -143,16 +156,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
 
         setProfile(null)
-        // A terminal 401 means there is no valid Clerk session behind this
-        // profile load. It is a real state but not an error string — the UI
-        // shows no profile rather than a failure the user cannot act on.
-        setError(
-          err instanceof ApiError && err.isUnauthorized
-            ? null
-            : err instanceof Error
-              ? err.message
-              : "Could not load your profile.",
-        )
+        // A terminal 401 while Clerk reports signed-in means the backend no
+        // longer accepts this session (expired/revoked token or sync issue).
+        // Surface it as an explicit session-expired state — visible and
+        // actionable — rather than silently blanking the profile. Clerk is
+        // still the identity authority, so this never signs the user out by
+        // itself; every other failure (403/5xx/network) is an ordinary error.
+        if (err instanceof ApiError && err.isUnauthorized) {
+          setSessionExpired(true)
+          setError("Your session has expired. Please sign in again.")
+        } else {
+          setSessionExpired(false)
+          setError(err instanceof Error ? err.message : "Could not load your profile.")
+        }
         setIsProfilePending(false)
       }
     }
@@ -176,6 +192,37 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     queryClient.removeQueries({ predicate: notPublic })
   }, [isLoaded, clerkUserId, queryClient])
 
+  // Centralized backend-401 reaction for app queries/mutations: while Clerk
+  // reports a sign-in, a 401 from *any* protected call means the backend no
+  // longer accepts the session, so raise the same session-expired state the
+  // profile probe raises. This is deliberately only a state transition —
+  // setting an already-true boolean is a no-op, so simultaneous 401s cannot
+  // stack up duplicate recovery work, trigger sign-outs, or loop (nothing
+  // here refetches). 403 (authorization), 5xx and network errors never set
+  // it, and a 401 while signed-out is ordinary data, not an expiry.
+  useEffect(() => {
+    if (!queryClient) return
+    const onCacheError = (error: unknown) => {
+      if (error instanceof ApiError && error.isUnauthorized && clerkUserIdRef.current) {
+        setSessionExpired(true)
+      }
+    }
+    const unsubscribeQueries = queryClient.getQueryCache().subscribe((event) => {
+      if (event.type === "updated" && event.query.state.status === "error") {
+        onCacheError(event.query.state.error)
+      }
+    })
+    const unsubscribeMutations = queryClient.getMutationCache().subscribe((event) => {
+      if (event.type === "updated" && event.mutation.state.status === "error") {
+        onCacheError(event.mutation.state.error)
+      }
+    })
+    return () => {
+      unsubscribeQueries()
+      unsubscribeMutations()
+    }
+  }, [queryClient])
+
   // Defence in depth alongside the effect cleanup: never expose a profile
   // whose owner is not the currently signed-in Clerk user.
   const visibleProfile = profile && clerkUserId && profile.clerkUserId === clerkUserId ? profile : null
@@ -187,10 +234,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       profile: visibleProfile,
       isProfilePending,
       error,
+      sessionExpired,
       refresh,
       updateProfile,
     }),
-    [isSignedIn, isLoaded, visibleProfile, isProfilePending, error, refresh, updateProfile],
+    [isSignedIn, isLoaded, visibleProfile, isProfilePending, error, sessionExpired, refresh, updateProfile],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
@@ -200,4 +248,32 @@ export function useAuthProfile(): AuthContextValue {
   const ctx = useContext(AuthContext)
   if (!ctx) throw new Error("useAuthProfile must be used inside <AuthProvider>")
   return ctx
+}
+
+/**
+ * The one logout policy, shared by the navbar and the Account page:
+ *
+ * - successful `signOut()` → navigate to the public home page;
+ * - failed `signOut()` → stay exactly where the user is, surface
+ *   `logoutError`, and change nothing else. Clerk's own state remains the
+ *   authority, so a rejected sign-out never falsely renders a signed-out UI
+ *   and never leaks an unhandled rejection.
+ */
+export function useLogout(): { signOutAndLeave: () => Promise<void>; logoutError: string | null } {
+  const { signOut } = useClerk()
+  const navigate = useNavigate()
+  const [logoutError, setLogoutError] = useState<string | null>(null)
+
+  const signOutAndLeave = useCallback(async () => {
+    setLogoutError(null)
+    try {
+      await signOut()
+    } catch {
+      setLogoutError("Could not sign out. Please try again.")
+      return
+    }
+    navigate("/")
+  }, [navigate, signOut])
+
+  return { signOutAndLeave, logoutError }
 }

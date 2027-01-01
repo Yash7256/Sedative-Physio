@@ -1,8 +1,8 @@
-import { SignedIn, SignedOut, SignInButton, useUser, useClerk } from "@clerk/clerk-react"
-import { Link, useNavigate } from "react-router-dom"
+import { SignedIn, SignedOut, SignInButton, useUser } from "@clerk/clerk-react"
+import { Link } from "react-router-dom"
 import { LogOut, UserRound } from "lucide-react"
 
-import { useAuthProfile, type AuthProfile } from "@/lib/auth"
+import { useAuthProfile, useLogout, type AuthProfile } from "@/lib/auth"
 
 /**
  * Session controls for the navbar.
@@ -11,10 +11,9 @@ import { useAuthProfile, type AuthProfile } from "@/lib/auth"
  * When signed in: shows the user's avatar (links to /account) + a sign-out button.
  */
 export function UserNav() {
-  const { profile, isProfilePending, error } = useAuthProfile()
+  const { profile, isProfilePending, error, sessionExpired } = useAuthProfile()
   const { user } = useUser()
-  const { signOut } = useClerk()
-  const navigate = useNavigate()
+  const { signOutAndLeave, logoutError } = useLogout()
 
   return (
     <div className="flex items-center gap-3 sm:gap-4">
@@ -28,7 +27,7 @@ export function UserNav() {
 
       <SignedIn>
         {/* Name label — hidden on small screens */}
-        <ProfileLabel profile={profile} isPending={isProfilePending} error={error} />
+        <ProfileLabel profile={profile} isPending={isProfilePending} error={error} sessionExpired={sessionExpired} />
 
         {/* Avatar — clicking navigates to the profile page */}
         <Link
@@ -51,23 +50,23 @@ export function UserNav() {
           </div>
         </Link>
 
-        {/* Sign-out button */}
+        {/* Sign-out button — intentionally visible at every width: it is the
+            only logout reachable on mobile (the Account sidebar is desktop-
+            only), and a single control avoids duplicated accessible names. */}
         <button
           type="button"
           aria-label="Sign out"
           title="Sign out"
-          onClick={() => {
-            // Navigate away either way. Signing out failing must not strand
-            // somebody on a page that is about to start 401ing, and swallowing
-            // the rejection keeps it out of the console as an unhandled error.
-            signOut()
-              .catch(() => {})
-              .finally(() => navigate("/"))
-          }}
-          className="site-nav-link hidden transition-opacity hover:opacity-55 sm:block"
+          onClick={() => void signOutAndLeave()}
+          className="site-nav-link transition-opacity hover:opacity-55"
         >
           <LogOut size={16} />
         </button>
+        {logoutError && (
+          <span role="alert" className="text-xs text-red-500">
+            {logoutError}
+          </span>
+        )}
       </SignedIn>
     </div>
   )
@@ -77,10 +76,12 @@ function ProfileLabel({
   profile,
   isPending,
   error,
+  sessionExpired,
 }: {
   profile: AuthProfile | null
   isPending: boolean
   error: string | null
+  sessionExpired: boolean
 }) {
   const label = profile?.fullName?.trim() || profile?.email || null
 
@@ -89,7 +90,9 @@ function ProfileLabel({
       className="hidden max-w-[16ch] truncate text-sm lg:block"
       aria-live="polite"
     >
-      {error ? (
+      {sessionExpired ? (
+        <span className="text-xs text-red-500">Session expired</span>
+      ) : error ? (
         <span className="text-xs text-red-500">Profile unavailable</span>
       ) : label ? (
         label
