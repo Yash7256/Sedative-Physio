@@ -1,0 +1,1 @@
+ALTER TYPE "OrderItemType" ADD VALUE 'WEBINAR';

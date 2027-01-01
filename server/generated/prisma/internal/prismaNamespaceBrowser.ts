@@ -58,6 +58,7 @@ export const ModelName = {
   Model3D: 'Model3D',
   Tutor: 'Tutor',
   Course: 'Course',
+  Webinar: 'Webinar',
   CourseSection: 'CourseSection',
   Lesson: 'Lesson',
   Order: 'Order',
@@ -66,6 +67,7 @@ export const ModelName = {
   Refund: 'Refund',
   PaymentWebhookEvent: 'PaymentWebhookEvent',
   CourseEnrollment: 'CourseEnrollment',
+  WebinarRegistration: 'WebinarRegistration',
   Enrollment: 'Enrollment'
 } as const
 
@@ -196,6 +198,27 @@ export const CourseScalarFieldEnum = {
 export type CourseScalarFieldEnum = (typeof CourseScalarFieldEnum)[keyof typeof CourseScalarFieldEnum]
 
 
+export const WebinarScalarFieldEnum = {
+  id: 'id',
+  title: 'title',
+  slug: 'slug',
+  description: 'description',
+  thumbnail: 'thumbnail',
+  status: 'status',
+  startsAt: 'startsAt',
+  durationMinutes: 'durationMinutes',
+  timezone: 'timezone',
+  capacity: 'capacity',
+  priceMinor: 'priceMinor',
+  currency: 'currency',
+  language: 'language',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WebinarScalarFieldEnum = (typeof WebinarScalarFieldEnum)[keyof typeof WebinarScalarFieldEnum]
+
+
 export const CourseSectionScalarFieldEnum = {
   id: 'id',
   courseId: 'courseId',
@@ -253,6 +276,7 @@ export const OrderItemScalarFieldEnum = {
   itemType: 'itemType',
   courseId: 'courseId',
   batchId: 'batchId',
+  webinarId: 'webinarId',
   productTitleSnapshot: 'productTitleSnapshot',
   unitPriceMinor: 'unitPriceMinor',
   currency: 'currency',
@@ -326,6 +350,21 @@ export const CourseEnrollmentScalarFieldEnum = {
 } as const
 
 export type CourseEnrollmentScalarFieldEnum = (typeof CourseEnrollmentScalarFieldEnum)[keyof typeof CourseEnrollmentScalarFieldEnum]
+
+
+export const WebinarRegistrationScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  webinarId: 'webinarId',
+  status: 'status',
+  sourceOrderItemId: 'sourceOrderItemId',
+  registeredAt: 'registeredAt',
+  cancelledAt: 'cancelledAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WebinarRegistrationScalarFieldEnum = (typeof WebinarRegistrationScalarFieldEnum)[keyof typeof WebinarRegistrationScalarFieldEnum]
 
 
 export const EnrollmentScalarFieldEnum = {
