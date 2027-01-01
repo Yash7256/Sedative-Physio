@@ -41,10 +41,8 @@ https://<your-domain>/api/payments/webhooks/razorpay
 ```
 
 Enable these events:
-- `order.paid`
 - `payment.captured`
-- `payment.failed`
-- `refund.processed`
+- `order.paid`
 
 ### Keys
 

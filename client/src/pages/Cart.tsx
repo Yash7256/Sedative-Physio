@@ -1,9 +1,15 @@
-import { useState } from "react"
-import { Link, useNavigate, useSearchParams } from "react-router-dom"
 import { useQuery } from "@tanstack/react-query"
+import { useState } from "react"
+import { ArrowLeft, ArrowRight } from "lucide-react"
+import { Link, useNavigate, useSearchParams } from "react-router-dom"
 
 import { apiJson } from "@/lib/api"
 import { useAuthProfile } from "@/lib/auth"
+import { CartItemCard, CartRecommendationCard } from "@/components/cart/CartItemCard"
+import { CartOrderSummary } from "@/components/cart/CartOrderSummary"
+import { CourseAdditionalDetails } from "@/components/cart/CourseAdditionalDetails"
+import { CourseLearningOutcomes } from "@/components/cart/CourseLearningOutcomes"
+import { fetchCatalog, fetchCatalogItemDetails } from "@/lib/catalog"
 import { loadRazorpayCheckout } from "@/lib/razorpay"
 
 type CheckoutOrder = {
@@ -16,36 +22,6 @@ type CheckoutOrder = {
   itemTitle?: string
 }
 
-type CheckoutItem =
-  | {
-      itemType: "course"
-      itemId: string
-      title: string
-      description: string | null
-      thumbnail: string | null
-      amount: number
-      currency: string
-      highlights: string[]
-      sections: { id: string; title: string; description: string | null; lessons: { id: string; title: string; type: string; duration: number | null }[] }[]
-    }
-  | {
-      itemType: "webinar"
-      itemId: string
-      title: string
-      description: string | null
-      thumbnail: string | null
-      amount: number
-      currency: string
-      startsAt: string
-      durationMinutes: number
-      timezone: string
-      language: string
-    }
-
-function formatPrice(amount: number, currency: string) {
-  return new Intl.NumberFormat("en-IN", { style: "currency", currency }).format(amount / 100)
-}
-
 export function Cart() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
@@ -53,53 +29,30 @@ export function Cart() {
   const [checkoutBusy, setCheckoutBusy] = useState(false)
   const [checkoutError, setCheckoutError] = useState<string | null>(null)
   const itemId = searchParams.get("item")
-  const itemQuery = useQuery({
-    queryKey: ["checkout", "item", itemId],
-    queryFn: () => apiJson<CheckoutItem>(`/api/payments/item?itemId=${encodeURIComponent(itemId!)}`),
-    enabled: Boolean(itemId),
+  const itemType = searchParams.get("type")
+  const catalog = useQuery({ queryKey: ["public", "catalog"], queryFn: fetchCatalog })
+  const item = catalog.data?.find((entry) => entry.id === itemId && entry.type === itemType)
+  const itemDetails = useQuery({
+    queryKey: ["public", "catalog-item", item?.type, item?.id],
+    queryFn: () => fetchCatalogItemDetails(item!.type, item!.id),
+    enabled: item !== undefined,
   })
-
-  if (!itemId) {
-    return (
-      <section className="mx-auto flex min-h-[55vh] max-w-3xl flex-col items-center justify-center px-6 text-center">
-        <h1 className="text-3xl font-semibold tracking-tight text-[#1e2233]">Your cart is empty</h1>
-        <p className="mt-3 max-w-md text-[#686a6b]">Choose a course or webinar from the highlights to see its details here.</p>
-        <Link to="/resources" className="mt-6 rounded-full bg-[#111214] px-6 py-3 text-sm font-semibold text-white">Browse resources</Link>
-      </section>
-    )
-  }
-
-  if (itemQuery.isLoading) {
-    return <div className="mx-auto flex min-h-[55vh] max-w-3xl items-center justify-center px-6 text-sm text-[#686a6b]">Loading item details…</div>
-  }
-
-  const item = itemQuery.data
-  if (!item) {
-    return (
-      <section className="mx-auto flex min-h-[55vh] max-w-3xl flex-col items-center justify-center px-6 text-center">
-        <h1 className="text-3xl font-semibold tracking-tight text-[#1e2233]">{itemQuery.isError ? "Could not load this item" : "This item is unavailable"}</h1>
-        <p className="mt-3 max-w-md text-[#686a6b]">Please return to resources and choose an available course or webinar.</p>
-        <Link to="/resources" className="mt-6 rounded-full bg-[#111214] px-6 py-3 text-sm font-semibold text-white">Browse resources</Link>
-      </section>
-    )
-  }
-
-  const selectedItem = item
+  const recommendations = (catalog.data ?? []).filter((entry) => entry.id !== item?.id).slice(0, 3)
 
   async function startCheckout() {
+    if (!item || checkoutBusy) return
     setCheckoutBusy(true)
     setCheckoutError(null)
     try {
-      const itemType = selectedItem.itemType
       const order = await apiJson<CheckoutOrder>("/api/payments/orders", {
         method: "POST",
-        body: JSON.stringify({ itemType, itemId: selectedItem.itemId }),
+        body: JSON.stringify({ itemType: item.type, itemId: item.id }),
       })
       if (order.free) {
-        navigate(`/account?purchase=success&type=${itemType}`, { replace: true })
+        navigate(`/account?purchase=success&type=${item.type}`, { replace: true })
         return
       }
-      if (!order.orderId || !order.razorpayOrderId || !order.amount || !order.currency || !order.keyId || !order.itemTitle) {
+      if (!order.orderId || !order.razorpayOrderId || order.amount === undefined || !order.currency || !order.keyId || !order.itemTitle) {
         throw new Error("Could not prepare checkout. Please try again.")
       }
 
@@ -126,8 +79,8 @@ export function Cart() {
                 signature: response.razorpay_signature,
               }),
             })
-            if (verified.paid) navigate(`/account?purchase=success&type=${itemType}`, { replace: true })
-            else setCheckoutError("Your payment is being confirmed. Your course will appear in your account once confirmed.")
+            if (verified.paid) navigate(`/account?purchase=success&type=${item.type}`, { replace: true })
+            else setCheckoutError("Your payment is being confirmed. Course access will appear in your account once confirmed.")
           } catch (err) {
             setCheckoutError(err instanceof Error ? err.message : "Payment verification failed. Please contact support before retrying.")
           } finally {
@@ -142,63 +95,85 @@ export function Cart() {
     }
   }
 
+  if (catalog.isLoading) {
+    return <p className="mx-auto flex min-h-[55vh] max-w-3xl items-center justify-center px-6 text-sm text-[#686a6b]">Loading your cart…</p>
+  }
+
+  if (catalog.isError) {
+    return <p role="alert" className="mx-auto flex min-h-[55vh] max-w-3xl items-center justify-center px-6 text-sm text-[#686a6b]">We couldn’t load your cart. Please try again shortly.</p>
+  }
+
+  if (!item) {
+    return (
+      <section className="mx-auto flex min-h-[55vh] max-w-3xl flex-col items-center justify-center px-6 text-center">
+        <h1 className="text-3xl font-semibold tracking-tight text-[#1e2233]">Your cart is empty</h1>
+        <p className="mt-3 max-w-md text-[#686a6b]">Choose an available course or webinar to see its details here.</p>
+        <Link to="/resources" className="mt-6 rounded-full bg-[#111214] px-6 py-3 text-sm font-semibold text-white">Browse resources</Link>
+      </section>
+    )
+  }
+
   return (
-    <section className="mx-auto w-full max-w-5xl px-5 py-10 sm:px-8 sm:py-14">
-      <Link to="/resources" className="text-sm font-medium text-[#555] underline underline-offset-4">Back to resources</Link>
-      <h1 className="mt-5 text-3xl font-semibold tracking-tight text-[#111] sm:text-4xl">Your cart</h1>
+    <div className="min-h-screen bg-[linear-gradient(357deg,#fff_0%,#f6f6f4_32.62%,#e7e8e6_64.28%,#ebebeb_101.28%)] text-[#0b0b0c]">
+      <main className="mx-auto max-w-[1280px] px-4 pb-20 pt-7 sm:px-6 sm:pt-10 lg:px-12">
+        <Link to="/resources" className="inline-flex items-center gap-2 text-sm font-medium text-[#55575a] hover:text-black">
+          <ArrowLeft className="size-4" /> Continue shopping
+        </Link>
 
-      <article className="mt-8 grid overflow-hidden rounded-3xl border border-[#e8e8e8] bg-white shadow-sm md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-        <div className="min-h-56 bg-[#f2f2f2]">
-          {item.thumbnail && <img src={item.thumbnail} alt="" className="h-full min-h-56 w-full object-cover" />}
+        <div className="mt-5 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[.14em] text-[#77797b]">Your selection</p>
+            <h1 className="mt-1 text-3xl font-semibold tracking-[-.045em] text-[#111214] sm:text-4xl">Shopping cart</h1>
+          </div>
+          <span className="text-sm text-[#686a6b]">1 item selected</span>
         </div>
-        <div className="p-6 sm:p-8">
-          <p className="text-sm font-semibold uppercase tracking-wider text-[#686a6b]">{item.itemType === "course" ? "Course" : "Webinar"}</p>
-          <h2 className="mt-2 text-2xl font-semibold leading-tight tracking-tight text-[#111]">{item.title}</h2>
-          {item.description && <p className="mt-4 leading-relaxed text-[#555]">{item.description}</p>}
-          <p className="mt-5 text-lg font-semibold text-[#111]">{item.amount === 0 ? "Free" : formatPrice(item.amount, item.currency)}</p>
-          {item.itemType === "webinar" && (
-            <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-[#e8e8e8] pt-5 sm:grid-cols-3">
-              <div><dt className="text-xs text-[#686a6b]">Starts</dt><dd className="mt-1 text-sm font-semibold">{new Date(item.startsAt).toLocaleString("en-IN", { timeZone: item.timezone })}</dd></div>
-              <div><dt className="text-xs text-[#686a6b]">Duration</dt><dd className="mt-1 text-sm font-semibold">{item.durationMinutes} minutes</dd></div>
-              <div><dt className="text-xs text-[#686a6b]">Language</dt><dd className="mt-1 text-sm font-semibold">{item.language}</dd></div>
-            </dl>
-          )}
-        </div>
-      </article>
 
-      {item.itemType === "course" && (item.highlights.length > 0 || item.sections.length > 0) && (
-        <section className="mt-6 space-y-3" aria-label="Course details">
-          {item.highlights.length > 0 && (
-            <details open className="rounded-2xl border border-[#e8e8e8] bg-white p-5">
-              <summary className="cursor-pointer font-semibold">What you’ll learn</summary>
-              <ul className="mt-4 grid gap-2 text-sm text-[#555] sm:grid-cols-2">
-                {item.highlights.map((highlight) => <li key={highlight} className="rounded-xl bg-[#f7f7f6] px-3 py-2">{highlight}</li>)}
-              </ul>
-            </details>
-          )}
-          {item.sections.length > 0 && (
-            <details className="rounded-2xl border border-[#e8e8e8] bg-white p-5">
-              <summary className="cursor-pointer font-semibold">Course syllabus</summary>
-              <div className="mt-4 space-y-4">
-                {item.sections.map((section) => (
-                  <div key={section.id}>
-                    <h3 className="font-medium">{section.title}</h3>
-                    {section.description && <p className="mt-1 text-sm text-[#686a6b]">{section.description}</p>}
-                    {section.lessons.length > 0 && <ol className="mt-2 list-inside list-decimal space-y-1 text-sm text-[#555]">{section.lessons.map((lesson) => <li key={lesson.id}>{lesson.title}</li>)}</ol>}
-                  </div>
-                ))}
+        <div className="mt-7 grid items-start gap-5 lg:grid-cols-[minmax(0,1.7fr)_minmax(290px,0.9fr)] lg:gap-6">
+          <section className="rounded-2xl border border-black/[0.06] bg-white p-5 shadow-[0_12px_32px_rgba(0,0,0,.04)] sm:p-7" aria-label="Selected item">
+            <div className="mb-5 flex items-center justify-between gap-4 border-b border-black/10 pb-4">
+              <h2 className="text-base font-semibold text-[#171717]">Selected item</h2>
+              <button type="button" onClick={() => navigate("/resources")} className="text-xs font-medium text-[#686a6b] underline underline-offset-2 hover:text-black">Edit selection</button>
+            </div>
+            <CartItemCard item={item} onRemove={() => navigate("/resources")} />
+
+            {itemDetails.isLoading ? (
+              <p className="mt-6 border-t border-black/10 pt-5 text-sm text-[#77797b]">Loading complete details…</p>
+            ) : itemDetails.isError ? (
+              <p role="alert" className="mt-6 border-t border-black/10 pt-5 text-sm text-[#77797b]">Full details are temporarily unavailable.</p>
+            ) : itemDetails.data?.type === "course" ? (
+              <div className="mt-6 border-t border-black/10 pt-5">
+                <CourseLearningOutcomes slug={itemDetails.data.slug} title={itemDetails.data.title} highlights={itemDetails.data.highlights} />
+                <CourseAdditionalDetails slug={itemDetails.data.slug} title={itemDetails.data.title} />
               </div>
-            </details>
+            ) : itemDetails.data?.type === "webinar" ? (
+              <div className="mt-6 grid grid-cols-2 gap-4 border-t border-black/10 pt-5">
+                <div><p className="text-xs text-[#77797b]">Date and time</p><p className="mt-1 text-sm font-semibold">{new Date(itemDetails.data.startsAt ?? "").toLocaleString()}</p></div>
+                <div><p className="text-xs text-[#77797b]">Duration</p><p className="mt-1 text-sm font-semibold">{itemDetails.data.durationMinutes} minutes</p></div>
+                {itemDetails.data.capacity != null && <div><p className="text-xs text-[#77797b]">Seats</p><p className="mt-1 text-sm font-semibold">{itemDetails.data.capacity}</p></div>}
+              </div>
+            ) : null}
+          </section>
+
+          <div>
+            <CartOrderSummary priceMinor={item.priceMinor} currency={item.currency} busy={checkoutBusy} onProceed={() => void startCheckout()} />
+            {checkoutError && <p role="alert" className="mt-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{checkoutError}</p>}
+          </div>
+        </div>
+
+        <section className="mt-12 sm:mt-16" aria-label="Recommended resources">
+          <div className="mb-5 flex items-center justify-between gap-4">
+            <h2 className="text-2xl font-semibold tracking-[-.04em] text-[#111214]">You might also like</h2>
+            <Link to="/resources" className="inline-flex items-center gap-1 text-sm font-medium text-[#55575a] hover:text-black">View all <ArrowRight className="size-4" /></Link>
+          </div>
+          {recommendations.length ? (
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+              {recommendations.map((recommendation) => <CartRecommendationCard key={`${recommendation.type}-${recommendation.id}`} item={recommendation} />)}
+            </div>
+          ) : (
+            <p className="rounded-xl border border-black/10 bg-white/70 px-5 py-8 text-center text-sm text-[#686a6b]">More courses and webinars will appear here as they become available.</p>
           )}
         </section>
-      )}
-
-      {checkoutError && <p role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{checkoutError}</p>}
-      <div className="mt-6 flex justify-end">
-        <button type="button" onClick={() => void startCheckout()} disabled={checkoutBusy} className="rounded-full bg-[#111214] px-7 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-wait disabled:opacity-60">
-          {checkoutBusy ? "Opening secure checkout…" : "Proceed to checkout"}
-        </button>
-      </div>
-    </section>
+      </main>
+    </div>
   )
 }
