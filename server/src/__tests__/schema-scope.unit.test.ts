@@ -1,0 +1,15 @@
+import { readFileSync } from "node:fs"
+import { fileURLToPath } from "node:url"
+
+import { describe, expect, it } from "vitest"
+
+const schemaPath = fileURLToPath(new URL("../../prisma/schema.prisma", import.meta.url))
+
+describe("database scope", () => {
+  it("keeps only User and Tutor Prisma models", () => {
+    const schema = readFileSync(schemaPath, "utf8")
+    const modelNames = [...schema.matchAll(/^model\s+(\w+)\s*\{/gm)].map((match) => match[1])
+
+    expect(modelNames.sort()).toEqual(["Tutor", "User"])
+  })
+})

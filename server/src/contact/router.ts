@@ -23,6 +23,7 @@ const ipLimiter = createLimiter({
   prefix: "contact-ip",
   windowMs: HOUR_MS,
   limit: 10,
+  failClosed: false,
   message: { error: "Too many messages sent. Please try again later." },
 })
 
@@ -30,6 +31,7 @@ const emailLimiter = createLimiter({
   prefix: "contact-email",
   windowMs: HOUR_MS,
   limit: 5,
+  failClosed: false,
   keyGenerator: (req) => {
     const email = (req.body as { email?: unknown } | undefined)?.email
     return typeof email === "string" && email.trim()

@@ -48,10 +48,10 @@ export function About() {
         data-scroll-fade
         className="hero-fade relative px-5 pb-10 pt-8 sm:px-10 lg:px-[52px]"
       >
-        <div className="mx-auto max-w-[1280px]">
+        <div className="mx-auto max-w-[1120px]">
           <h1
             data-hero-fade
-            className="text-[clamp(2rem,7vw,4.35rem)] font-bold leading-[1.01] tracking-[-.04em]"
+            className="text-[clamp(2rem,7vw,4.35rem)] font-bold leading-[1.01] tracking-[-.04em] lg:text-[clamp(2rem,5.5vw,3.6rem)]"
           >
             About Us
           </h1>
@@ -64,25 +64,25 @@ export function About() {
           </p>
         </div>
 
-        <div data-hero-fade className="mx-auto mt-8 max-w-[1280px] overflow-hidden rounded-[18px]">
+        <div data-hero-fade className="mx-auto mt-8 max-w-[1120px] overflow-hidden rounded-[18px]">
           <SmartImage
             data-parallax
             src="/mockup/about-head.jpg"
             alt="Sedative Physio platform preview"
             loading="eager"
             fetchPriority="high"
-            className="h-[clamp(220px,36vw,520px)] w-full object-cover"
+            className="h-[clamp(220px,36vw,520px)] w-full object-cover lg:h-[clamp(220px,30vw,420px)]"
           />
         </div>
       </section>
 
       {/* ── Our Mission ── */}
-      <section data-scroll-fade className="px-5 py-14 sm:px-10 sm:py-20 lg:px-[52px]">
-        <div className="mx-auto max-w-[1280px]">
+      <section data-scroll-fade className="px-5 py-14 sm:px-10 sm:py-16 lg:px-[52px]">
+        <div className="mx-auto max-w-[1120px]">
 
           <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-14">
             <div data-reveal>
-              <h2 className="text-[clamp(1.75rem,6vw,4.1rem)] font-bold leading-none tracking-[-.04em]">
+              <h2 className="text-[clamp(1.75rem,6vw,4.1rem)] font-bold leading-none tracking-[-.04em] lg:text-[clamp(1.75rem,4.5vw,3.25rem)]">
                 Our Mission
               </h2>
             </div>
@@ -120,7 +120,7 @@ export function About() {
               </p>
             </div>
             <div data-reveal className="order-1 lg:order-2">
-              <h2 className="text-[clamp(1.75rem,6vw,4.1rem)] font-bold leading-none tracking-[-.04em] lg:text-right">
+              <h2 className="text-[clamp(1.75rem,6vw,4.1rem)] font-bold leading-none tracking-[-.04em] lg:text-[clamp(1.75rem,4.5vw,3.25rem)] lg:text-right">
                 Our Mission
               </h2>
             </div>
@@ -129,10 +129,10 @@ export function About() {
       </section>
 
       {/* ── Meet the Team ── */}
-      <section data-scroll-fade className="px-5 py-14 sm:px-10 sm:py-20 lg:px-[52px]">
-        <div className="mx-auto max-w-[1280px]">
+      <section data-scroll-fade className="px-5 py-14 sm:px-10 sm:py-16 lg:px-[52px]">
+        <div className="mx-auto max-w-[1120px]">
           <div data-reveal>
-            <h2 className="text-[clamp(1.75rem,6vw,4.1rem)] font-bold leading-none tracking-[-.04em]">
+            <h2 className="text-[clamp(1.75rem,6vw,4.1rem)] font-bold leading-none tracking-[-.04em] lg:text-[clamp(1.75rem,4.5vw,3.25rem)]">
               Meet the Team
             </h2>
             <p className="mt-2 text-sm leading-[1.45] text-[#686a6b] sm:text-lg">
@@ -143,11 +143,11 @@ export function About() {
           {/* Founder 1 */}
           <div
             data-reveal
-            className="about-founder-card mt-10 overflow-hidden rounded-[16px] bg-white shadow-[0_4px_24px_rgba(0,0,0,0.07)] sm:rounded-[22px]"
+            className="about-founder-card mt-8 overflow-hidden rounded-[16px] bg-white shadow-[0_4px_18px_rgba(0,0,0,0.06)] sm:rounded-[18px]"
           >
             <div className="grid grid-cols-2 lg:grid-cols-[.58fr_.42fr]">
-              <div className="relative bg-[#0b0b0c] p-3 text-[#ececec] sm:p-11">
-                <h3 className="text-[clamp(.75rem,3.5vw,2.8rem)] font-black leading-[1.1] tracking-[-.03em]">
+              <div className="relative bg-[#0b0b0c] p-3 text-[#ececec] sm:p-8">
+                <h3 className="text-[clamp(.75rem,3.5vw,2.8rem)] font-black leading-[1.1] tracking-[-.03em] lg:text-[clamp(1.25rem,2.8vw,2.25rem)]">
                   Dr. Akshay Kumar PT
                 </h3>
                 <p className="mt-0.5 text-[9px] text-[#bcbcbc] sm:mt-2 sm:text-sm">Physiotherapist &amp; Educator</p>
@@ -170,7 +170,7 @@ export function About() {
                   ))}
                 </div>
               </div>
-              <div className="relative min-h-[180px] overflow-hidden bg-[#1a1a1a] sm:min-h-[340px]">
+              <div className="relative min-h-[180px] overflow-hidden bg-[#1a1a1a] sm:min-h-[300px]">
                 <SmartImage src="/team/akshay.jpg" alt="Dr. Akshay Kumar" className="h-full w-full object-cover object-top" />
               </div>
             </div>
@@ -179,14 +179,14 @@ export function About() {
           {/* Founder 2 */}
           <div
             data-reveal
-            className="about-founder-card mt-5 overflow-hidden rounded-[16px] bg-white shadow-[0_4px_24px_rgba(0,0,0,0.07)] sm:rounded-[22px]"
+            className="about-founder-card mt-4 overflow-hidden rounded-[16px] bg-white shadow-[0_4px_18px_rgba(0,0,0,0.06)] sm:rounded-[18px]"
           >
             <div className="grid grid-cols-2 lg:grid-cols-[.42fr_.58fr]">
-              <div className="relative min-h-[180px] overflow-hidden bg-[#1a1a1a] sm:min-h-[340px]">
+              <div className="relative min-h-[180px] overflow-hidden bg-[#1a1a1a] sm:min-h-[300px]">
                 <SmartImage src="/team/anushka.jpg" alt="Anushka Kumari" className="h-full w-full object-cover object-top" />
               </div>
-              <div className="relative bg-[#0b0b0c] p-3 text-[#ececec] sm:p-11">
-                <h3 className="text-[clamp(.75rem,3.5vw,2.8rem)] font-black leading-[1.1] tracking-[-.03em]">
+              <div className="relative bg-[#0b0b0c] p-3 text-[#ececec] sm:p-8">
+                <h3 className="text-[clamp(.75rem,3.5vw,2.8rem)] font-black leading-[1.1] tracking-[-.03em] lg:text-[clamp(1.25rem,2.8vw,2.25rem)]">
                   Anushka Kumari
                 </h3>
                 <p className="mt-0.5 text-[9px] text-[#bcbcbc] sm:mt-2 sm:text-sm">Physiotherapist</p>
@@ -215,11 +215,11 @@ export function About() {
           {/* Team Member */}
           <div
             data-reveal
-            className="about-founder-card mt-5 overflow-hidden rounded-[16px] bg-white shadow-[0_4px_24px_rgba(0,0,0,0.07)] sm:rounded-[22px]"
+            className="about-founder-card mt-4 overflow-hidden rounded-[16px] bg-white shadow-[0_4px_18px_rgba(0,0,0,0.06)] sm:rounded-[18px]"
           >
             <div className="grid grid-cols-2 lg:grid-cols-[.58fr_.42fr]">
-              <div className="relative bg-[#0b0b0c] p-3 text-[#ececec] sm:p-11">
-                <h3 className="text-[clamp(.75rem,3.5vw,2.8rem)] font-black leading-[1.1] tracking-[-.03em]">
+              <div className="relative bg-[#0b0b0c] p-3 text-[#ececec] sm:p-8">
+                <h3 className="text-[clamp(.75rem,3.5vw,2.8rem)] font-black leading-[1.1] tracking-[-.03em] lg:text-[clamp(1.25rem,2.8vw,2.25rem)]">
                   Dr. Roopali Bhowal PT
                 </h3>
                 <p className="mt-0.5 text-[9px] text-[#bcbcbc] sm:mt-2 sm:text-sm">Physiotherapist</p>
@@ -242,7 +242,7 @@ export function About() {
                   ))}
                 </div>
               </div>
-              <div className="relative min-h-[180px] overflow-hidden bg-[#1a1a1a] sm:min-h-[340px]">
+              <div className="relative min-h-[180px] overflow-hidden bg-[#1a1a1a] sm:min-h-[300px]">
                 <SmartImage src="/team/roopali.jpg" alt="Dr. Roopali Bhowal PT" className="h-full w-full object-cover object-top" />
               </div>
             </div>
@@ -253,10 +253,10 @@ export function About() {
       </section>
 
       {/* ── What We Offer ── */}
-      <section data-scroll-fade className="px-5 py-14 sm:px-10 sm:py-20 lg:px-[52px]">
-        <div className="mx-auto max-w-[1280px]">
+      <section data-scroll-fade className="px-5 py-14 sm:px-10 sm:py-16 lg:px-[52px]">
+        <div className="mx-auto max-w-[1120px]">
           <div data-reveal>
-            <h2 className="text-[clamp(1.75rem,6vw,4.1rem)] font-bold leading-none tracking-[-.04em]">
+            <h2 className="text-[clamp(1.75rem,4.5vw,3.25rem)] font-bold leading-none tracking-[-.04em]">
               What We Offer
             </h2>
             <p className="mt-2 text-sm leading-[1.45] text-[#686a6b] sm:text-lg">
@@ -284,10 +284,10 @@ export function About() {
       </section>
 
       {/* ── CTA ── */}
-      <section data-scroll-fade className="px-5 py-16 sm:px-10 sm:py-24 lg:px-[52px]">
-        <div className="mx-auto max-w-[1280px] text-center" data-reveal>
+      <section data-scroll-fade className="px-5 py-14 sm:px-10 sm:py-16 lg:px-[52px]">
+        <div className="mx-auto max-w-[1120px] text-center" data-reveal>
           <p className="text-[10px] uppercase leading-[1.2] tracking-[.08em] text-[#686a6b] sm:text-base">Ready to Learn Better?</p>
-          <h2 className="mx-auto mt-4 max-w-[580px] text-[clamp(1.8rem,3.8vw,3.4rem)] font-bold leading-[1.06] tracking-[-0.04em]">
+          <h2 className="mx-auto mt-4 max-w-[520px] text-[clamp(1.8rem,3.8vw,3.4rem)] font-bold leading-[1.06] tracking-[-0.04em] lg:text-[clamp(1.8rem,3.5vw,3rem)]">
             Start building stronger clinical knowledge with Sedative Physio
           </h2>
           <Link

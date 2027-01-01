@@ -97,6 +97,32 @@ describe("rate-limit (F-08)", () => {
     expect(redis.pexpire).toHaveBeenCalled()
   })
 
+  it("logs rate-limit storage failures with only the limiter and safe class", async () => {
+    const { UpstashStore } = await import("../rate-limit.js")
+    const privateDetail = "distinctive-redis-secret-detail"
+    const redis = {
+      multi: () => ({
+        incr: () => ({
+          pttl: () => ({ exec: async () => { throw new Error(privateDetail) } }),
+        }),
+      }),
+      pexpire: vi.fn(),
+      decr: vi.fn(),
+      del: vi.fn(),
+    }
+    const log = vi.spyOn(console, "error").mockImplementation(() => undefined)
+    const store = new UpstashStore("public-catalog", 60_000, redis as any)
+
+    await expect(store.increment("private-key")).rejects.toThrow(privateDetail)
+
+    const logged = JSON.stringify(log.mock.calls)
+    log.mockRestore()
+    expect(logged).toContain("rate_limit_store_failed")
+    expect(logged).toContain("public-catalog")
+    expect(logged).not.toContain(privateDetail)
+    expect(logged).not.toContain("private-key")
+  })
+
   it("Upstash store decrement and resetKey work", async () => {
     // @ts-ignore - module created in P4
     const { UpstashStore } = await import("../rate-limit.js")

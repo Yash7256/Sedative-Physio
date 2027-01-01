@@ -6,25 +6,17 @@ import { clerkMiddleware } from "@clerk/express"
 
 import { analyticsRouter } from "./analytics/router.js"
 import { authRouter } from "./auth/router.js"
-import { notesPublicRouter } from "./notes/router.js"
-import { modelsRouter } from "./models/router.js"
-import { coursesRouter } from "./courses/router.js"
 import { contactRouter } from "./contact/router.js"
-import { paymentsRouter } from "./payments/router.js"
-import { batchesRouter } from "./batches/router.js"
-import { learningRouter } from "./learning/router.js"
-import { assessmentsRouter } from "./assessments/router.js"
-import { certificatesRouter } from "./certificates/router.js"
 import { imagesRouter } from "./images/router.js"
-import { cacheRouter } from "./cache/router.js"
-import { createCoursePageRouter } from "./seo/router.js"
 import { healthRouter } from "./routes/health.js"
 import {
   assertProductionConfig,
   getAllowedOrigins,
   getAuthorizedParties,
+  getClerkIssuer,
   getClerkPublishableKey,
 } from "./auth/config.js"
+import { createCookieOriginGuard } from "./auth/csrf.js"
 import { noStore } from "./lib/cache.js"
 import { errorHandler } from "./lib/errors.js"
 import { timingAllowOrigin } from "./lib/timing.js"
@@ -41,6 +33,7 @@ const ALLOWED_ORIGINS = getAllowedOrigins()
 export function createApp() {
   assertProductionConfig()
   const app = express()
+  const clerkPublishableKey = getClerkPublishableKey()
 
   // Our cacheControl middleware owns the ETag header for cacheable GETs;
   // disable Express's built-in ETag generation so they can't collide.
@@ -72,10 +65,11 @@ export function createApp() {
     ;(req as unknown as { rawBody: string }).rawBody = buf.toString("utf8")
   } }))
   app.use(cookieParser())
+  app.use(createCookieOriginGuard(ALLOWED_ORIGINS))
 
   // Caching is denied by default and granted per route. Mounted before every
   // router so a response is uncacheable unless something explicitly opts in —
-  // see lib/cache.ts. The routes that opt in (courses, notes, models, images)
+  // see lib/cache.ts. The routes that opt in (images)
   // set their own Cache-Control, which replaces this value.
   app.use(noStore())
   app.use(timingAllowOrigin(ALLOWED_ORIGINS))
@@ -85,37 +79,28 @@ export function createApp() {
   // the same reason tells you nothing about whether the app is otherwise up.
   app.use("/api/health", healthRouter)
 
-  // Public catalog reads and note previews are anonymous by design and mounted
-  // before Clerk so an auth configuration change cannot gate them.
-  app.use("/api/courses", coursesRouter)
-  app.use("/api/models", modelsRouter)
-  app.use("/api/notes", notesPublicRouter)
   // Anonymous, allowlisted product telemetry. It stays ahead of Clerk and
   // never reads the session cookie.
   app.use("/api/analytics", analyticsRouter)
-
-  // Canonical public course URLs carry their metadata in the first HTML
-  // response; anonymous by design, so this stays ahead of Clerk as well.
-  app.use("/courses", createCoursePageRouter())
 
   // Clerk verifies the session token (header or `__session` cookie) and attaches
   // the result to `req.auth` on every request. It does not reject anonymous
   // callers — that distinction is drawn later, by `requireAuth` for protected
   // routes and by `req.auth?.userId` checks for optional-auth routes.
+  // A revoked Clerk session stops receiving refreshed tokens, but an already
+  // issued session JWT can remain valid until its configured expiry. Immediate
+  // revocation would require a Clerk session-state lookup on authenticated
+  // requests, so this boundary relies on Clerk's short-lived session tokens.
+  // Bind `iss` to the Frontend API encoded in the configured publishable key.
   app.use(clerkMiddleware({
     authorizedParties: getAuthorizedParties(),
-    publishableKey: getClerkPublishableKey(),
+    issuer: getClerkIssuer(clerkPublishableKey),
+    publishableKey: clerkPublishableKey,
   }))
 
   app.use("/api/auth", authRouter)
   app.use("/api/contact", contactRouter)
-  app.use("/api/payments", paymentsRouter)
-  app.use("/api/batches", batchesRouter)
-  app.use("/api/learning", learningRouter)
-  app.use("/api/assessments", assessmentsRouter)
-  app.use("/api/certificates", certificatesRouter)
   app.use("/api/images", imagesRouter)
-  app.use("/api/cache", cacheRouter)
 
   app.use("/api", (_req, res) => {
     res.status(404).json({ error: "Not found" })

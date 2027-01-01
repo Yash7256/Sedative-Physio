@@ -16,6 +16,7 @@ const imagesLimiter = createLimiter({
   prefix: "images",
   windowMs: 60 * 1000,
   limit: 120,
+  failClosed: false,
   message: { error: "Too many image requests. Please try again later." },
 })
 

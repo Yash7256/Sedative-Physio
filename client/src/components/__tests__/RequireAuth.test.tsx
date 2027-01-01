@@ -55,6 +55,28 @@ describe("RequireAuth", () => {
     expect(screen.queryByText("Secret profile")).not.toBeInTheDocument()
   })
 
+  it("swaps the prompt for the page once authentication completes, without remounting", () => {
+    useAuth.mockReturnValue({ isLoaded: true, isSignedIn: false })
+    const { rerender } = render(
+      <RequireAuth>
+        <p>Secret profile</p>
+      </RequireAuth>,
+    )
+    expect(screen.queryByText("Secret profile")).not.toBeInTheDocument()
+
+    // The user signs in (modal on this same page) — the already-mounted gate
+    // must re-render into the page, not require a navigation or refresh.
+    useAuth.mockReturnValue({ isLoaded: true, isSignedIn: true })
+    rerender(
+      <RequireAuth>
+        <p>Secret profile</p>
+      </RequireAuth>,
+    )
+
+    expect(screen.getByText("Secret profile")).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: /sign in/i })).not.toBeInTheDocument()
+  })
+
   it("renders the page when signed in", () => {
     useAuth.mockReturnValue({ isLoaded: true, isSignedIn: true })
     render(

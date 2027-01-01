@@ -12,6 +12,7 @@ vi.doMock("../../auth/config.js", () => ({
   getAuthorizedParties: () => [],
   getAllowedOrigins: () => ["http://localhost:5173"],
   getClerkPublishableKey: () => undefined,
+  getClerkIssuer: () => undefined,
   assertProductionConfig: () => undefined,
 }))
 

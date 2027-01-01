@@ -120,13 +120,13 @@ export function Contact() {
   return (
     <div className="contact-page overflow-hidden bg-[#f6f6f4] text-[#0b0b0c]">
       {/* ── Hero + Form ── */}
-      <section data-scroll-fade className="px-5 pb-20 pt-24 sm:px-10 sm:pt-32 lg:px-[76px] lg:pt-36">
-        <div className="mx-auto max-w-[1440px]">
-          <div className="grid gap-16 lg:grid-cols-[420px_1fr] lg:gap-20 xl:grid-cols-[520px_1fr]">
+      <section data-scroll-fade className="px-5 pb-20 pt-24 sm:px-10 sm:pt-16 lg:px-[52px] lg:pb-16 lg:pt-12">
+        <div className="mx-auto max-w-[1120px]">
+          <div className="grid gap-16 sm:gap-12 lg:grid-cols-[380px_1fr] lg:gap-12">
 
             {/* Left — heading + contact details */}
             <div data-reveal>
-              <h1 className="text-[clamp(2rem,7vw,4.35rem)] font-bold leading-[1.01] tracking-[-0.04em]">
+              <h1 className="text-[clamp(2rem,7vw,4.35rem)] font-bold leading-[1.01] tracking-[-0.04em] lg:text-[clamp(2rem,5.5vw,3.6rem)]">
                 Get In Touch
               </h1>
               <p className="mt-4 max-w-[320px] text-[15px] leading-[1.45] text-[#686a6b] sm:mt-6 sm:max-w-[540px] sm:text-lg">
@@ -178,7 +178,7 @@ export function Contact() {
                       placeholder="Name"
                       autoComplete="name"
                       maxLength={100}
-                      className="w-full rounded-xl border-2 border-black/20 bg-black/5 px-4 py-4 text-base sm:px-6 sm:py-5 text-[#0b0b0c] placeholder:text-[#686a6b] focus:border-black/40 focus:outline-none transition-colors"
+                      className="w-full rounded-xl border-2 border-black/20 bg-black/5 px-4 py-4 text-base sm:px-6 sm:py-5 lg:rounded-lg lg:border lg:px-5 lg:py-4 text-[#0b0b0c] placeholder:text-[#686a6b] focus:border-black/40 focus:outline-none transition-colors"
                       required
                     />
                   </label>
@@ -193,7 +193,7 @@ export function Contact() {
                       placeholder="Email"
                       autoComplete="email"
                       maxLength={254}
-                      className="w-full rounded-xl border-2 border-black/20 bg-black/5 px-4 py-4 text-base sm:px-6 sm:py-5 text-[#0b0b0c] placeholder:text-[#686a6b] focus:border-black/40 focus:outline-none transition-colors"
+                      className="w-full rounded-xl border-2 border-black/20 bg-black/5 px-4 py-4 text-base sm:px-6 sm:py-5 lg:rounded-lg lg:border lg:px-5 lg:py-4 text-[#0b0b0c] placeholder:text-[#686a6b] focus:border-black/40 focus:outline-none transition-colors"
                       required
                     />
                   </label>
@@ -208,7 +208,7 @@ export function Contact() {
                       placeholder="Phone Number"
                       autoComplete="tel"
                       maxLength={32}
-                      className="w-full rounded-xl border-2 border-black/20 bg-black/5 px-4 py-4 text-base sm:px-6 sm:py-5 text-[#0b0b0c] placeholder:text-[#686a6b] focus:border-black/40 focus:outline-none transition-colors"
+                      className="w-full rounded-xl border-2 border-black/20 bg-black/5 px-4 py-4 text-base sm:px-6 sm:py-5 lg:rounded-lg lg:border lg:px-5 lg:py-4 text-[#0b0b0c] placeholder:text-[#686a6b] focus:border-black/40 focus:outline-none transition-colors"
                     />
                   </label>
 
@@ -221,7 +221,7 @@ export function Contact() {
                       placeholder="Message"
                       rows={4}
                       maxLength={5000}
-                      className="w-full resize-none rounded-xl border-2 border-black/20 bg-black/5 px-4 py-4 text-base sm:px-6 sm:py-5 text-[#0b0b0c] placeholder:text-[#686a6b] focus:border-black/40 focus:outline-none transition-colors"
+                      className="w-full resize-none rounded-xl border-2 border-black/20 bg-black/5 px-4 py-4 text-base sm:px-6 sm:py-5 lg:rounded-lg lg:border lg:px-5 lg:py-4 text-[#0b0b0c] placeholder:text-[#686a6b] focus:border-black/40 focus:outline-none transition-colors"
                       required
                     />
                   </label>
@@ -231,7 +231,7 @@ export function Contact() {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="flex w-full items-center justify-center gap-3 rounded-[15px] bg-[#0b0b0c] px-6 py-4 text-base sm:py-5 font-medium text-[#e9e9e8] transition-transform hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50"
+                    className="flex w-full items-center justify-center gap-3 rounded-[15px] bg-[#0b0b0c] px-6 py-4 text-base sm:py-5 lg:rounded-lg lg:px-5 lg:py-4 font-medium text-[#e9e9e8] transition-transform hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50"
                   >
                     {submitting ? <Loader2 className="size-[18px] animate-spin sm:size-5" /> : <Send className="size-[18px] sm:size-5" />}
                     {submitting ? "Sending…" : "Submit Message"}
@@ -244,17 +244,17 @@ export function Contact() {
       </section>
 
       {/* ── FAQ ── */}
-      <section data-scroll-fade className="px-5 pb-24 pt-8 sm:px-10 lg:px-[76px]">
-        <div className="mx-auto max-w-[1440px]">
-          <div className="grid gap-12 lg:grid-cols-[488px_1fr] lg:gap-20">
+      <section data-scroll-fade className="px-5 pb-24 pt-8 sm:px-10 sm:pb-16 sm:pt-4 lg:px-[52px]">
+        <div className="mx-auto max-w-[1120px]">
+          <div className="grid gap-12 sm:gap-8 lg:grid-cols-[380px_1fr] lg:gap-12">
             <div className="lg:sticky lg:top-32 lg:self-start" data-reveal>
-              <h2 className="text-[clamp(1.75rem,6vw,4.1rem)] font-bold leading-none tracking-[-0.04em]">
+              <h2 className="text-[clamp(1.75rem,6vw,4.1rem)] font-bold leading-none tracking-[-0.04em] lg:text-[clamp(1.75rem,4.5vw,3.25rem)]">
                 Frequently Asked Questions
               </h2>
             </div>
 
             <div>
-              <ul id="faq-list" className="flex flex-col gap-4">
+              <ul id="faq-list" className="flex flex-col gap-4 lg:gap-3">
                 {visibleFaqs.map((faq, index) => {
                 const isOpen = openIndex === index
                 const panelId = `faq-panel-${index}`
@@ -265,8 +265,8 @@ export function Contact() {
                 return (
                   <li
                     key={faq.question}
-                    className={`overflow-hidden bg-[#f3f3f3] shadow-[0px_34px_45px_-20px_rgba(149,149,149,0.25)] transition-[border-radius] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${
-                      isOpen ? "rounded-[32px]" : "rounded-[69px]"
+                    className={`overflow-hidden bg-[#f3f3f3] shadow-[0px_34px_45px_-20px_rgba(149,149,149,0.25)] lg:shadow-sm transition-[border-radius] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${
+                      isOpen ? "rounded-[32px] lg:rounded-2xl" : "rounded-[69px] lg:rounded-[22px]"
                     } ${isRevealed ? "faq-reveal" : ""}`}
                     style={
                       isRevealed ? { animationDelay: `${(index - faqLimit) * 80}ms` } : undefined
@@ -280,7 +280,7 @@ export function Contact() {
                         aria-controls={panelId}
                         onClick={() => setOpenFaq(isOpen ? null : index)}
                         className={`flex w-full items-center gap-5 rounded-[inherit] px-7 text-left transition-[padding,background-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-[-5px] focus-visible:outline-[#0b0b0c] motion-reduce:transition-none ${
-                          isOpen ? "py-[28px]" : "py-[38px]"
+                          isOpen ? "py-[28px] lg:py-5" : "py-[38px] lg:py-5"
                         }`}
                       >
                         <span

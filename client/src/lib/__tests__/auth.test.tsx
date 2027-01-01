@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { act, renderHook, waitFor } from "@testing-library/react"
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { act, render, renderHook, screen, waitFor } from "@testing-library/react"
+import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query"
 
+import { apiJson } from "../api"
 import { AuthProvider, useAuthProfile, type AuthProfile } from "../auth"
+import { createQueryClient } from "../queryClient"
 
 /**
  * Clerk is mocked because the unit under test is what this app does with a
@@ -112,9 +114,12 @@ describe("signed in", () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(1)
     // Deterministic terminal state, not a pending loop and not a stale profile.
+    // Clerk still reports signed-in, so a backend 401 is surfaced deliberately
+    // as an explicit session-expired state (never an automatic sign-out).
     expect(result.current.isProfilePending).toBe(false)
     expect(result.current.profile).toBeNull()
-    expect(result.current.error).toBeNull()
+    expect(result.current.sessionExpired).toBe(true)
+    expect(result.current.error).toMatch(/session has expired/i)
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(60_000)
@@ -124,6 +129,38 @@ describe("signed in", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1)
     expect(result.current.profile).toBeNull()
     expect(result.current.isProfilePending).toBe(false)
+  })
+
+  it("does not mark the session expired on a 403 (authorization is not authentication)", async () => {
+    signedIn("user_2abc")
+    fetchMock.mockResolvedValue(jsonResponse({ error: "Forbidden" }, 403))
+
+    const { result } = renderHook(() => useAuthProfile(), { wrapper })
+
+    await waitFor(() => expect(result.current.isProfilePending).toBe(false))
+    expect(result.current.sessionExpired).toBe(false)
+    expect(result.current.error).toBe("Forbidden")
+    expect(result.current.profile).toBeNull()
+  })
+
+  it("clears profile and expired state when Clerk transitions to signed-out (expiration)", async () => {
+    signedIn("user_2abc")
+    fetchMock.mockResolvedValue(jsonResponse(PROFILE))
+    const { result, rerender } = renderHook(() => useAuthProfile(), { wrapper })
+
+    await waitFor(() => expect(result.current.profile).toEqual(PROFILE))
+    const callsBefore = fetchMock.mock.calls.length
+
+    // Session ends: Clerk reports signed-out. No stale profile may remain
+    // visible, no new profile fetch may fire, and the expired flag resets.
+    signedIn(null)
+    rerender()
+
+    await waitFor(() => expect(result.current.isSignedIn).toBe(false))
+    expect(result.current.profile).toBeNull()
+    expect(result.current.sessionExpired).toBe(false)
+    expect(result.current.isProfilePending).toBe(false)
+    expect(fetchMock.mock.calls.length).toBe(callsBefore)
   })
 
   it("retries a transient 503 a bounded number of times, then surfaces the error", async () => {
@@ -145,6 +182,7 @@ describe("signed in", () => {
     expect(fetchMock.mock.calls.length).toBe(5)
     expect(result.current.isProfilePending).toBe(false)
     expect(result.current.error).toBe("Service unavailable")
+    expect(result.current.sessionExpired).toBe(false)
     expect(result.current.profile).toBeNull()
   })
 
@@ -163,6 +201,7 @@ describe("signed in", () => {
     expect(fetchMock.mock.calls.length).toBe(5)
     expect(result.current.isProfilePending).toBe(false)
     expect(result.current.error).toBe("Failed to fetch")
+    expect(result.current.sessionExpired).toBe(false)
     expect(result.current.profile).toBeNull()
   })
 
@@ -313,6 +352,56 @@ describe("account switching", () => {
     expect(queryClient.getQueryData(["user", "orders"])).toBeUndefined()
     expect(queryClient.getQueryData(["public", "resources", "courses", {}])).toEqual(["catalog"])
     queryClient.clear()
+  })
+})
+
+describe("backend 401s from queries while Clerk reports signed-in", () => {
+  function Probe() {
+    const { sessionExpired } = useAuthProfile()
+    const qa = useQuery({ queryKey: ["user", "a"], queryFn: () => apiJson("/user-a") })
+    useQuery({ queryKey: ["user", "b"], queryFn: () => apiJson("/user-b") })
+    return (
+      <p>
+        {sessionExpired ? "SESSION_EXPIRED" : "SESSION_OK"}:{qa.isError ? "QUERY_ERROR" : "QUERY_PENDING"}
+      </p>
+    )
+  }
+
+  function renderProbe() {
+    return render(
+      <QueryClientProvider client={createQueryClient()}>
+        <AuthProvider>
+          <Probe />
+        </AuthProvider>
+      </QueryClientProvider>,
+    )
+  }
+
+  it("marks the session expired exactly once for simultaneous query 401s, without signing out or reloading", async () => {
+    signedIn("user_2abc")
+    fetchMock.mockImplementation((url: string) => {
+      if (url.includes("/api/auth/me")) return Promise.resolve(jsonResponse(PROFILE))
+      return Promise.resolve(jsonResponse({ error: "Unauthorized" }, 401))
+    })
+    renderProbe()
+
+    await waitFor(() => expect(screen.getByText(/SESSION_EXPIRED:QUERY_ERROR/)).toBeInTheDocument())
+    // The identity probe ran once: recovery is a state, not a reload loop,
+    // and no sign-out was attempted (the Clerk mock has no signOut at all —
+    // calling it would have thrown).
+    const meCalls = fetchMock.mock.calls.filter(([url]) => String(url).includes("/api/auth/me"))
+    expect(meCalls).toHaveLength(1)
+  })
+
+  it("does not mark the session expired when queries fail with 403", async () => {
+    signedIn("user_2abc")
+    fetchMock.mockImplementation((url: string) => {
+      if (url.includes("/api/auth/me")) return Promise.resolve(jsonResponse(PROFILE))
+      return Promise.resolve(jsonResponse({ error: "Forbidden" }, 403))
+    })
+    renderProbe()
+
+    await waitFor(() => expect(screen.getByText(/SESSION_OK:QUERY_ERROR/)).toBeInTheDocument())
   })
 })
 
