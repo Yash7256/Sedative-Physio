@@ -10,10 +10,9 @@ type CourseHighlight = {
   title: string
   logo: string
   image: string
-  title: string
   description: string
   link: string
-  cta: "Purchase" | "Register"
+  cta: string
   stats: { value: string; label: string }[]
 }
 
