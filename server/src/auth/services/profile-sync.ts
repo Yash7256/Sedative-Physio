@@ -31,6 +31,7 @@ type ExistingProfile = {
   fullName: string | null
   emailVerifiedAt: Date | null
   updatedAt: Date | null
+  deletedAt?: Date | null
 }
 
 type SyncOptions = {
@@ -54,10 +55,13 @@ export async function syncProfileFromClerk(
 ): Promise<SyncOutcome> {
   const existing = await prisma.user.findFirst({
     where: { clerkUserId: user.id },
-    select: { id: true, fullName: true, emailVerifiedAt: true, updatedAt: true },
+    select: { id: true, fullName: true, emailVerifiedAt: true, updatedAt: true, deletedAt: true },
   })
 
   if (existing) {
+    // A tombstone retains its Clerk ID as a durable lifecycle marker. Never
+    // let a webhook or delayed just-in-time provisioning read revive it.
+    if (existing.deletedAt) return { action: "noop" }
     if (!options.authoritative && isStaleEvent(user.updated_at, existing.updatedAt)) {
       return { action: "stale" }
     }
@@ -98,7 +102,7 @@ export async function syncProfileFromClerk(
         // P2002 fallback (fresh row with `email = null`).
         const winner = await prisma.user.findFirst({
           where: { clerkUserId: user.id },
-          select: { id: true, fullName: true, emailVerifiedAt: true, updatedAt: true },
+          select: { id: true, fullName: true, emailVerifiedAt: true, updatedAt: true, deletedAt: true },
         })
         if (winner) return applyClerkFields(winner, user)
         return createProfile(user)
@@ -107,7 +111,7 @@ export async function syncProfileFromClerk(
       if (conflictsOn(err, "clerkUserId")) {
         const winner = await prisma.user.findFirst({
           where: { clerkUserId: user.id },
-          select: { id: true, fullName: true, emailVerifiedAt: true, updatedAt: true },
+          select: { id: true, fullName: true, emailVerifiedAt: true, updatedAt: true, deletedAt: true },
         })
         return winner ? applyClerkFields(winner, user) : { action: "noop" }
       }
@@ -159,7 +163,7 @@ async function createProfile(
     if (conflictsOn(err, "clerkUserId")) {
       const winner = await prisma.user.findFirst({
         where: { clerkUserId: user.id },
-        select: { id: true, fullName: true, emailVerifiedAt: true, updatedAt: true },
+        select: { id: true, fullName: true, emailVerifiedAt: true, updatedAt: true, deletedAt: true },
       })
       return winner ? applyClerkFields(winner, user) : { action: "noop" }
     }
@@ -178,23 +182,65 @@ async function createProfile(
  * there are no orders it would succeed and quietly discard enrolments. Neither
  * outcome is acceptable for a record of what someone paid for.
  *
- * PII is cleared and the email freed for reuse in a single transaction.
+ * PII is cleared and the email freed for reuse. The Clerk ID remains attached
+ * to the tombstone so PostgreSQL's unique index permanently arbitrates
+ * provisioning-versus-deletion races, including across server processes.
  */
 export async function anonymiseProfile(clerkUserId: string): Promise<SyncOutcome> {
   const user = await prisma.user.findFirst({
     where: { clerkUserId },
-    select: { id: true },
+    select: { id: true, deletedAt: true },
   })
 
-  if (!user) return { action: "noop" }
+  if (!user) {
+    // A delete event can beat first provisioning. Persist a minimal tombstone
+    // so a Clerk read that was already in flight cannot create the identity
+    // after this handler returns. The unique Clerk index arbitrates the race.
+    try {
+      const tombstone = await prisma.user.create({
+        data: {
+          clerkUserId,
+          deletedAt: new Date(),
+          email: null,
+          emailVerifiedAt: null,
+          fullName: null,
+          collegeName: null,
+        },
+        select: { id: true },
+      })
+      return { action: "synced", userId: tombstone.id }
+    } catch (err) {
+      if (!conflictsOn(err, "clerkUserId")) throw err
+      // A provisioner won the unique-index race. Continue below and anonymise
+      // that exact row before reporting deletion as complete.
+      const winner = await prisma.user.findFirst({
+        where: { clerkUserId },
+        select: { id: true, deletedAt: true },
+      })
+      if (!winner) throw err
+      if (winner.deletedAt) return { action: "noop" }
+      return anonymiseExistingProfile(clerkUserId, winner.id)
+    }
+  }
 
+  if (user.deletedAt) return { action: "noop" }
+  return anonymiseExistingProfile(clerkUserId, user.id)
+}
+
+async function anonymiseExistingProfile(clerkUserId: string, userId: string): Promise<SyncOutcome> {
   // Only the PII rewrite needs to be atomic. A separate audit write means a
   // logging outage cannot undo a deletion the user was told had succeeded.
-  await prisma.$transaction([
-    prisma.user.update({
-      where: { id: user.id },
+  // The update is conditional on BOTH the internal id and the clerkUserId
+  // found at lookup time, and only while active: if the association changed in between (relink,
+  // reprovision), updateMany matches zero rows and nothing is anonymised —
+  // anonymising by internal id alone could erase a different account.
+  const { count } = await prisma.$transaction(async (tx) =>
+    tx.user.updateMany({
+      where: { id: userId, clerkUserId, deletedAt: null },
       data: {
-        clerkUserId: null,
+        // Keep this ID as a tombstone key. The database unique constraint then
+        // prevents any later provisioning request from recreating the mapping.
+        clerkUserId,
         deletedAt: new Date(),
         email: null,
         emailVerifiedAt: null,
@@ -202,11 +248,11 @@ export async function anonymiseProfile(clerkUserId: string): Promise<SyncOutcome
         collegeName: null,
       },
     }),
-  ])
+  )
+  if (count === 0) return { action: "noop" }
 
-  await recordProfileEvent(user.id, AUDIT_EVENT.PROFILE_ANONYMISED, { clerkUserId })
-
-  return { action: "synced", userId: user.id }
+  await recordProfileEvent(userId, AUDIT_EVENT.PROFILE_ANONYMISED, { clerkUserId })
+  return { action: "synced", userId }
 }
 
 /**
@@ -250,15 +296,24 @@ async function applyClerkFields(
     ...(existing.fullName === null && fallbackName !== null ? { fullName: fallbackName } : {}),
   }
 
+  const where = {
+    id: existing.id,
+    clerkUserId: user.id,
+    deletedAt: null,
+    ...(existing.updatedAt ? { updatedAt: existing.updatedAt } : {}),
+  }
+
   try {
-    await prisma.user.update({ where: { id: existing.id }, data })
+    const { count } = await prisma.user.updateMany({ where, data })
+    if (count === 0) return outcomeAfterMiss(existing, user)
   } catch (err) {
     if (conflictsOn(err, "email")) {
       const { email: _email, emailVerifiedAt: _ev, ...rest } = data
-      await prisma.user.update({
-        where: { id: existing.id },
+      const { count } = await prisma.user.updateMany({
+        where,
         data: { ...rest, email: null, emailVerifiedAt: null },
       })
+      if (count === 0) return outcomeAfterMiss(existing, user)
       await recordProfileEvent(existing.id, AUDIT_EVENT.PROFILE_EMAIL_CONFLICT, {
         clerkUserId: user.id,
       })
@@ -266,12 +321,30 @@ async function applyClerkFields(
     }
     if (conflictsOn(err, "clerkUserId")) {
       // Concurrent sync already applied for this identity.
-      return { action: "synced", userId: existing.id }
+      const winner = await prisma.user.findFirst({
+        where: { id: existing.id, clerkUserId: user.id, deletedAt: null },
+        select: { id: true },
+      })
+      return winner ? { action: "synced", userId: existing.id } : { action: "noop" }
     }
     throw err
   }
 
   return { action: "synced", userId: existing.id }
+}
+
+/**
+ * Distinguishes a lifecycle change from a concurrent profile write. A deleted
+ * or unlinked row is a safe no-op; an active row whose version moved needs the
+ * webhook caller to fetch Clerk's latest state before trying again.
+ */
+async function outcomeAfterMiss(existing: ExistingProfile, user: ClerkUserData): Promise<SyncOutcome> {
+  const current = await prisma.user.findFirst({
+    where: { id: existing.id, clerkUserId: user.id },
+    select: { id: true, deletedAt: true },
+  })
+  if (!current || current.deletedAt) return { action: "noop" }
+  return { action: "stale" }
 }
 
 /**
@@ -331,3 +404,4 @@ async function recordProfileEvent(
     metadata,
   })
 }
+

@@ -65,6 +65,27 @@ export function getClerkPublishableKey(env: NodeJS.ProcessEnv = process.env): st
   return value || undefined
 }
 
+/** The session-token issuer is the Frontend API host encoded in the publishable key. */
+export function getClerkIssuer(publishableKey = getClerkPublishableKey()): string | undefined {
+  if (!publishableKey) return undefined
+
+  try {
+    const encodedHost = publishableKey.split("_")[2]
+    if (!encodedHost) throw new Error("invalid key")
+    const decodedHost = Buffer.from(encodedHost, "base64").toString("utf8")
+    if (!decodedHost.endsWith("$")) throw new Error("invalid host")
+
+    const host = decodedHost.slice(0, -1)
+    const issuer = new URL(`https://${host}`)
+    if (issuer.host !== host || issuer.pathname !== "/" || issuer.search || issuer.hash) {
+      throw new Error("invalid host")
+    }
+    return issuer.origin
+  } catch {
+    throw new Error("Clerk publishable key configuration is invalid.")
+  }
+}
+
 export function isPublishableKeyConfigured(key: string | undefined): boolean {
   return Boolean(key && /^pk_(test|live)_[A-Za-z0-9+/=_-]{4,}$/.test(key))
 }
@@ -79,6 +100,9 @@ export function assertProductionConfig(env: NodeJS.ProcessEnv = process.env): vo
   if (origins.some(isLocalOrigin)) {
     throw new Error("Production browser origins must not include localhost.")
   }
+  if (origins.some((origin) => new URL(origin).protocol !== "https:")) {
+    throw new Error("Production browser origins must use HTTPS.")
+  }
 
   const parties = getAuthorizedParties(env)
   if (parties.length === 0) {
@@ -86,6 +110,9 @@ export function assertProductionConfig(env: NodeJS.ProcessEnv = process.env): vo
   }
   if (parties.some(isLocalOrigin)) {
     throw new Error("Production authorized origins must not include localhost.")
+  }
+  if (parties.some((origin) => new URL(origin).protocol !== "https:")) {
+    throw new Error("Production authorized origins must use HTTPS.")
   }
 
   if (!isPublishableKeyConfigured(getClerkPublishableKey(env))) {

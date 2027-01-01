@@ -1,12 +1,18 @@
-import { beforeEach, describe, expect, it, vi } from "vitest"
+﻿import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import type { ClerkUserData } from "../services/webhook-verify.js"
 
 const userFindFirst = vi.fn()
 const userCreate = vi.fn()
 const userUpdate = vi.fn()
+const userUpdateMany = vi.fn()
 const auditCreate = vi.fn()
-const transaction = vi.fn(async (ops: unknown[]) => Promise.all(ops as Promise<unknown>[]))
+const transaction = vi.fn(async (operation: unknown) => {
+  if (Array.isArray(operation)) return Promise.all(operation as Promise<unknown>[])
+  return (operation as (tx: Record<string, unknown>) => Promise<unknown>)({
+    user: { updateMany: (...args: unknown[]) => userUpdateMany(...args) },
+  })
+})
 
 vi.mock("../../lib/prisma.js", () => ({
   prisma: {
@@ -14,16 +20,17 @@ vi.mock("../../lib/prisma.js", () => ({
       findFirst: (...args: unknown[]) => userFindFirst(...args),
       create: (...args: unknown[]) => userCreate(...args),
       update: (...args: unknown[]) => userUpdate(...args),
+      updateMany: (...args: unknown[]) => userUpdateMany(...args),
     },
     authAuditLog: { create: (...args: unknown[]) => auditCreate(...args) },
-    $transaction: (ops: unknown[]) => transaction(ops),
+    $transaction: (operation: unknown) => transaction(operation),
   },
 }))
 
 const { syncProfileFromClerk, anonymiseProfile } = await import("../services/profile-sync.js")
 const { requestContext, runWithRequestContext } = await import("../context.js")
 
-const context = { ipAddress: "203.0.113.7", userAgent: "audit-test/1.0" }
+const context = { ipAddress: "203.0.113.7", userAgent: "audit-test/1.0", requestId: null }
 
 const clerkUser = (): ClerkUserData => ({
   id: "user_audit_context",
@@ -40,6 +47,7 @@ beforeEach(() => {
   vi.clearAllMocks()
   userCreate.mockResolvedValue({ id: "local_1" })
   userUpdate.mockResolvedValue({})
+  userUpdateMany.mockResolvedValue({ count: 1 })
   auditCreate.mockResolvedValue({})
 })
 
@@ -114,12 +122,14 @@ describe("audit request context", () => {
   it("extracts a bounded request context from Express requests", () => {
     const req = {
       ip: "203.0.113.7",
+      headers: {},
       get: (header: string) => (header === "user-agent" ? "a".repeat(250) : undefined),
     } as never
 
     expect(requestContext(req)).toEqual({
       ipAddress: "203.0.113.7",
       userAgent: "a".repeat(200),
+      requestId: null,
     })
   })
 })

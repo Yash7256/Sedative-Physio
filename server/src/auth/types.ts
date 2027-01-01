@@ -14,7 +14,8 @@
 export interface RequestContext {
   ipAddress: string | null
   userAgent: string | null
+  requestId: string | null
 }
 
 /** For callers with no inbound request, e.g. a background sync triggered by a payment. */
-export const NO_REQUEST_CONTEXT: RequestContext = { ipAddress: null, userAgent: null }
+export const NO_REQUEST_CONTEXT: RequestContext = { ipAddress: null, userAgent: null, requestId: null }

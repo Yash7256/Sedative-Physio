@@ -35,7 +35,7 @@ export async function updateAuthProfile(
 
   const existing = await prisma.user.findFirst({
     where: { clerkUserId, deletedAt: null },
-    select: { id: true },
+    select: { id: true, updatedAt: true },
   })
   if (!existing) {
     throw new NotFoundError("Account not found.")
@@ -64,14 +64,45 @@ export async function updateAuthProfile(
     await writeNameToClerk(clerkUserId, fullName)
   }
 
-  await prisma.user.update({
-    where: { id: existing.id },
-    data: {
-      // `undefined` leaves the column alone; `null` clears it.
-      ...(fullName !== undefined ? { fullName } : {}),
-      ...(collegeName !== undefined ? { collegeName } : {}),
-    },
-  })
+  // Clerk and PostgreSQL do not share a transaction: if this write fails
+  // after the Clerk write succeeded, the systems temporarily diverge.
+  // There is deliberately no compensating Clerk rollback (a second
+  // cross-system write could fail the same way and widen the gap); the
+  // failure is surfaced as a generic retryable error, the original error
+  // name is logged for diagnostics, and retrying the identical PATCH is
+  // safe — the Clerk write repeats the same value, this write upserts,
+  // and the `user.updated` webhook independently repairs the local row
+  // from Clerk. Audit only after a successful local write, so a failed attempt
+  // never records a change that did not land.
+  try {
+    const { count } = await prisma.user.updateMany({
+      // Optimistic lifecycle/version guard: a deletion, relink, or newer local
+      // profile write after the read makes this update affect zero rows.
+      where: {
+        id: existing.id,
+        clerkUserId,
+        deletedAt: null,
+        ...(existing.updatedAt ? { updatedAt: existing.updatedAt } : {}),
+      },
+      data: {
+        // `undefined` leaves the column alone; `null` clears it.
+        ...(fullName !== undefined ? { fullName } : {}),
+        ...(collegeName !== undefined ? { collegeName } : {}),
+      },
+    })
+    if (count === 0) {
+      const current = await getAuthProfile(clerkUserId)
+      if (!current) throw new NotFoundError("Account not found.")
+      throw new GatewayError("Profile update could not be completed. Please try again.")
+    }
+  } catch (err) {
+    if (err instanceof NotFoundError || err instanceof GatewayError) throw err
+    console.error(
+      "[profile-update] Database write failed after Clerk update:",
+      err instanceof Error ? err.name : "Unknown error",
+    )
+    throw new GatewayError("Profile update could not be completed. Please try again.")
+  }
 
   await recordAuditEventSafely({
     userId: existing.id,
