@@ -10,6 +10,25 @@ describe("database scope", () => {
     const schema = readFileSync(schemaPath, "utf8")
     const modelNames = [...schema.matchAll(/^model\s+(\w+)\s*\{/gm)].map((match) => match[1])
 
-    expect(modelNames.sort()).toEqual(["AuthAuditLog", "ClerkWebhookEvent", "Course", "CourseSection", "Enrollment", "Lesson", "Model3D", "Note", "Order", "Tutor", "User"])
+    expect(modelNames.sort()).toEqual([
+      "AuthAuditLog",
+      "ClerkWebhookEvent",
+      "Course",
+      "CourseEnrollment",
+      "CourseSection",
+      "Enrollment",
+      "Lesson",
+      "Model3D",
+      "Note",
+      "Order",
+      "OrderItem",
+      "Payment",
+      "PaymentWebhookEvent",
+      "Refund",
+      "Tutor",
+      "User",
+      "Webinar",
+      "WebinarRegistration",
+    ])
   })
 })
