@@ -61,10 +61,10 @@ function verificationApp() {
   app.use(
     clerkMiddleware({
       jwtKey: publicPem,
-      secretKey: "sk_test_local_verification_dummy",
+      secretKey:"sk_test_local_verification_dummy", // gitleaks:allow
       authorizedParties: [AUTHORIZED_PARTY],
       issuer: ISSUER,
-      publishableKey: "pk_test_ZXhhbXBsZS5jbGVyay5hY2NvdW50cy5kZXYk",
+      publishableKey:"pk_test_ZXhhbXBsZS5jbGVyay5hY2NvdW50cy5kZXYk", // gitleaks:allow
     }),
   )
   app.get("/probe", requireAuth, (req, res) => {

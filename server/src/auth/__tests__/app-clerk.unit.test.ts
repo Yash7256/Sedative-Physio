@@ -9,7 +9,7 @@ describe("clerk middleware config (F-07)", () => {
     vi.doMock("../config.js", () => ({
       getAuthorizedParties: () => ["https://example.com"],
       getAllowedOrigins: () => ["https://example.com"],
-      getClerkPublishableKey: () => "pk_test_ZXhhbXBsZS5jbGVyay5hY2NvdW50cy5kZXYk",
+      getClerkPublishableKey:() => "pk_test_ZXhhbXBsZS5jbGVyay5hY2NvdW50cy5kZXYk", // gitleaks:allow
       getClerkIssuer: () => "https://example.clerk.accounts.dev",
       assertProductionConfig: () => undefined,
     }))
@@ -19,7 +19,7 @@ describe("clerk middleware config (F-07)", () => {
       expect.objectContaining({
         authorizedParties: ["https://example.com"],
         issuer: "https://example.clerk.accounts.dev",
-        publishableKey: "pk_test_ZXhhbXBsZS5jbGVyay5hY2NvdW50cy5kZXYk",
+        publishableKey:"pk_test_ZXhhbXBsZS5jbGVyay5hY2NvdW50cy5kZXYk", // gitleaks:allow
       }),
     )
     expect(clerkMiddleware.mock.calls[0]?.[0]).not.toHaveProperty("audience")
