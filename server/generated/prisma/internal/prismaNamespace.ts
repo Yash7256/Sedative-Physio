@@ -413,6 +413,7 @@ export const ModelName = {
   CourseTagAssignment: 'CourseTagAssignment',
   CoursePrerequisite: 'CoursePrerequisite',
   CoursePrice: 'CoursePrice',
+  Webinar: 'Webinar',
   VideoContent: 'VideoContent',
   ArticleContent: 'ArticleContent',
   LessonAsset: 'LessonAsset',
@@ -422,6 +423,7 @@ export const ModelName = {
   Refund: 'Refund',
   PaymentWebhookEvent: 'PaymentWebhookEvent',
   CourseEnrollment: 'CourseEnrollment',
+  WebinarRegistration: 'WebinarRegistration',
   Enrollment: 'Enrollment'
 } as const
 
@@ -438,7 +440,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "authAuditLog" | "clerkWebhookEvent" | "note" | "model3D" | "tutor" | "course" | "courseSection" | "lesson" | "courseVersion" | "courseInstructor" | "courseCategory" | "courseTag" | "courseTagAssignment" | "coursePrerequisite" | "coursePrice" | "videoContent" | "articleContent" | "lessonAsset" | "order" | "orderItem" | "payment" | "refund" | "paymentWebhookEvent" | "courseEnrollment" | "enrollment"
+    modelProps: "user" | "authAuditLog" | "clerkWebhookEvent" | "note" | "model3D" | "tutor" | "course" | "courseSection" | "lesson" | "courseVersion" | "courseInstructor" | "courseCategory" | "courseTag" | "courseTagAssignment" | "coursePrerequisite" | "coursePrice" | "webinar" | "videoContent" | "articleContent" | "lessonAsset" | "order" | "orderItem" | "payment" | "refund" | "paymentWebhookEvent" | "courseEnrollment" | "webinarRegistration" | "enrollment"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1626,6 +1628,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Webinar: {
+      payload: Prisma.$WebinarPayload<ExtArgs>
+      fields: Prisma.WebinarFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.WebinarFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebinarPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.WebinarFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebinarPayload>
+        }
+        findFirst: {
+          args: Prisma.WebinarFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebinarPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.WebinarFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebinarPayload>
+        }
+        findMany: {
+          args: Prisma.WebinarFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebinarPayload>[]
+        }
+        create: {
+          args: Prisma.WebinarCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebinarPayload>
+        }
+        createMany: {
+          args: Prisma.WebinarCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.WebinarCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebinarPayload>[]
+        }
+        delete: {
+          args: Prisma.WebinarDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebinarPayload>
+        }
+        update: {
+          args: Prisma.WebinarUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebinarPayload>
+        }
+        deleteMany: {
+          args: Prisma.WebinarDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.WebinarUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.WebinarUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebinarPayload>[]
+        }
+        upsert: {
+          args: Prisma.WebinarUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebinarPayload>
+        }
+        aggregate: {
+          args: Prisma.WebinarAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateWebinar>
+        }
+        groupBy: {
+          args: Prisma.WebinarGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WebinarGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.WebinarCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WebinarCountAggregateOutputType> | number
+        }
+      }
+    }
     VideoContent: {
       payload: Prisma.$VideoContentPayload<ExtArgs>
       fields: Prisma.VideoContentFieldRefs
@@ -2292,6 +2368,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    WebinarRegistration: {
+      payload: Prisma.$WebinarRegistrationPayload<ExtArgs>
+      fields: Prisma.WebinarRegistrationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.WebinarRegistrationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebinarRegistrationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.WebinarRegistrationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebinarRegistrationPayload>
+        }
+        findFirst: {
+          args: Prisma.WebinarRegistrationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebinarRegistrationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.WebinarRegistrationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebinarRegistrationPayload>
+        }
+        findMany: {
+          args: Prisma.WebinarRegistrationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebinarRegistrationPayload>[]
+        }
+        create: {
+          args: Prisma.WebinarRegistrationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebinarRegistrationPayload>
+        }
+        createMany: {
+          args: Prisma.WebinarRegistrationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.WebinarRegistrationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebinarRegistrationPayload>[]
+        }
+        delete: {
+          args: Prisma.WebinarRegistrationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebinarRegistrationPayload>
+        }
+        update: {
+          args: Prisma.WebinarRegistrationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebinarRegistrationPayload>
+        }
+        deleteMany: {
+          args: Prisma.WebinarRegistrationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.WebinarRegistrationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.WebinarRegistrationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebinarRegistrationPayload>[]
+        }
+        upsert: {
+          args: Prisma.WebinarRegistrationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebinarRegistrationPayload>
+        }
+        aggregate: {
+          args: Prisma.WebinarRegistrationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateWebinarRegistration>
+        }
+        groupBy: {
+          args: Prisma.WebinarRegistrationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WebinarRegistrationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.WebinarRegistrationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WebinarRegistrationCountAggregateOutputType> | number
+        }
+      }
+    }
     Enrollment: {
       payload: Prisma.$EnrollmentPayload<ExtArgs>
       fields: Prisma.EnrollmentFieldRefs
@@ -2632,6 +2782,27 @@ export const CoursePriceScalarFieldEnum = {
 export type CoursePriceScalarFieldEnum = (typeof CoursePriceScalarFieldEnum)[keyof typeof CoursePriceScalarFieldEnum]
 
 
+export const WebinarScalarFieldEnum = {
+  id: 'id',
+  title: 'title',
+  slug: 'slug',
+  description: 'description',
+  thumbnail: 'thumbnail',
+  status: 'status',
+  startsAt: 'startsAt',
+  durationMinutes: 'durationMinutes',
+  timezone: 'timezone',
+  capacity: 'capacity',
+  priceMinor: 'priceMinor',
+  currency: 'currency',
+  language: 'language',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WebinarScalarFieldEnum = (typeof WebinarScalarFieldEnum)[keyof typeof WebinarScalarFieldEnum]
+
+
 export const VideoContentScalarFieldEnum = {
   id: 'id',
   lessonId: 'lessonId',
@@ -2691,6 +2862,7 @@ export const OrderItemScalarFieldEnum = {
   itemType: 'itemType',
   courseId: 'courseId',
   batchId: 'batchId',
+  webinarId: 'webinarId',
   productTitleSnapshot: 'productTitleSnapshot',
   unitPriceMinor: 'unitPriceMinor',
   currency: 'currency',
@@ -2765,6 +2937,21 @@ export const CourseEnrollmentScalarFieldEnum = {
 } as const
 
 export type CourseEnrollmentScalarFieldEnum = (typeof CourseEnrollmentScalarFieldEnum)[keyof typeof CourseEnrollmentScalarFieldEnum]
+
+
+export const WebinarRegistrationScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  webinarId: 'webinarId',
+  status: 'status',
+  sourceOrderItemId: 'sourceOrderItemId',
+  registeredAt: 'registeredAt',
+  cancelledAt: 'cancelledAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WebinarRegistrationScalarFieldEnum = (typeof WebinarRegistrationScalarFieldEnum)[keyof typeof WebinarRegistrationScalarFieldEnum]
 
 
 export const EnrollmentScalarFieldEnum = {
@@ -2958,6 +3145,20 @@ export type ListEnumCourseVersionStatusFieldRefInput<$PrismaModel> = FieldRefInp
 
 
 /**
+ * Reference to a field of type 'WebinarStatus'
+ */
+export type EnumWebinarStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'WebinarStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'WebinarStatus[]'
+ */
+export type ListEnumWebinarStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'WebinarStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'OrderStatus'
  */
 export type EnumOrderStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OrderStatus'>
@@ -3024,6 +3225,20 @@ export type EnumCourseEnrollmentStatusFieldRefInput<$PrismaModel> = FieldRefInpu
  * Reference to a field of type 'CourseEnrollmentStatus[]'
  */
 export type ListEnumCourseEnrollmentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CourseEnrollmentStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'WebinarRegistrationStatus'
+ */
+export type EnumWebinarRegistrationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'WebinarRegistrationStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'WebinarRegistrationStatus[]'
+ */
+export type ListEnumWebinarRegistrationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'WebinarRegistrationStatus[]'>
     
 
 
@@ -3207,6 +3422,7 @@ export type GlobalOmitConfig = {
   courseTagAssignment?: Prisma.CourseTagAssignmentOmit
   coursePrerequisite?: Prisma.CoursePrerequisiteOmit
   coursePrice?: Prisma.CoursePriceOmit
+  webinar?: Prisma.WebinarOmit
   videoContent?: Prisma.VideoContentOmit
   articleContent?: Prisma.ArticleContentOmit
   lessonAsset?: Prisma.LessonAssetOmit
@@ -3216,6 +3432,7 @@ export type GlobalOmitConfig = {
   refund?: Prisma.RefundOmit
   paymentWebhookEvent?: Prisma.PaymentWebhookEventOmit
   courseEnrollment?: Prisma.CourseEnrollmentOmit
+  webinarRegistration?: Prisma.WebinarRegistrationOmit
   enrollment?: Prisma.EnrollmentOmit
 }
 

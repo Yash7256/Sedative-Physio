@@ -338,6 +338,23 @@ export type EnumCourseVersionStatusWithAggregatesFilter<$PrismaModel = never> = 
   _max?: Prisma.NestedEnumCourseVersionStatusFilter<$PrismaModel>
 }
 
+export type EnumWebinarStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.WebinarStatus | Prisma.EnumWebinarStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.WebinarStatus[] | Prisma.ListEnumWebinarStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.WebinarStatus[] | Prisma.ListEnumWebinarStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumWebinarStatusFilter<$PrismaModel> | $Enums.WebinarStatus
+}
+
+export type EnumWebinarStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.WebinarStatus | Prisma.EnumWebinarStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.WebinarStatus[] | Prisma.ListEnumWebinarStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.WebinarStatus[] | Prisma.ListEnumWebinarStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumWebinarStatusWithAggregatesFilter<$PrismaModel> | $Enums.WebinarStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumWebinarStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumWebinarStatusFilter<$PrismaModel>
+}
+
 export type EnumOrderStatusFilter<$PrismaModel = never> = {
   equals?: $Enums.OrderStatus | Prisma.EnumOrderStatusFieldRefInput<$PrismaModel>
   in?: $Enums.OrderStatus[] | Prisma.ListEnumOrderStatusFieldRefInput<$PrismaModel>
@@ -421,6 +438,23 @@ export type EnumCourseEnrollmentStatusWithAggregatesFilter<$PrismaModel = never>
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumCourseEnrollmentStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumCourseEnrollmentStatusFilter<$PrismaModel>
+}
+
+export type EnumWebinarRegistrationStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.WebinarRegistrationStatus | Prisma.EnumWebinarRegistrationStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.WebinarRegistrationStatus[] | Prisma.ListEnumWebinarRegistrationStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.WebinarRegistrationStatus[] | Prisma.ListEnumWebinarRegistrationStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumWebinarRegistrationStatusFilter<$PrismaModel> | $Enums.WebinarRegistrationStatus
+}
+
+export type EnumWebinarRegistrationStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.WebinarRegistrationStatus | Prisma.EnumWebinarRegistrationStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.WebinarRegistrationStatus[] | Prisma.ListEnumWebinarRegistrationStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.WebinarRegistrationStatus[] | Prisma.ListEnumWebinarRegistrationStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumWebinarRegistrationStatusWithAggregatesFilter<$PrismaModel> | $Enums.WebinarRegistrationStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumWebinarRegistrationStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumWebinarRegistrationStatusFilter<$PrismaModel>
 }
 
 export type NestedStringFilter<$PrismaModel = never> = {
@@ -733,6 +767,23 @@ export type NestedEnumCourseVersionStatusWithAggregatesFilter<$PrismaModel = nev
   _max?: Prisma.NestedEnumCourseVersionStatusFilter<$PrismaModel>
 }
 
+export type NestedEnumWebinarStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.WebinarStatus | Prisma.EnumWebinarStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.WebinarStatus[] | Prisma.ListEnumWebinarStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.WebinarStatus[] | Prisma.ListEnumWebinarStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumWebinarStatusFilter<$PrismaModel> | $Enums.WebinarStatus
+}
+
+export type NestedEnumWebinarStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.WebinarStatus | Prisma.EnumWebinarStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.WebinarStatus[] | Prisma.ListEnumWebinarStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.WebinarStatus[] | Prisma.ListEnumWebinarStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumWebinarStatusWithAggregatesFilter<$PrismaModel> | $Enums.WebinarStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumWebinarStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumWebinarStatusFilter<$PrismaModel>
+}
+
 export type NestedEnumOrderStatusFilter<$PrismaModel = never> = {
   equals?: $Enums.OrderStatus | Prisma.EnumOrderStatusFieldRefInput<$PrismaModel>
   in?: $Enums.OrderStatus[] | Prisma.ListEnumOrderStatusFieldRefInput<$PrismaModel>
@@ -816,6 +867,23 @@ export type NestedEnumCourseEnrollmentStatusWithAggregatesFilter<$PrismaModel = 
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumCourseEnrollmentStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumCourseEnrollmentStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumWebinarRegistrationStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.WebinarRegistrationStatus | Prisma.EnumWebinarRegistrationStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.WebinarRegistrationStatus[] | Prisma.ListEnumWebinarRegistrationStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.WebinarRegistrationStatus[] | Prisma.ListEnumWebinarRegistrationStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumWebinarRegistrationStatusFilter<$PrismaModel> | $Enums.WebinarRegistrationStatus
+}
+
+export type NestedEnumWebinarRegistrationStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.WebinarRegistrationStatus | Prisma.EnumWebinarRegistrationStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.WebinarRegistrationStatus[] | Prisma.ListEnumWebinarRegistrationStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.WebinarRegistrationStatus[] | Prisma.ListEnumWebinarRegistrationStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumWebinarRegistrationStatusWithAggregatesFilter<$PrismaModel> | $Enums.WebinarRegistrationStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumWebinarRegistrationStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumWebinarRegistrationStatusFilter<$PrismaModel>
 }
 
 

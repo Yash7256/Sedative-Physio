@@ -50,6 +50,23 @@ enum LessonStatus {
 enum OrderItemType {
   RECORDED_COURSE
   LIVE_BATCH
+  WEBINAR
+}
+
+enum WebinarStatus {
+  DRAFT
+  SCHEDULED
+  COMPLETED
+  CANCELLED
+  ARCHIVED
+}
+
+enum WebinarRegistrationStatus {
+  PENDING
+  REGISTERED
+  CANCELLED
+  ATTENDED
+  NO_SHOW
 }
 
 enum PaymentStatus {
@@ -94,6 +111,7 @@ model User {
   orders        Order[]
   enrollments   Enrollment[]
   courseEnrollments CourseEnrollment[]
+  webinarRegistrations WebinarRegistration[]
   authAuditLogs AuthAuditLog[]
 }
 
@@ -353,6 +371,30 @@ model CoursePrice {
   @@index([courseId, isActive])
 }
 
+// ============ WEBINARS (LMS P3) ============
+
+model Webinar {
+  id                String                     @id @default(cuid())
+  title             String
+  slug              String                     @unique
+  description       String?                    @db.Text
+  thumbnail         String?
+  status            WebinarStatus              @default(DRAFT)
+  startsAt          DateTime
+  durationMinutes   Int
+  timezone          String                     @default("Asia/Kolkata")
+  capacity          Int?
+  priceMinor        Int                        @default(0)
+  currency          String                     @default("INR")
+  language          String                     @default("English")
+  registrations     WebinarRegistration[]
+  orderItems        OrderItem[]
+  createdAt         DateTime                   @default(now())
+  updatedAt         DateTime                   @updatedAt
+
+  @@index([status, startsAt])
+}
+
 model VideoContent {
   id              String  @id @default(cuid())
   lessonId        String  @unique
@@ -415,16 +457,20 @@ model OrderItem {
   courseId            String?
   course              Course?       @relation(fields: [courseId], references: [id], onDelete: Restrict)
   batchId             String? // FK to CourseBatch added in P3
+  webinarId           String?
+  webinar             Webinar?      @relation(fields: [webinarId], references: [id], onDelete: Restrict)
   productTitleSnapshot String
   unitPriceMinor      Int
   currency            String        @default("INR")
   quantity            Int           @default(1)
   lineTotalMinor      Int
   courseEnrollment    CourseEnrollment?
+  webinarRegistration WebinarRegistration?
   createdAt           DateTime      @default(now())
 
   @@index([orderId])
   @@index([courseId])
+  @@index([webinarId])
 }
 
 model Payment {
@@ -496,6 +542,25 @@ model CourseEnrollment {
   @@unique([userId, courseId])
   @@index([userId])
   @@index([courseId])
+}
+
+model WebinarRegistration {
+  id                String                     @id @default(cuid())
+  userId            String
+  user              User                       @relation(fields: [userId], references: [id], onDelete: Restrict)
+  webinarId         String
+  webinar           Webinar                    @relation(fields: [webinarId], references: [id], onDelete: Restrict)
+  status            WebinarRegistrationStatus  @default(PENDING)
+  sourceOrderItemId String?                    @unique
+  sourceOrderItem   OrderItem?                 @relation(fields: [sourceOrderItemId], references: [id], onDelete: SetNull)
+  registeredAt      DateTime                   @default(now())
+  cancelledAt       DateTime?
+  createdAt         DateTime                   @default(now())
+  updatedAt         DateTime                   @updatedAt
+
+  @@unique([userId, webinarId])
+  @@index([webinarId, status])
+  @@index([userId])
 }
 
 model Enrollment {

@@ -44,6 +44,7 @@ export type OrderItemMinAggregateOutputType = {
   itemType: $Enums.OrderItemType | null
   courseId: string | null
   batchId: string | null
+  webinarId: string | null
   productTitleSnapshot: string | null
   unitPriceMinor: number | null
   currency: string | null
@@ -58,6 +59,7 @@ export type OrderItemMaxAggregateOutputType = {
   itemType: $Enums.OrderItemType | null
   courseId: string | null
   batchId: string | null
+  webinarId: string | null
   productTitleSnapshot: string | null
   unitPriceMinor: number | null
   currency: string | null
@@ -72,6 +74,7 @@ export type OrderItemCountAggregateOutputType = {
   itemType: number
   courseId: number
   batchId: number
+  webinarId: number
   productTitleSnapshot: number
   unitPriceMinor: number
   currency: number
@@ -100,6 +103,7 @@ export type OrderItemMinAggregateInputType = {
   itemType?: true
   courseId?: true
   batchId?: true
+  webinarId?: true
   productTitleSnapshot?: true
   unitPriceMinor?: true
   currency?: true
@@ -114,6 +118,7 @@ export type OrderItemMaxAggregateInputType = {
   itemType?: true
   courseId?: true
   batchId?: true
+  webinarId?: true
   productTitleSnapshot?: true
   unitPriceMinor?: true
   currency?: true
@@ -128,6 +133,7 @@ export type OrderItemCountAggregateInputType = {
   itemType?: true
   courseId?: true
   batchId?: true
+  webinarId?: true
   productTitleSnapshot?: true
   unitPriceMinor?: true
   currency?: true
@@ -229,6 +235,7 @@ export type OrderItemGroupByOutputType = {
   itemType: $Enums.OrderItemType
   courseId: string | null
   batchId: string | null
+  webinarId: string | null
   productTitleSnapshot: string
   unitPriceMinor: number
   currency: string
@@ -266,6 +273,7 @@ export type OrderItemWhereInput = {
   itemType?: Prisma.EnumOrderItemTypeFilter<"OrderItem"> | $Enums.OrderItemType
   courseId?: Prisma.StringNullableFilter<"OrderItem"> | string | null
   batchId?: Prisma.StringNullableFilter<"OrderItem"> | string | null
+  webinarId?: Prisma.StringNullableFilter<"OrderItem"> | string | null
   productTitleSnapshot?: Prisma.StringFilter<"OrderItem"> | string
   unitPriceMinor?: Prisma.IntFilter<"OrderItem"> | number
   currency?: Prisma.StringFilter<"OrderItem"> | string
@@ -274,7 +282,9 @@ export type OrderItemWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"OrderItem"> | Date | string
   order?: Prisma.XOR<Prisma.OrderScalarRelationFilter, Prisma.OrderWhereInput>
   course?: Prisma.XOR<Prisma.CourseNullableScalarRelationFilter, Prisma.CourseWhereInput> | null
+  webinar?: Prisma.XOR<Prisma.WebinarNullableScalarRelationFilter, Prisma.WebinarWhereInput> | null
   courseEnrollment?: Prisma.XOR<Prisma.CourseEnrollmentNullableScalarRelationFilter, Prisma.CourseEnrollmentWhereInput> | null
+  webinarRegistration?: Prisma.XOR<Prisma.WebinarRegistrationNullableScalarRelationFilter, Prisma.WebinarRegistrationWhereInput> | null
 }
 
 export type OrderItemOrderByWithRelationInput = {
@@ -283,6 +293,7 @@ export type OrderItemOrderByWithRelationInput = {
   itemType?: Prisma.SortOrder
   courseId?: Prisma.SortOrderInput | Prisma.SortOrder
   batchId?: Prisma.SortOrderInput | Prisma.SortOrder
+  webinarId?: Prisma.SortOrderInput | Prisma.SortOrder
   productTitleSnapshot?: Prisma.SortOrder
   unitPriceMinor?: Prisma.SortOrder
   currency?: Prisma.SortOrder
@@ -291,7 +302,9 @@ export type OrderItemOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   order?: Prisma.OrderOrderByWithRelationInput
   course?: Prisma.CourseOrderByWithRelationInput
+  webinar?: Prisma.WebinarOrderByWithRelationInput
   courseEnrollment?: Prisma.CourseEnrollmentOrderByWithRelationInput
+  webinarRegistration?: Prisma.WebinarRegistrationOrderByWithRelationInput
 }
 
 export type OrderItemWhereUniqueInput = Prisma.AtLeast<{
@@ -303,6 +316,7 @@ export type OrderItemWhereUniqueInput = Prisma.AtLeast<{
   itemType?: Prisma.EnumOrderItemTypeFilter<"OrderItem"> | $Enums.OrderItemType
   courseId?: Prisma.StringNullableFilter<"OrderItem"> | string | null
   batchId?: Prisma.StringNullableFilter<"OrderItem"> | string | null
+  webinarId?: Prisma.StringNullableFilter<"OrderItem"> | string | null
   productTitleSnapshot?: Prisma.StringFilter<"OrderItem"> | string
   unitPriceMinor?: Prisma.IntFilter<"OrderItem"> | number
   currency?: Prisma.StringFilter<"OrderItem"> | string
@@ -311,7 +325,9 @@ export type OrderItemWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"OrderItem"> | Date | string
   order?: Prisma.XOR<Prisma.OrderScalarRelationFilter, Prisma.OrderWhereInput>
   course?: Prisma.XOR<Prisma.CourseNullableScalarRelationFilter, Prisma.CourseWhereInput> | null
+  webinar?: Prisma.XOR<Prisma.WebinarNullableScalarRelationFilter, Prisma.WebinarWhereInput> | null
   courseEnrollment?: Prisma.XOR<Prisma.CourseEnrollmentNullableScalarRelationFilter, Prisma.CourseEnrollmentWhereInput> | null
+  webinarRegistration?: Prisma.XOR<Prisma.WebinarRegistrationNullableScalarRelationFilter, Prisma.WebinarRegistrationWhereInput> | null
 }, "id">
 
 export type OrderItemOrderByWithAggregationInput = {
@@ -320,6 +336,7 @@ export type OrderItemOrderByWithAggregationInput = {
   itemType?: Prisma.SortOrder
   courseId?: Prisma.SortOrderInput | Prisma.SortOrder
   batchId?: Prisma.SortOrderInput | Prisma.SortOrder
+  webinarId?: Prisma.SortOrderInput | Prisma.SortOrder
   productTitleSnapshot?: Prisma.SortOrder
   unitPriceMinor?: Prisma.SortOrder
   currency?: Prisma.SortOrder
@@ -342,6 +359,7 @@ export type OrderItemScalarWhereWithAggregatesInput = {
   itemType?: Prisma.EnumOrderItemTypeWithAggregatesFilter<"OrderItem"> | $Enums.OrderItemType
   courseId?: Prisma.StringNullableWithAggregatesFilter<"OrderItem"> | string | null
   batchId?: Prisma.StringNullableWithAggregatesFilter<"OrderItem"> | string | null
+  webinarId?: Prisma.StringNullableWithAggregatesFilter<"OrderItem"> | string | null
   productTitleSnapshot?: Prisma.StringWithAggregatesFilter<"OrderItem"> | string
   unitPriceMinor?: Prisma.IntWithAggregatesFilter<"OrderItem"> | number
   currency?: Prisma.StringWithAggregatesFilter<"OrderItem"> | string
@@ -362,7 +380,9 @@ export type OrderItemCreateInput = {
   createdAt?: Date | string
   order: Prisma.OrderCreateNestedOneWithoutItemsInput
   course?: Prisma.CourseCreateNestedOneWithoutOrderItemsInput
+  webinar?: Prisma.WebinarCreateNestedOneWithoutOrderItemsInput
   courseEnrollment?: Prisma.CourseEnrollmentCreateNestedOneWithoutSourceOrderItemInput
+  webinarRegistration?: Prisma.WebinarRegistrationCreateNestedOneWithoutSourceOrderItemInput
 }
 
 export type OrderItemUncheckedCreateInput = {
@@ -371,6 +391,7 @@ export type OrderItemUncheckedCreateInput = {
   itemType: $Enums.OrderItemType
   courseId?: string | null
   batchId?: string | null
+  webinarId?: string | null
   productTitleSnapshot: string
   unitPriceMinor: number
   currency?: string
@@ -378,6 +399,7 @@ export type OrderItemUncheckedCreateInput = {
   lineTotalMinor: number
   createdAt?: Date | string
   courseEnrollment?: Prisma.CourseEnrollmentUncheckedCreateNestedOneWithoutSourceOrderItemInput
+  webinarRegistration?: Prisma.WebinarRegistrationUncheckedCreateNestedOneWithoutSourceOrderItemInput
 }
 
 export type OrderItemUpdateInput = {
@@ -392,7 +414,9 @@ export type OrderItemUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   order?: Prisma.OrderUpdateOneRequiredWithoutItemsNestedInput
   course?: Prisma.CourseUpdateOneWithoutOrderItemsNestedInput
+  webinar?: Prisma.WebinarUpdateOneWithoutOrderItemsNestedInput
   courseEnrollment?: Prisma.CourseEnrollmentUpdateOneWithoutSourceOrderItemNestedInput
+  webinarRegistration?: Prisma.WebinarRegistrationUpdateOneWithoutSourceOrderItemNestedInput
 }
 
 export type OrderItemUncheckedUpdateInput = {
@@ -401,6 +425,7 @@ export type OrderItemUncheckedUpdateInput = {
   itemType?: Prisma.EnumOrderItemTypeFieldUpdateOperationsInput | $Enums.OrderItemType
   courseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   batchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  webinarId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productTitleSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
   unitPriceMinor?: Prisma.IntFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
@@ -408,6 +433,7 @@ export type OrderItemUncheckedUpdateInput = {
   lineTotalMinor?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   courseEnrollment?: Prisma.CourseEnrollmentUncheckedUpdateOneWithoutSourceOrderItemNestedInput
+  webinarRegistration?: Prisma.WebinarRegistrationUncheckedUpdateOneWithoutSourceOrderItemNestedInput
 }
 
 export type OrderItemCreateManyInput = {
@@ -416,6 +442,7 @@ export type OrderItemCreateManyInput = {
   itemType: $Enums.OrderItemType
   courseId?: string | null
   batchId?: string | null
+  webinarId?: string | null
   productTitleSnapshot: string
   unitPriceMinor: number
   currency?: string
@@ -442,6 +469,7 @@ export type OrderItemUncheckedUpdateManyInput = {
   itemType?: Prisma.EnumOrderItemTypeFieldUpdateOperationsInput | $Enums.OrderItemType
   courseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   batchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  webinarId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productTitleSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
   unitPriceMinor?: Prisma.IntFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
@@ -466,6 +494,7 @@ export type OrderItemCountOrderByAggregateInput = {
   itemType?: Prisma.SortOrder
   courseId?: Prisma.SortOrder
   batchId?: Prisma.SortOrder
+  webinarId?: Prisma.SortOrder
   productTitleSnapshot?: Prisma.SortOrder
   unitPriceMinor?: Prisma.SortOrder
   currency?: Prisma.SortOrder
@@ -486,6 +515,7 @@ export type OrderItemMaxOrderByAggregateInput = {
   itemType?: Prisma.SortOrder
   courseId?: Prisma.SortOrder
   batchId?: Prisma.SortOrder
+  webinarId?: Prisma.SortOrder
   productTitleSnapshot?: Prisma.SortOrder
   unitPriceMinor?: Prisma.SortOrder
   currency?: Prisma.SortOrder
@@ -500,6 +530,7 @@ export type OrderItemMinOrderByAggregateInput = {
   itemType?: Prisma.SortOrder
   courseId?: Prisma.SortOrder
   batchId?: Prisma.SortOrder
+  webinarId?: Prisma.SortOrder
   productTitleSnapshot?: Prisma.SortOrder
   unitPriceMinor?: Prisma.SortOrder
   currency?: Prisma.SortOrder
@@ -558,6 +589,48 @@ export type OrderItemUncheckedUpdateManyWithoutCourseNestedInput = {
   connect?: Prisma.OrderItemWhereUniqueInput | Prisma.OrderItemWhereUniqueInput[]
   update?: Prisma.OrderItemUpdateWithWhereUniqueWithoutCourseInput | Prisma.OrderItemUpdateWithWhereUniqueWithoutCourseInput[]
   updateMany?: Prisma.OrderItemUpdateManyWithWhereWithoutCourseInput | Prisma.OrderItemUpdateManyWithWhereWithoutCourseInput[]
+  deleteMany?: Prisma.OrderItemScalarWhereInput | Prisma.OrderItemScalarWhereInput[]
+}
+
+export type OrderItemCreateNestedManyWithoutWebinarInput = {
+  create?: Prisma.XOR<Prisma.OrderItemCreateWithoutWebinarInput, Prisma.OrderItemUncheckedCreateWithoutWebinarInput> | Prisma.OrderItemCreateWithoutWebinarInput[] | Prisma.OrderItemUncheckedCreateWithoutWebinarInput[]
+  connectOrCreate?: Prisma.OrderItemCreateOrConnectWithoutWebinarInput | Prisma.OrderItemCreateOrConnectWithoutWebinarInput[]
+  createMany?: Prisma.OrderItemCreateManyWebinarInputEnvelope
+  connect?: Prisma.OrderItemWhereUniqueInput | Prisma.OrderItemWhereUniqueInput[]
+}
+
+export type OrderItemUncheckedCreateNestedManyWithoutWebinarInput = {
+  create?: Prisma.XOR<Prisma.OrderItemCreateWithoutWebinarInput, Prisma.OrderItemUncheckedCreateWithoutWebinarInput> | Prisma.OrderItemCreateWithoutWebinarInput[] | Prisma.OrderItemUncheckedCreateWithoutWebinarInput[]
+  connectOrCreate?: Prisma.OrderItemCreateOrConnectWithoutWebinarInput | Prisma.OrderItemCreateOrConnectWithoutWebinarInput[]
+  createMany?: Prisma.OrderItemCreateManyWebinarInputEnvelope
+  connect?: Prisma.OrderItemWhereUniqueInput | Prisma.OrderItemWhereUniqueInput[]
+}
+
+export type OrderItemUpdateManyWithoutWebinarNestedInput = {
+  create?: Prisma.XOR<Prisma.OrderItemCreateWithoutWebinarInput, Prisma.OrderItemUncheckedCreateWithoutWebinarInput> | Prisma.OrderItemCreateWithoutWebinarInput[] | Prisma.OrderItemUncheckedCreateWithoutWebinarInput[]
+  connectOrCreate?: Prisma.OrderItemCreateOrConnectWithoutWebinarInput | Prisma.OrderItemCreateOrConnectWithoutWebinarInput[]
+  upsert?: Prisma.OrderItemUpsertWithWhereUniqueWithoutWebinarInput | Prisma.OrderItemUpsertWithWhereUniqueWithoutWebinarInput[]
+  createMany?: Prisma.OrderItemCreateManyWebinarInputEnvelope
+  set?: Prisma.OrderItemWhereUniqueInput | Prisma.OrderItemWhereUniqueInput[]
+  disconnect?: Prisma.OrderItemWhereUniqueInput | Prisma.OrderItemWhereUniqueInput[]
+  delete?: Prisma.OrderItemWhereUniqueInput | Prisma.OrderItemWhereUniqueInput[]
+  connect?: Prisma.OrderItemWhereUniqueInput | Prisma.OrderItemWhereUniqueInput[]
+  update?: Prisma.OrderItemUpdateWithWhereUniqueWithoutWebinarInput | Prisma.OrderItemUpdateWithWhereUniqueWithoutWebinarInput[]
+  updateMany?: Prisma.OrderItemUpdateManyWithWhereWithoutWebinarInput | Prisma.OrderItemUpdateManyWithWhereWithoutWebinarInput[]
+  deleteMany?: Prisma.OrderItemScalarWhereInput | Prisma.OrderItemScalarWhereInput[]
+}
+
+export type OrderItemUncheckedUpdateManyWithoutWebinarNestedInput = {
+  create?: Prisma.XOR<Prisma.OrderItemCreateWithoutWebinarInput, Prisma.OrderItemUncheckedCreateWithoutWebinarInput> | Prisma.OrderItemCreateWithoutWebinarInput[] | Prisma.OrderItemUncheckedCreateWithoutWebinarInput[]
+  connectOrCreate?: Prisma.OrderItemCreateOrConnectWithoutWebinarInput | Prisma.OrderItemCreateOrConnectWithoutWebinarInput[]
+  upsert?: Prisma.OrderItemUpsertWithWhereUniqueWithoutWebinarInput | Prisma.OrderItemUpsertWithWhereUniqueWithoutWebinarInput[]
+  createMany?: Prisma.OrderItemCreateManyWebinarInputEnvelope
+  set?: Prisma.OrderItemWhereUniqueInput | Prisma.OrderItemWhereUniqueInput[]
+  disconnect?: Prisma.OrderItemWhereUniqueInput | Prisma.OrderItemWhereUniqueInput[]
+  delete?: Prisma.OrderItemWhereUniqueInput | Prisma.OrderItemWhereUniqueInput[]
+  connect?: Prisma.OrderItemWhereUniqueInput | Prisma.OrderItemWhereUniqueInput[]
+  update?: Prisma.OrderItemUpdateWithWhereUniqueWithoutWebinarInput | Prisma.OrderItemUpdateWithWhereUniqueWithoutWebinarInput[]
+  updateMany?: Prisma.OrderItemUpdateManyWithWhereWithoutWebinarInput | Prisma.OrderItemUpdateManyWithWhereWithoutWebinarInput[]
   deleteMany?: Prisma.OrderItemScalarWhereInput | Prisma.OrderItemScalarWhereInput[]
 }
 
@@ -623,6 +696,22 @@ export type OrderItemUpdateOneWithoutCourseEnrollmentNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.OrderItemUpdateToOneWithWhereWithoutCourseEnrollmentInput, Prisma.OrderItemUpdateWithoutCourseEnrollmentInput>, Prisma.OrderItemUncheckedUpdateWithoutCourseEnrollmentInput>
 }
 
+export type OrderItemCreateNestedOneWithoutWebinarRegistrationInput = {
+  create?: Prisma.XOR<Prisma.OrderItemCreateWithoutWebinarRegistrationInput, Prisma.OrderItemUncheckedCreateWithoutWebinarRegistrationInput>
+  connectOrCreate?: Prisma.OrderItemCreateOrConnectWithoutWebinarRegistrationInput
+  connect?: Prisma.OrderItemWhereUniqueInput
+}
+
+export type OrderItemUpdateOneWithoutWebinarRegistrationNestedInput = {
+  create?: Prisma.XOR<Prisma.OrderItemCreateWithoutWebinarRegistrationInput, Prisma.OrderItemUncheckedCreateWithoutWebinarRegistrationInput>
+  connectOrCreate?: Prisma.OrderItemCreateOrConnectWithoutWebinarRegistrationInput
+  upsert?: Prisma.OrderItemUpsertWithoutWebinarRegistrationInput
+  disconnect?: Prisma.OrderItemWhereInput | boolean
+  delete?: Prisma.OrderItemWhereInput | boolean
+  connect?: Prisma.OrderItemWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrderItemUpdateToOneWithWhereWithoutWebinarRegistrationInput, Prisma.OrderItemUpdateWithoutWebinarRegistrationInput>, Prisma.OrderItemUncheckedUpdateWithoutWebinarRegistrationInput>
+}
+
 export type OrderItemCreateWithoutCourseInput = {
   id?: string
   itemType: $Enums.OrderItemType
@@ -634,7 +723,9 @@ export type OrderItemCreateWithoutCourseInput = {
   lineTotalMinor: number
   createdAt?: Date | string
   order: Prisma.OrderCreateNestedOneWithoutItemsInput
+  webinar?: Prisma.WebinarCreateNestedOneWithoutOrderItemsInput
   courseEnrollment?: Prisma.CourseEnrollmentCreateNestedOneWithoutSourceOrderItemInput
+  webinarRegistration?: Prisma.WebinarRegistrationCreateNestedOneWithoutSourceOrderItemInput
 }
 
 export type OrderItemUncheckedCreateWithoutCourseInput = {
@@ -642,6 +733,7 @@ export type OrderItemUncheckedCreateWithoutCourseInput = {
   orderId: string
   itemType: $Enums.OrderItemType
   batchId?: string | null
+  webinarId?: string | null
   productTitleSnapshot: string
   unitPriceMinor: number
   currency?: string
@@ -649,6 +741,7 @@ export type OrderItemUncheckedCreateWithoutCourseInput = {
   lineTotalMinor: number
   createdAt?: Date | string
   courseEnrollment?: Prisma.CourseEnrollmentUncheckedCreateNestedOneWithoutSourceOrderItemInput
+  webinarRegistration?: Prisma.WebinarRegistrationUncheckedCreateNestedOneWithoutSourceOrderItemInput
 }
 
 export type OrderItemCreateOrConnectWithoutCourseInput = {
@@ -686,12 +779,71 @@ export type OrderItemScalarWhereInput = {
   itemType?: Prisma.EnumOrderItemTypeFilter<"OrderItem"> | $Enums.OrderItemType
   courseId?: Prisma.StringNullableFilter<"OrderItem"> | string | null
   batchId?: Prisma.StringNullableFilter<"OrderItem"> | string | null
+  webinarId?: Prisma.StringNullableFilter<"OrderItem"> | string | null
   productTitleSnapshot?: Prisma.StringFilter<"OrderItem"> | string
   unitPriceMinor?: Prisma.IntFilter<"OrderItem"> | number
   currency?: Prisma.StringFilter<"OrderItem"> | string
   quantity?: Prisma.IntFilter<"OrderItem"> | number
   lineTotalMinor?: Prisma.IntFilter<"OrderItem"> | number
   createdAt?: Prisma.DateTimeFilter<"OrderItem"> | Date | string
+}
+
+export type OrderItemCreateWithoutWebinarInput = {
+  id?: string
+  itemType: $Enums.OrderItemType
+  batchId?: string | null
+  productTitleSnapshot: string
+  unitPriceMinor: number
+  currency?: string
+  quantity?: number
+  lineTotalMinor: number
+  createdAt?: Date | string
+  order: Prisma.OrderCreateNestedOneWithoutItemsInput
+  course?: Prisma.CourseCreateNestedOneWithoutOrderItemsInput
+  courseEnrollment?: Prisma.CourseEnrollmentCreateNestedOneWithoutSourceOrderItemInput
+  webinarRegistration?: Prisma.WebinarRegistrationCreateNestedOneWithoutSourceOrderItemInput
+}
+
+export type OrderItemUncheckedCreateWithoutWebinarInput = {
+  id?: string
+  orderId: string
+  itemType: $Enums.OrderItemType
+  courseId?: string | null
+  batchId?: string | null
+  productTitleSnapshot: string
+  unitPriceMinor: number
+  currency?: string
+  quantity?: number
+  lineTotalMinor: number
+  createdAt?: Date | string
+  courseEnrollment?: Prisma.CourseEnrollmentUncheckedCreateNestedOneWithoutSourceOrderItemInput
+  webinarRegistration?: Prisma.WebinarRegistrationUncheckedCreateNestedOneWithoutSourceOrderItemInput
+}
+
+export type OrderItemCreateOrConnectWithoutWebinarInput = {
+  where: Prisma.OrderItemWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrderItemCreateWithoutWebinarInput, Prisma.OrderItemUncheckedCreateWithoutWebinarInput>
+}
+
+export type OrderItemCreateManyWebinarInputEnvelope = {
+  data: Prisma.OrderItemCreateManyWebinarInput | Prisma.OrderItemCreateManyWebinarInput[]
+  skipDuplicates?: boolean
+}
+
+export type OrderItemUpsertWithWhereUniqueWithoutWebinarInput = {
+  where: Prisma.OrderItemWhereUniqueInput
+  update: Prisma.XOR<Prisma.OrderItemUpdateWithoutWebinarInput, Prisma.OrderItemUncheckedUpdateWithoutWebinarInput>
+  create: Prisma.XOR<Prisma.OrderItemCreateWithoutWebinarInput, Prisma.OrderItemUncheckedCreateWithoutWebinarInput>
+}
+
+export type OrderItemUpdateWithWhereUniqueWithoutWebinarInput = {
+  where: Prisma.OrderItemWhereUniqueInput
+  data: Prisma.XOR<Prisma.OrderItemUpdateWithoutWebinarInput, Prisma.OrderItemUncheckedUpdateWithoutWebinarInput>
+}
+
+export type OrderItemUpdateManyWithWhereWithoutWebinarInput = {
+  where: Prisma.OrderItemScalarWhereInput
+  data: Prisma.XOR<Prisma.OrderItemUpdateManyMutationInput, Prisma.OrderItemUncheckedUpdateManyWithoutWebinarInput>
 }
 
 export type OrderItemCreateWithoutOrderInput = {
@@ -705,7 +857,9 @@ export type OrderItemCreateWithoutOrderInput = {
   lineTotalMinor: number
   createdAt?: Date | string
   course?: Prisma.CourseCreateNestedOneWithoutOrderItemsInput
+  webinar?: Prisma.WebinarCreateNestedOneWithoutOrderItemsInput
   courseEnrollment?: Prisma.CourseEnrollmentCreateNestedOneWithoutSourceOrderItemInput
+  webinarRegistration?: Prisma.WebinarRegistrationCreateNestedOneWithoutSourceOrderItemInput
 }
 
 export type OrderItemUncheckedCreateWithoutOrderInput = {
@@ -713,6 +867,7 @@ export type OrderItemUncheckedCreateWithoutOrderInput = {
   itemType: $Enums.OrderItemType
   courseId?: string | null
   batchId?: string | null
+  webinarId?: string | null
   productTitleSnapshot: string
   unitPriceMinor: number
   currency?: string
@@ -720,6 +875,7 @@ export type OrderItemUncheckedCreateWithoutOrderInput = {
   lineTotalMinor: number
   createdAt?: Date | string
   courseEnrollment?: Prisma.CourseEnrollmentUncheckedCreateNestedOneWithoutSourceOrderItemInput
+  webinarRegistration?: Prisma.WebinarRegistrationUncheckedCreateNestedOneWithoutSourceOrderItemInput
 }
 
 export type OrderItemCreateOrConnectWithoutOrderInput = {
@@ -760,6 +916,8 @@ export type OrderItemCreateWithoutCourseEnrollmentInput = {
   createdAt?: Date | string
   order: Prisma.OrderCreateNestedOneWithoutItemsInput
   course?: Prisma.CourseCreateNestedOneWithoutOrderItemsInput
+  webinar?: Prisma.WebinarCreateNestedOneWithoutOrderItemsInput
+  webinarRegistration?: Prisma.WebinarRegistrationCreateNestedOneWithoutSourceOrderItemInput
 }
 
 export type OrderItemUncheckedCreateWithoutCourseEnrollmentInput = {
@@ -768,12 +926,14 @@ export type OrderItemUncheckedCreateWithoutCourseEnrollmentInput = {
   itemType: $Enums.OrderItemType
   courseId?: string | null
   batchId?: string | null
+  webinarId?: string | null
   productTitleSnapshot: string
   unitPriceMinor: number
   currency?: string
   quantity?: number
   lineTotalMinor: number
   createdAt?: Date | string
+  webinarRegistration?: Prisma.WebinarRegistrationUncheckedCreateNestedOneWithoutSourceOrderItemInput
 }
 
 export type OrderItemCreateOrConnectWithoutCourseEnrollmentInput = {
@@ -804,6 +964,8 @@ export type OrderItemUpdateWithoutCourseEnrollmentInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   order?: Prisma.OrderUpdateOneRequiredWithoutItemsNestedInput
   course?: Prisma.CourseUpdateOneWithoutOrderItemsNestedInput
+  webinar?: Prisma.WebinarUpdateOneWithoutOrderItemsNestedInput
+  webinarRegistration?: Prisma.WebinarRegistrationUpdateOneWithoutSourceOrderItemNestedInput
 }
 
 export type OrderItemUncheckedUpdateWithoutCourseEnrollmentInput = {
@@ -812,12 +974,94 @@ export type OrderItemUncheckedUpdateWithoutCourseEnrollmentInput = {
   itemType?: Prisma.EnumOrderItemTypeFieldUpdateOperationsInput | $Enums.OrderItemType
   courseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   batchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  webinarId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productTitleSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
   unitPriceMinor?: Prisma.IntFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   lineTotalMinor?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  webinarRegistration?: Prisma.WebinarRegistrationUncheckedUpdateOneWithoutSourceOrderItemNestedInput
+}
+
+export type OrderItemCreateWithoutWebinarRegistrationInput = {
+  id?: string
+  itemType: $Enums.OrderItemType
+  batchId?: string | null
+  productTitleSnapshot: string
+  unitPriceMinor: number
+  currency?: string
+  quantity?: number
+  lineTotalMinor: number
+  createdAt?: Date | string
+  order: Prisma.OrderCreateNestedOneWithoutItemsInput
+  course?: Prisma.CourseCreateNestedOneWithoutOrderItemsInput
+  webinar?: Prisma.WebinarCreateNestedOneWithoutOrderItemsInput
+  courseEnrollment?: Prisma.CourseEnrollmentCreateNestedOneWithoutSourceOrderItemInput
+}
+
+export type OrderItemUncheckedCreateWithoutWebinarRegistrationInput = {
+  id?: string
+  orderId: string
+  itemType: $Enums.OrderItemType
+  courseId?: string | null
+  batchId?: string | null
+  webinarId?: string | null
+  productTitleSnapshot: string
+  unitPriceMinor: number
+  currency?: string
+  quantity?: number
+  lineTotalMinor: number
+  createdAt?: Date | string
+  courseEnrollment?: Prisma.CourseEnrollmentUncheckedCreateNestedOneWithoutSourceOrderItemInput
+}
+
+export type OrderItemCreateOrConnectWithoutWebinarRegistrationInput = {
+  where: Prisma.OrderItemWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrderItemCreateWithoutWebinarRegistrationInput, Prisma.OrderItemUncheckedCreateWithoutWebinarRegistrationInput>
+}
+
+export type OrderItemUpsertWithoutWebinarRegistrationInput = {
+  update: Prisma.XOR<Prisma.OrderItemUpdateWithoutWebinarRegistrationInput, Prisma.OrderItemUncheckedUpdateWithoutWebinarRegistrationInput>
+  create: Prisma.XOR<Prisma.OrderItemCreateWithoutWebinarRegistrationInput, Prisma.OrderItemUncheckedCreateWithoutWebinarRegistrationInput>
+  where?: Prisma.OrderItemWhereInput
+}
+
+export type OrderItemUpdateToOneWithWhereWithoutWebinarRegistrationInput = {
+  where?: Prisma.OrderItemWhereInput
+  data: Prisma.XOR<Prisma.OrderItemUpdateWithoutWebinarRegistrationInput, Prisma.OrderItemUncheckedUpdateWithoutWebinarRegistrationInput>
+}
+
+export type OrderItemUpdateWithoutWebinarRegistrationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  itemType?: Prisma.EnumOrderItemTypeFieldUpdateOperationsInput | $Enums.OrderItemType
+  batchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  productTitleSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  unitPriceMinor?: Prisma.IntFieldUpdateOperationsInput | number
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  lineTotalMinor?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  order?: Prisma.OrderUpdateOneRequiredWithoutItemsNestedInput
+  course?: Prisma.CourseUpdateOneWithoutOrderItemsNestedInput
+  webinar?: Prisma.WebinarUpdateOneWithoutOrderItemsNestedInput
+  courseEnrollment?: Prisma.CourseEnrollmentUpdateOneWithoutSourceOrderItemNestedInput
+}
+
+export type OrderItemUncheckedUpdateWithoutWebinarRegistrationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  orderId?: Prisma.StringFieldUpdateOperationsInput | string
+  itemType?: Prisma.EnumOrderItemTypeFieldUpdateOperationsInput | $Enums.OrderItemType
+  courseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  webinarId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  productTitleSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  unitPriceMinor?: Prisma.IntFieldUpdateOperationsInput | number
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  lineTotalMinor?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  courseEnrollment?: Prisma.CourseEnrollmentUncheckedUpdateOneWithoutSourceOrderItemNestedInput
 }
 
 export type OrderItemCreateManyCourseInput = {
@@ -825,6 +1069,7 @@ export type OrderItemCreateManyCourseInput = {
   orderId: string
   itemType: $Enums.OrderItemType
   batchId?: string | null
+  webinarId?: string | null
   productTitleSnapshot: string
   unitPriceMinor: number
   currency?: string
@@ -844,12 +1089,57 @@ export type OrderItemUpdateWithoutCourseInput = {
   lineTotalMinor?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   order?: Prisma.OrderUpdateOneRequiredWithoutItemsNestedInput
+  webinar?: Prisma.WebinarUpdateOneWithoutOrderItemsNestedInput
   courseEnrollment?: Prisma.CourseEnrollmentUpdateOneWithoutSourceOrderItemNestedInput
+  webinarRegistration?: Prisma.WebinarRegistrationUpdateOneWithoutSourceOrderItemNestedInput
 }
 
 export type OrderItemUncheckedUpdateWithoutCourseInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   orderId?: Prisma.StringFieldUpdateOperationsInput | string
+  itemType?: Prisma.EnumOrderItemTypeFieldUpdateOperationsInput | $Enums.OrderItemType
+  batchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  webinarId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  productTitleSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  unitPriceMinor?: Prisma.IntFieldUpdateOperationsInput | number
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  lineTotalMinor?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  courseEnrollment?: Prisma.CourseEnrollmentUncheckedUpdateOneWithoutSourceOrderItemNestedInput
+  webinarRegistration?: Prisma.WebinarRegistrationUncheckedUpdateOneWithoutSourceOrderItemNestedInput
+}
+
+export type OrderItemUncheckedUpdateManyWithoutCourseInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  orderId?: Prisma.StringFieldUpdateOperationsInput | string
+  itemType?: Prisma.EnumOrderItemTypeFieldUpdateOperationsInput | $Enums.OrderItemType
+  batchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  webinarId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  productTitleSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  unitPriceMinor?: Prisma.IntFieldUpdateOperationsInput | number
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  lineTotalMinor?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type OrderItemCreateManyWebinarInput = {
+  id?: string
+  orderId: string
+  itemType: $Enums.OrderItemType
+  courseId?: string | null
+  batchId?: string | null
+  productTitleSnapshot: string
+  unitPriceMinor: number
+  currency?: string
+  quantity?: number
+  lineTotalMinor: number
+  createdAt?: Date | string
+}
+
+export type OrderItemUpdateWithoutWebinarInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   itemType?: Prisma.EnumOrderItemTypeFieldUpdateOperationsInput | $Enums.OrderItemType
   batchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productTitleSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
@@ -858,13 +1148,33 @@ export type OrderItemUncheckedUpdateWithoutCourseInput = {
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   lineTotalMinor?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  courseEnrollment?: Prisma.CourseEnrollmentUncheckedUpdateOneWithoutSourceOrderItemNestedInput
+  order?: Prisma.OrderUpdateOneRequiredWithoutItemsNestedInput
+  course?: Prisma.CourseUpdateOneWithoutOrderItemsNestedInput
+  courseEnrollment?: Prisma.CourseEnrollmentUpdateOneWithoutSourceOrderItemNestedInput
+  webinarRegistration?: Prisma.WebinarRegistrationUpdateOneWithoutSourceOrderItemNestedInput
 }
 
-export type OrderItemUncheckedUpdateManyWithoutCourseInput = {
+export type OrderItemUncheckedUpdateWithoutWebinarInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   orderId?: Prisma.StringFieldUpdateOperationsInput | string
   itemType?: Prisma.EnumOrderItemTypeFieldUpdateOperationsInput | $Enums.OrderItemType
+  courseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  productTitleSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  unitPriceMinor?: Prisma.IntFieldUpdateOperationsInput | number
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  lineTotalMinor?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  courseEnrollment?: Prisma.CourseEnrollmentUncheckedUpdateOneWithoutSourceOrderItemNestedInput
+  webinarRegistration?: Prisma.WebinarRegistrationUncheckedUpdateOneWithoutSourceOrderItemNestedInput
+}
+
+export type OrderItemUncheckedUpdateManyWithoutWebinarInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  orderId?: Prisma.StringFieldUpdateOperationsInput | string
+  itemType?: Prisma.EnumOrderItemTypeFieldUpdateOperationsInput | $Enums.OrderItemType
+  courseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   batchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productTitleSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
   unitPriceMinor?: Prisma.IntFieldUpdateOperationsInput | number
@@ -879,6 +1189,7 @@ export type OrderItemCreateManyOrderInput = {
   itemType: $Enums.OrderItemType
   courseId?: string | null
   batchId?: string | null
+  webinarId?: string | null
   productTitleSnapshot: string
   unitPriceMinor: number
   currency?: string
@@ -898,7 +1209,9 @@ export type OrderItemUpdateWithoutOrderInput = {
   lineTotalMinor?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   course?: Prisma.CourseUpdateOneWithoutOrderItemsNestedInput
+  webinar?: Prisma.WebinarUpdateOneWithoutOrderItemsNestedInput
   courseEnrollment?: Prisma.CourseEnrollmentUpdateOneWithoutSourceOrderItemNestedInput
+  webinarRegistration?: Prisma.WebinarRegistrationUpdateOneWithoutSourceOrderItemNestedInput
 }
 
 export type OrderItemUncheckedUpdateWithoutOrderInput = {
@@ -906,6 +1219,7 @@ export type OrderItemUncheckedUpdateWithoutOrderInput = {
   itemType?: Prisma.EnumOrderItemTypeFieldUpdateOperationsInput | $Enums.OrderItemType
   courseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   batchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  webinarId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productTitleSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
   unitPriceMinor?: Prisma.IntFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
@@ -913,6 +1227,7 @@ export type OrderItemUncheckedUpdateWithoutOrderInput = {
   lineTotalMinor?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   courseEnrollment?: Prisma.CourseEnrollmentUncheckedUpdateOneWithoutSourceOrderItemNestedInput
+  webinarRegistration?: Prisma.WebinarRegistrationUncheckedUpdateOneWithoutSourceOrderItemNestedInput
 }
 
 export type OrderItemUncheckedUpdateManyWithoutOrderInput = {
@@ -920,6 +1235,7 @@ export type OrderItemUncheckedUpdateManyWithoutOrderInput = {
   itemType?: Prisma.EnumOrderItemTypeFieldUpdateOperationsInput | $Enums.OrderItemType
   courseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   batchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  webinarId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productTitleSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
   unitPriceMinor?: Prisma.IntFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
@@ -936,6 +1252,7 @@ export type OrderItemSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   itemType?: boolean
   courseId?: boolean
   batchId?: boolean
+  webinarId?: boolean
   productTitleSnapshot?: boolean
   unitPriceMinor?: boolean
   currency?: boolean
@@ -944,7 +1261,9 @@ export type OrderItemSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   createdAt?: boolean
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
   course?: boolean | Prisma.OrderItem$courseArgs<ExtArgs>
+  webinar?: boolean | Prisma.OrderItem$webinarArgs<ExtArgs>
   courseEnrollment?: boolean | Prisma.OrderItem$courseEnrollmentArgs<ExtArgs>
+  webinarRegistration?: boolean | Prisma.OrderItem$webinarRegistrationArgs<ExtArgs>
 }, ExtArgs["result"]["orderItem"]>
 
 export type OrderItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -953,6 +1272,7 @@ export type OrderItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   itemType?: boolean
   courseId?: boolean
   batchId?: boolean
+  webinarId?: boolean
   productTitleSnapshot?: boolean
   unitPriceMinor?: boolean
   currency?: boolean
@@ -961,6 +1281,7 @@ export type OrderItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   createdAt?: boolean
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
   course?: boolean | Prisma.OrderItem$courseArgs<ExtArgs>
+  webinar?: boolean | Prisma.OrderItem$webinarArgs<ExtArgs>
 }, ExtArgs["result"]["orderItem"]>
 
 export type OrderItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -969,6 +1290,7 @@ export type OrderItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   itemType?: boolean
   courseId?: boolean
   batchId?: boolean
+  webinarId?: boolean
   productTitleSnapshot?: boolean
   unitPriceMinor?: boolean
   currency?: boolean
@@ -977,6 +1299,7 @@ export type OrderItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   createdAt?: boolean
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
   course?: boolean | Prisma.OrderItem$courseArgs<ExtArgs>
+  webinar?: boolean | Prisma.OrderItem$webinarArgs<ExtArgs>
 }, ExtArgs["result"]["orderItem"]>
 
 export type OrderItemSelectScalar = {
@@ -985,6 +1308,7 @@ export type OrderItemSelectScalar = {
   itemType?: boolean
   courseId?: boolean
   batchId?: boolean
+  webinarId?: boolean
   productTitleSnapshot?: boolean
   unitPriceMinor?: boolean
   currency?: boolean
@@ -993,19 +1317,23 @@ export type OrderItemSelectScalar = {
   createdAt?: boolean
 }
 
-export type OrderItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orderId" | "itemType" | "courseId" | "batchId" | "productTitleSnapshot" | "unitPriceMinor" | "currency" | "quantity" | "lineTotalMinor" | "createdAt", ExtArgs["result"]["orderItem"]>
+export type OrderItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orderId" | "itemType" | "courseId" | "batchId" | "webinarId" | "productTitleSnapshot" | "unitPriceMinor" | "currency" | "quantity" | "lineTotalMinor" | "createdAt", ExtArgs["result"]["orderItem"]>
 export type OrderItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
   course?: boolean | Prisma.OrderItem$courseArgs<ExtArgs>
+  webinar?: boolean | Prisma.OrderItem$webinarArgs<ExtArgs>
   courseEnrollment?: boolean | Prisma.OrderItem$courseEnrollmentArgs<ExtArgs>
+  webinarRegistration?: boolean | Prisma.OrderItem$webinarRegistrationArgs<ExtArgs>
 }
 export type OrderItemIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
   course?: boolean | Prisma.OrderItem$courseArgs<ExtArgs>
+  webinar?: boolean | Prisma.OrderItem$webinarArgs<ExtArgs>
 }
 export type OrderItemIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
   course?: boolean | Prisma.OrderItem$courseArgs<ExtArgs>
+  webinar?: boolean | Prisma.OrderItem$webinarArgs<ExtArgs>
 }
 
 export type $OrderItemPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1013,7 +1341,9 @@ export type $OrderItemPayload<ExtArgs extends runtime.Types.Extensions.InternalA
   objects: {
     order: Prisma.$OrderPayload<ExtArgs>
     course: Prisma.$CoursePayload<ExtArgs> | null
+    webinar: Prisma.$WebinarPayload<ExtArgs> | null
     courseEnrollment: Prisma.$CourseEnrollmentPayload<ExtArgs> | null
+    webinarRegistration: Prisma.$WebinarRegistrationPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1021,6 +1351,7 @@ export type $OrderItemPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     itemType: $Enums.OrderItemType
     courseId: string | null
     batchId: string | null
+    webinarId: string | null
     productTitleSnapshot: string
     unitPriceMinor: number
     currency: string
@@ -1423,7 +1754,9 @@ export interface Prisma__OrderItemClient<T, Null = never, ExtArgs extends runtim
   readonly [Symbol.toStringTag]: "PrismaPromise"
   order<T extends Prisma.OrderDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrderDefaultArgs<ExtArgs>>): Prisma.Prisma__OrderClient<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   course<T extends Prisma.OrderItem$courseArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrderItem$courseArgs<ExtArgs>>): Prisma.Prisma__CourseClient<runtime.Types.Result.GetResult<Prisma.$CoursePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  webinar<T extends Prisma.OrderItem$webinarArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrderItem$webinarArgs<ExtArgs>>): Prisma.Prisma__WebinarClient<runtime.Types.Result.GetResult<Prisma.$WebinarPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   courseEnrollment<T extends Prisma.OrderItem$courseEnrollmentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrderItem$courseEnrollmentArgs<ExtArgs>>): Prisma.Prisma__CourseEnrollmentClient<runtime.Types.Result.GetResult<Prisma.$CourseEnrollmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  webinarRegistration<T extends Prisma.OrderItem$webinarRegistrationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrderItem$webinarRegistrationArgs<ExtArgs>>): Prisma.Prisma__WebinarRegistrationClient<runtime.Types.Result.GetResult<Prisma.$WebinarRegistrationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1458,6 +1791,7 @@ export interface OrderItemFieldRefs {
   readonly itemType: Prisma.FieldRef<"OrderItem", 'OrderItemType'>
   readonly courseId: Prisma.FieldRef<"OrderItem", 'String'>
   readonly batchId: Prisma.FieldRef<"OrderItem", 'String'>
+  readonly webinarId: Prisma.FieldRef<"OrderItem", 'String'>
   readonly productTitleSnapshot: Prisma.FieldRef<"OrderItem", 'String'>
   readonly unitPriceMinor: Prisma.FieldRef<"OrderItem", 'Int'>
   readonly currency: Prisma.FieldRef<"OrderItem", 'String'>
@@ -1884,6 +2218,25 @@ export type OrderItem$courseArgs<ExtArgs extends runtime.Types.Extensions.Intern
 }
 
 /**
+ * OrderItem.webinar
+ */
+export type OrderItem$webinarArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Webinar
+   */
+  select?: Prisma.WebinarSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Webinar
+   */
+  omit?: Prisma.WebinarOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WebinarInclude<ExtArgs> | null
+  where?: Prisma.WebinarWhereInput
+}
+
+/**
  * OrderItem.courseEnrollment
  */
 export type OrderItem$courseEnrollmentArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1900,6 +2253,25 @@ export type OrderItem$courseEnrollmentArgs<ExtArgs extends runtime.Types.Extensi
    */
   include?: Prisma.CourseEnrollmentInclude<ExtArgs> | null
   where?: Prisma.CourseEnrollmentWhereInput
+}
+
+/**
+ * OrderItem.webinarRegistration
+ */
+export type OrderItem$webinarRegistrationArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WebinarRegistration
+   */
+  select?: Prisma.WebinarRegistrationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the WebinarRegistration
+   */
+  omit?: Prisma.WebinarRegistrationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WebinarRegistrationInclude<ExtArgs> | null
+  where?: Prisma.WebinarRegistrationWhereInput
 }
 
 /**

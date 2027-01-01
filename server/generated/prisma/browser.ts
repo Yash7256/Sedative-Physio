@@ -98,6 +98,11 @@ export type CoursePrerequisite = Prisma.CoursePrerequisiteModel
  */
 export type CoursePrice = Prisma.CoursePriceModel
 /**
+ * Model Webinar
+ * 
+ */
+export type Webinar = Prisma.WebinarModel
+/**
  * Model VideoContent
  * 
  */
@@ -142,6 +147,11 @@ export type PaymentWebhookEvent = Prisma.PaymentWebhookEventModel
  * 
  */
 export type CourseEnrollment = Prisma.CourseEnrollmentModel
+/**
+ * Model WebinarRegistration
+ * 
+ */
+export type WebinarRegistration = Prisma.WebinarRegistrationModel
 /**
  * Model Enrollment
  * 
