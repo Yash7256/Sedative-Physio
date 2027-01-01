@@ -4,6 +4,7 @@ import { RequireAuth } from "@/components/RequireAuth"
 import { About } from "@/pages/About"
 import { Account } from "@/pages/Account"
 import { Contact } from "@/pages/Contact"
+import { Cart } from "@/pages/Cart"
 import { Home } from "@/pages/Home"
 
 function App() {
@@ -13,6 +14,14 @@ function App() {
         <Route index element={<Home />} />
         <Route path="/about" element={<About />} />
         <Route path="/contact" element={<Contact />} />
+        <Route
+          path="/cart"
+          element={
+            <RequireAuth>
+              <Cart />
+            </RequireAuth>
+          }
+        />
         {/* The only route that genuinely needs a session. RequireAuth keeps
             the URL, renders nothing while Clerk restores the session, and
             swaps its prompt for the page once signed in — Account keeps its

@@ -1,55 +1,44 @@
-import { Link } from "react-router-dom"
-
 export function Footer() {
   return (
-    <footer className="relative overflow-hidden bg-[#0b0b0c] text-[#ececec]">
-      {/* Watermark — sits in flow at the top, pushes content below */}
-      <p
-        aria-hidden
-        className="pointer-events-none w-full select-none whitespace-nowrap text-center text-[clamp(3.25rem,13vw,12rem)] font-bold leading-none tracking-tight text-white/10 pt-[clamp(1rem,3vw,3rem)] lg:text-[clamp(3.25rem,9vw,8rem)] lg:pt-[clamp(1rem,2vw,2rem)]"
-      >
-        Sedative Physio
-      </p>
-
-      {/* Footer content */}
-      <div className="px-5 pb-12 pt-6 sm:px-10 sm:pb-16 sm:pt-8 lg:px-[52px] lg:pb-12">
-        <div className="mx-auto max-w-[1120px]">
-          <div className="grid grid-cols-2 gap-x-6 gap-y-7 border-b border-white/15 pb-8 sm:gap-x-8 sm:gap-y-8 md:grid-cols-[1.6fr_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)] md:pb-10 lg:gap-y-8">
-            <div className="col-span-2 md:col-span-1">
-              <p className="font-display text-2xl font-bold tracking-[-.05em] lg:text-2xl">
-                Sedative Physio
-              </p>
-              <p className="mt-4 max-w-sm text-[13px] leading-relaxed text-[#a8a8a8] lg:mt-5 lg:text-[15px]">
-                India's learning platform for ambitious physiotherapy students.
-              </p>
-            </div>
+    <footer className="sf">
+      <div className="sf-panel">
+        <div className="sf-card">
+          <div className="sf-top">
             <div>
-              <p className="text-[12px] font-medium lg:text-[13px]">Resources</p>
-              <div className="mt-3.5 grid gap-1.5 text-[13px] text-[#a8a8a8] lg:mt-5 lg:gap-2 lg:text-sm">
-                <span>Courses</span>
-                <span>3D anatomy models</span>
-                <span>Journal</span>
-                <span>Podcast</span>
-              </div>
+              <p className="sf-brand">Sedative Physio</p>
+              <p className="sf-desc">India's learning platform for ambitious physiotherapy students.</p>
             </div>
-            <div>
-              <p className="text-[12px] font-medium lg:text-[13px]">Company</p>
-              <div className="mt-3.5 grid gap-1.5 text-[13px] text-[#a8a8a8] lg:mt-5 lg:gap-2 lg:text-sm">
-                <span>About</span>
-                <span>Contact</span>
+            <div className="sf-cols">
+              <div>
+                <p className="sf-head">Resources</p>
+                <a href="#">Courses</a>
+                <a href="#">3D anatomy models</a>
+                <a href="#">Journal</a>
+                <a href="#">Podcast</a>
               </div>
-            </div>
-            <div className="col-span-2 md:col-span-1">
-              <p className="text-[12px] font-medium lg:text-[13px]">Questions?</p>
-              <Link to="/contact" className="mt-3.5 inline-block text-[13px] text-[#a8a8a8] transition-colors hover:text-white focus-visible:underline lg:mt-5 lg:text-sm">
-                Get in touch
-              </Link>
+              <div>
+                <p className="sf-head">Company</p>
+                <a href="#">About</a>
+                <a href="#">Contact</a>
+              </div>
+              <div>
+                <p className="sf-head">Questions?</p>
+                <a href="/contact">Get in touch</a>
+              </div>
             </div>
           </div>
-          <p className="pt-5 text-xs text-[#898989] lg:pt-6 lg:text-sm">
-            © {new Date().getFullYear()} Sedative Physio. All rights reserved.
-          </p>
+          <p className="sf-copy">© {new Date().getFullYear()} Sedative Physio. All rights reserved.</p>
         </div>
+        <svg className="sf-mark" viewBox="0 0 1000 110" aria-hidden="true">
+          <defs>
+            <linearGradient id="sfFade" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#dcdce0"/>
+              <stop offset="1" stopColor="#dcdce0" stopOpacity="0.15"/>
+            </linearGradient>
+          </defs>
+          <text x="0" y="140" textLength="1000" lengthAdjust="spacingAndGlyphs"
+            fontSize="150" fontWeight="700" fill="url(#sfFade)">Sedative Physio</text>
+        </svg>
       </div>
     </footer>
   )

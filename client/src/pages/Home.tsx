@@ -1,8 +1,10 @@
-import { ArrowRight, Award, Quote } from "lucide-react"
+import { ArrowRight, Quote } from "lucide-react"
 import { Link } from "react-router-dom"
 import { SmartImage } from "../components/SmartImage"
-import { CaseStudyCarousel } from "../components/home/CaseStudyCarousel"
+import { CourseHighlightCarousel } from "../components/home/CourseHighlightCarousel"
 import { TestimonialCarousel, useHeroReveal } from "../components/home/animations"
+import Faq from "../components/home/FaqSection"
+import Stats from "../components/home/StatsSection"
 import { colleges, feedbacks } from "../lib/feedback"
 
 export function Home() {
@@ -11,7 +13,7 @@ export function Home() {
   return (
     <div className="home-page overflow-hidden bg-[#f6f6f4] text-[#0b0b0c]">
 
-      {/* ── Hero ── data-scroll-fade so it exits with blur+scale */}
+      {/* Hero */}
       <section
         ref={heroRef}
         data-scroll-fade
@@ -42,14 +44,14 @@ export function Home() {
         </div>
       </section>
 
-      {/* ── College marquee strip — no scroll-fade, it's a utility band ── */}
-      <section className="overflow-hidden border-y border-black/10 bg-[#dedfdd] py-3 sm:py-6">
+      <section className="cl">
+        <p className="cl-title">Students from these colleges have learned with us</p>
         <div className="marquee">
           <div className="marquee-track marquee-track-strip">
             {[0, 1].map((set) => (
-              <div key={set} className="flex shrink-0 items-center gap-6 pr-6 sm:gap-12 sm:pr-12">
+              <div key={set} className="flex shrink-0 items-center pr-3">
                 {colleges.map((college) => (
-                  <span key={`${college}-${set}`} className="whitespace-nowrap text-[10px] text-[#686a6b] sm:text-xs">
+                  <span key={`${college}-${set}`} className="cl-name">
                     {college}
                   </span>
                 ))}
@@ -59,32 +61,11 @@ export function Home() {
         </div>
       </section>
 
-      {/* ── Trust bar — no scroll-fade ── */}
-      <section className="hidden bg-[#0b0b0c] px-5 py-10 text-[#ececec] sm:px-10 md:block lg:px-[52px]">
-        <div className="mx-auto flex max-w-[1060px] flex-col items-center justify-center gap-7 sm:flex-row sm:gap-10">
-          <div className="flex -space-x-3">
-            {["trust1", "trust2", "trust3", "trust4"].map((src) => (
-              <SmartImage
-                key={src}
-                src={`/${src}.png`}
-                alt=""
-                className="size-14 rounded-full border-2 border-[#0b0b0c] object-cover"
-              />
-            ))}
-          </div>
-          <div className="hidden h-16 w-px bg-white/25 sm:block" />
-          <div className="text-center sm:text-left">
-            <p className="text-lg font-medium sm:text-xl">Trusted by 600+ Physiotherapy students</p>
-            <p className="mt-2 flex items-center justify-center gap-2 text-base text-[#d4d4d4] sm:justify-start">
-        
-            </p>
-          </div>
-        </div>
-      </section>
+      <Stats />
 
-      <CaseStudyCarousel />
+      <CourseHighlightCarousel />
 
-      {/* ── Certificate ── */}
+      {/* Certificate */}
       <section data-scroll-fade className="border-y border-black/10 bg-[#ebebeb] px-5 py-12 sm:px-10 sm:py-20 lg:px-[52px] lg:py-16">
         <div className="mx-auto grid max-w-[1120px] items-center gap-8 lg:grid-cols-[.9fr_1.1fr] lg:gap-10">
           <div data-reveal>
@@ -104,7 +85,7 @@ export function Home() {
         </div>
       </section>
 
-      {/* ── Dr. Akshay ── */}
+      {/* Dr. Akshay */}
       <section data-scroll-fade className="px-5 py-12 sm:px-10 sm:py-20 lg:px-[52px] lg:py-16">
         <div className="mx-auto max-w-[1120px] overflow-hidden rounded-[16px] bg-[#0b0b0c] sm:rounded-[22px] lg:grid lg:grid-cols-[.9fr_.75fr_1.05fr]">
 
@@ -138,7 +119,7 @@ export function Home() {
             </div>
           </div>
 
-          {/* Quote text — hidden on mobile, visible on desktop (3rd column) */}
+          {/* Quote text - hidden on mobile, visible on desktop (3rd column) */}
           <div className="hidden items-center bg-[#f0f0ef] p-6 sm:min-h-[300px] sm:p-8 lg:flex" data-reveal>
             <p className="max-w-[410px] text-base leading-[1.55] text-[#3e3f40]">
               With years of clinical experience across musculoskeletal, neurological and sports physiotherapy,
@@ -150,20 +131,9 @@ export function Home() {
         </div>
       </section>
 
-      {/* ── Testimonials ── */}
-      <section data-scroll-fade className="overflow-hidden border-t border-black/10 py-12 sm:py-20 lg:py-16">
-        <div className="mx-auto max-w-[1120px] px-5 sm:px-10 lg:px-[52px]">
-          <div className="flex flex-wrap items-end justify-between gap-4" data-reveal>
-            <h2 className="text-[clamp(1.75rem,5vw,3.6rem)] font-bold leading-none tracking-[-.04em] lg:text-[clamp(1.75rem,4.5vw,3.25rem)]">
-              What Our Students Say
-            </h2>
-            <p className="flex items-center gap-2 text-xs text-[#686a6b] sm:text-base">
-              <Award className="size-4 sm:size-5" /> 4.8/5 average rating
-            </p>
-          </div>
-        </div>
-        <TestimonialCarousel feedbacks={feedbacks} />
-      </section>
+      {/* Testimonials */}
+      <TestimonialCarousel feedbacks={feedbacks} />
+      <Faq />
     </div>
   )
 }
