@@ -44,7 +44,7 @@ export default async function setup(): Promise<() => Promise<void>> {
   const databaseUrl = `postgresql://postgres@127.0.0.1:${port}/postgres?sslmode=disable`
   process.env.DATABASE_URL = databaseUrl
 
-  const prismaCli = join(serverDir, "node_modules", "prisma", "build", "index.js")
+  const prismaCli = join(serverDir, "node_modules", "prisma", "dist", "prisma.js")
   // NOTE: Prisma Migrate refuses AI-invoked `db push` unless
   // PRISMA_USER_CONSENT_FOR_DANGEROUS_AI_ACTION is present in the
   // environment (the repo owner's consent text). It is passed through from
@@ -53,7 +53,7 @@ export default async function setup(): Promise<() => Promise<void>> {
   // ever reach the ephemeral instance created above.
   await execFileAsync(
     process.execPath,
-    [prismaCli, "db", "push", "--accept-data-loss"],
+    [prismaCli, "db", "init", "--no-advance-ref"],
     { cwd: serverDir, env: { ...process.env, DATABASE_URL: databaseUrl } },
   )
 

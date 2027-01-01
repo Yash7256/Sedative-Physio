@@ -4,7 +4,6 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "postinstall": "prisma generate && node scripts/patch-prisma-imports.mjs",
     "dev": "tsx watch src/index.ts",
     "build": "tsc -p tsconfig.json",
     "start": "node dist/index.js",
@@ -17,9 +16,15 @@
     "@aws-sdk/s3-request-presigner": "^3.1177.0",
     "@clerk/backend": "^3.31.1",
     "@clerk/express": "^2.1.98",
-    "@prisma/adapter-pg": "^7.10.1",
-    "@prisma/client": "^7.10.1",
+    "@prisma/composer": "0.47.0",
+    "@prisma/composer-prisma-cloud": "0.47.0",
+    "@prisma/orm-postgres": "8.0.1",
+    "@prisma/orm-framework": "8.0.1",
+    "@prisma/orm-family-sql": "8.0.1",
+    "@prisma/orm-target-postgres": "8.0.1",
+    "@prisma/orm-toolchain": "8.0.1",
     "@upstash/redis": "^1.41.0",
+    "arktype": "^2.2.3",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
     "dotenv": "^18.0.10",
@@ -31,11 +36,14 @@
     "pg": "^8.23.0",
     "razorpay": "^2.9.8",
     "sharp": "^0.35.4",
-    "svix": "^2.10.0"
+    "svix": "^2.10.0",
+    "temporal-polyfill": "^1.0.8"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.4.6",
     "@electric-sql/pglite-socket": "^0.1.6",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
     "@types/cookie-parser": "^1.4.10",
     "@types/cors": "^2.8.17",
     "@types/express": "^5.0.6",
@@ -44,17 +52,20 @@
     "@types/pg": "^8.23.1",
     "fast-check": "^4.11.0",
     "oxlint": "^1.79.0",
-    "prisma": "^7.10.0",
+    "prisma": "8.0.1",
     "tsx": "^4.23.15",
     "typescript": "~6.0.2",
     "vitest": "^4.1.11"
   },
   "overrides": {
-    "effect": "3.22.5",
+    "effect": "4.2.0",
+    "@effect/platform-bun": "4.2.0",
+    "@effect/platform-node": "4.2.0",
+    "@effect/platform-node-shared": "4.2.0",
     "mysql2": "^3.27.0"
   },
   "allowScripts": {
-    "prisma@7.10.0": true,
+    "prisma@8.0.1": true,
     "@prisma/engines@7.10.0": true,
     "esbuild@0.28.2": true
   }

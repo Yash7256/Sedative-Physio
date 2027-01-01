@@ -1,9 +1,10 @@
 import "dotenv/config"
 import { createApp } from "./app.js"
+import service from "./service.mjs"
 
-const port = Number(process.env.PORT ?? 4000)
+const port = service.port()
 const app = createApp()
 
-app.listen(port, () => {
+app.listen(port, "0.0.0.0", () => {
   console.log(`Server listening on http://localhost:${port}`)
 })

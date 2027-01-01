@@ -7,9 +7,9 @@
     "node": ">=20"
   },
   "scripts": {
-    "build": "npm --prefix server run build && npm --prefix client run build",
-    "build:server": "npm --prefix server run build",
-    "build:client": "npm --prefix client run build",
+    "build": "npm --prefix server install --no-audit --no-fund && npm --prefix server run build && npm --prefix client install --no-audit --no-fund && npm --prefix client run build",
+    "build:server": "npm --prefix server install --no-audit --no-fund && npm --prefix server run build",
+    "build:client": "npm --prefix client install --no-audit --no-fund && npm --prefix client run build",
     "check:deploy": "node scripts/check-deploy-deps.mjs",
     "test:deps": "node --test scripts/__tests__/*.test.mjs",
     "dev": "concurrently \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
@@ -20,12 +20,18 @@
     "@aws-sdk/s3-request-presigner": "^3.1177.0",
     "@clerk/backend": "^3.31.1",
     "@clerk/express": "^2.1.98",
-    "@prisma/adapter-pg": "^7.10.1",
-    "@prisma/client": "^7.10.1",
+    "@prisma/composer": "0.47.0",
+    "@prisma/composer-prisma-cloud": "0.47.0",
+    "@prisma/orm-family-sql": "8.0.1",
+    "@prisma/orm-framework": "8.0.1",
+    "@prisma/orm-postgres": "8.0.1",
+    "@prisma/orm-target-postgres": "8.0.1",
+    "@prisma/orm-toolchain": "8.0.1",
     "@upstash/redis": "^1.41.0",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
     "dotenv": "^18.0.10",
+    "effect": "4.2.0",
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.5",
     "helmet": "^8.1.0",
@@ -34,21 +40,25 @@
     "pg": "^8.23.0",
     "razorpay": "^2.9.8",
     "sharp": "^0.35.4",
-    "svix": "^2.10.0"
+    "svix": "^2.10.0",
+    "temporal-polyfill": "^1.0.8"
   },
   "devDependencies": {
     "@types/cors": "^2.8.17",
     "@types/express": "^5.0.6",
     "@types/node": "^24.13.3",
     "@types/nodemailer": "^8.0.2",
-    "@types/pg": "^8.23.1",
+    "@types/pg": "^8.20.0",
     "@vercel/node": "^32.0.0",
     "concurrently": "^9.1.2",
-    "prisma": "^7.10.0",
+    "prisma": "8.0.1",
     "typescript": "~6.0.2"
   },
   "overrides": {
-    "effect": "3.22.5",
+    "effect": "4.2.0",
+    "@effect/platform-bun": "4.2.0",
+    "@effect/platform-node": "4.2.0",
+    "@effect/platform-node-shared": "4.2.0",
     "mysql2": "^3.27.0"
   }
 }
