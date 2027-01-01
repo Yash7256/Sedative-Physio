@@ -81,6 +81,35 @@ production.** The deployment pipeline/operator runs, in order:
    `/api/health/ready`.
 5. Only in a later, separate release: contract migrations.
 
+## History repair (baseline squash)
+
+Added by the production-remediation investigation (2026-12-30). The
+pre-LMS chain (2026-01-01…2026-11-26) was never replayable from empty:
+the initial baseline already contained the course tables that
+`add_courses` re-created, `align_note_to_schema` dropped a constraint
+and columns no earlier migration created, and the reconcile migration
+assumed columns the baseline lacked. Production evidently reached its
+shape via out-of-band reconciliation (`migrate resolve` baselines).
+
+Policy for history repair:
+
+- Squashing to a generated baseline is permitted only with: (1) the
+  baseline generated from the last known-good schema (`migrate diff
+  --from-empty`), (2) full fresh-replay proof via `migrate deploy` on a
+  disposable database ending in **zero drift** vs `schema.prisma`,
+  (3) a populated-database simulation proving the post-baseline chain
+  preserves rows, and (4) a documented existing-database procedure:
+  verify schema equality, then `prisma migrate resolve --applied
+  <baseline>` followed by `migrate deploy` for pending migrations.
+  Empirically (Prisma 7.10.1), `migrate deploy` tolerates modified or
+  removed already-applied migration files.
+- Never edit an already-applied migration's SQL semantics silently;
+  conditional guards and BOM/encoding fixes are the only tolerated
+  in-place edits, and they must be listed in the PR.
+- Migration files must be written without a UTF-8 BOM (PowerShell
+  `Out-File` adds one; Prisma's engine rejects it with `42601`).
+  Strip and verify bytes when authoring via shell.
+
 ## Local validation
 
 - Migrations are validated against a disposable database (the embedded

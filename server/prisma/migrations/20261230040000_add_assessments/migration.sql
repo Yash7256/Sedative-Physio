@@ -1,4 +1,4 @@
-﻿-- LMS P5: quizzes, questions, attempts, assignments (expand phase). Additive only.
+-- LMS P5: quizzes, questions, attempts, assignments (expand phase). Additive only.
 -- Correctness flags live only on QuizOption and are never selected by
 -- student-facing reads (enforced in the assessments service).
 

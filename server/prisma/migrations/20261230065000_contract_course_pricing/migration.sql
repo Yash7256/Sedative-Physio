@@ -1,4 +1,4 @@
-﻿-- LMS P7 contract: drop Course.price / Course.isFree mirrors
+-- LMS P7 contract: drop Course.price / Course.isFree mirrors
 -- (active CoursePrice rows have been authoritative since P1/P2).
 -- Guard: every course must have an active price row.
 DO $$

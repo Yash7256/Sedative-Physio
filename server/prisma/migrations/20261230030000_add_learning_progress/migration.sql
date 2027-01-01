@@ -1,4 +1,4 @@
-﻿-- LMS P4: lesson progress + learning activity (expand phase). Additive only.
+-- LMS P4: lesson progress + learning activity (expand phase). Additive only.
 
 CREATE TYPE "LessonProgressStatus" AS ENUM ('NOT_STARTED', 'IN_PROGRESS', 'COMPLETED');
 

@@ -1,4 +1,4 @@
-﻿-- LMS P7 contract: drop Course.isPublished (Course.status is authoritative since P1).
+-- LMS P7 contract: drop Course.isPublished (Course.status is authoritative since P1).
 -- Guard: the P1 backfill mirror must be exact.
 DO $$
 BEGIN

@@ -1,4 +1,4 @@
-﻿-- LMS P2: relational commerce + recorded-course access (expand phase).
+-- LMS P2: relational commerce + recorded-course access (expand phase).
 -- Additive only. Legacy Order.courseIds and Enrollment stay until P7.
 -- Historical order items are inferred recorded-course purchases (the
 -- legacy schema stored only course IDs); per-item historical prices were
