@@ -1,8 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react"
 import { Link } from "react-router-dom"
 import { SignedIn, SignedOut, SignInButton } from "@clerk/clerk-react"
+import { useQuery } from "@tanstack/react-query"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import gsap from "gsap"
+import { fetchCatalog, formatCatalogPrice } from "@/lib/catalog"
 import courseHighlightData from "./course-highlights.json"
 
 type CourseHighlight = {
@@ -18,6 +20,19 @@ type CourseHighlight = {
 const courseHighlights: CourseHighlight[] = courseHighlightData
 
 export function CourseHighlightCarousel() {
+  const catalog = useQuery({ queryKey: ["public", "catalog"], queryFn: fetchCatalog })
+  const displayedHighlights = courseHighlights.map((slide) => {
+    const item = catalog.data?.find((entry) =>
+      entry.slug === slide.id || entry.title.trim().toLowerCase() === slide.logo.trim().toLowerCase(),
+    )
+    return {
+      ...slide,
+      link: item ? `/cart?item=${encodeURIComponent(item.id)}&type=${item.type}` : "/resources",
+      stats: slide.stats.map((stat) => stat.label.toLowerCase().includes("fee")
+        ? { ...stat, value: item ? formatCatalogPrice(item.priceMinor, item.currency) : catalog.isLoading ? "Loading…" : "Unavailable" }
+        : stat),
+    }
+  })
   const [activeIndex, setActiveIndex] = useState(0)
   const [viewportWidth, setViewportWidth] = useState(() =>
     typeof window === "undefined" ? 1440 : window.innerWidth,
@@ -27,11 +42,11 @@ export function CourseHighlightCarousel() {
   const swipeStartX = useRef<number | null>(null)
   const hasMountedRef = useRef(false)
   const isMobile = viewportWidth < 768
-  const slideCount = courseHighlights.length
+  const slideCount = displayedHighlights.length
   const currentIndex = slideCount > 0 ? activeIndex % slideCount : 0
   const activeWidth = viewportWidth < 1024 ? viewportWidth * 0.9 : Math.min(860, viewportWidth * 0.9)
   const peekOffset = activeWidth * 0.2 + 110
-  const activeSlide = courseHighlights[currentIndex]
+  const activeSlide = displayedHighlights[currentIndex]
 
   useEffect(() => {
     const updateViewport = () => setViewportWidth(window.innerWidth)
@@ -171,7 +186,7 @@ export function CourseHighlightCarousel() {
       </h2>
 
       <div className="relative mx-auto max-w-[1440px] md:h-[390px] lg:h-[420px]">
-        {courseHighlights.map((slide, index) => {
+        {displayedHighlights.map((slide, index) => {
           const rawOffset = index - currentIndex
           const halfCount = slideCount / 2
           const offset = rawOffset > halfCount ? rawOffset - slideCount : rawOffset < -halfCount ? rawOffset + slideCount : rawOffset
@@ -290,7 +305,7 @@ export function CourseHighlightCarousel() {
         )}
 
         <div className="flex items-center gap-2" role="group" aria-label="Course highlight slides">
-          {courseHighlights.map((slide, index) => (
+          {displayedHighlights.map((slide, index) => (
             <button
               key={`${slide.logo}-${index}`}
               type="button"

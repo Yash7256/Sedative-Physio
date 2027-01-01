@@ -1,7 +1,6 @@
 import { Router } from "express"
 
 import { handleError } from "../lib/errors.js"
-import { cacheControl } from "../lib/cache.js"
 import { prisma } from "../lib/prisma.js"
 
 type CourseRow = {
@@ -50,7 +49,7 @@ type CourseCurriculumRow = {
 
 export const catalogRouter = Router()
 
-catalogRouter.get("/courses", cacheControl({ browser: 60, cdn: 60, swr: 120 }), async (_req, res) => {
+catalogRouter.get("/courses", async (_req, res) => {
   try {
     const items = await prisma.$queryRaw<CourseRow[]>`
       SELECT id, slug, title, "shortDescription", thumbnail, price, "isFree", "estimatedHours", language
@@ -64,7 +63,7 @@ catalogRouter.get("/courses", cacheControl({ browser: 60, cdn: 60, swr: 120 }), 
   }
 })
 
-catalogRouter.get("/courses/:id", cacheControl({ browser: 60, cdn: 60, swr: 120 }), async (req, res) => {
+catalogRouter.get("/courses/:id", async (req, res) => {
   try {
     const id = req.params.id
     if (!id || id.length > 128) {
@@ -147,7 +146,7 @@ catalogRouter.get("/courses/:id", cacheControl({ browser: 60, cdn: 60, swr: 120 
   }
 })
 
-catalogRouter.get("/webinars", cacheControl({ browser: 60, cdn: 60, swr: 120 }), async (_req, res) => {
+catalogRouter.get("/webinars", async (_req, res) => {
   try {
     const items = await prisma.$queryRaw<WebinarRow[]>`
       SELECT id, slug, title, description, thumbnail, "startsAt", "durationMinutes", timezone, "priceMinor", currency, language
@@ -161,7 +160,7 @@ catalogRouter.get("/webinars", cacheControl({ browser: 60, cdn: 60, swr: 120 }),
   }
 })
 
-catalogRouter.get("/webinars/:id", cacheControl({ browser: 60, cdn: 60, swr: 120 }), async (req, res) => {
+catalogRouter.get("/webinars/:id", async (req, res) => {
   try {
     const id = req.params.id
     if (!id || id.length > 128) {
