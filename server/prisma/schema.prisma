@@ -200,7 +200,7 @@ model Course {
   language         String         @default("English")
   estimatedHours   Int?
   highlights       String[]       @default([])
-  price            Int            @default(0) // in paise; 0 = free
+  price            Int            @default(0) // Whole INR rupees stored in the catalogue; convert to paise for payment APIs.
   isFree           Boolean        @default(true)
   isPublished      Boolean        @default(false)
   tutorId          String?
@@ -226,7 +226,7 @@ model Webinar {
   durationMinutes  Int
   timezone         String                     @default("Asia/Kolkata")
   capacity         Int?
-  priceMinor       Int                        @default(0)
+  priceMinor       Int                        @default(0) // Legacy field name; the stored value is whole INR rupees.
   currency         String                     @default("INR")
   language         String                     @default("English")
   registrations    WebinarRegistration[]

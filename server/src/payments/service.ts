@@ -3,6 +3,7 @@ import Razorpay from "razorpay"
 
 import { Prisma, type OrderItem } from "../../generated/prisma/client.js"
 import { ConflictError, ForbiddenError, NotFoundError, ServiceUnavailableError, UnauthorizedError } from "../lib/errors.js"
+import { rupeesToPaise } from "../lib/money.js"
 import { prisma } from "../lib/prisma.js"
 import { resolveLocalUserId } from "../auth/services/me.js"
 
@@ -23,7 +24,13 @@ let razorpayClientKey = ""
 function classifyCourse(course: { isFree: boolean; price: number }): { isFree: boolean; amount: number } {
   if (!Number.isSafeInteger(course.price) || course.price < 0) throw new ConflictError("Course pricing is misconfigured.")
   if (course.isFree && course.price === 0) return { isFree: true, amount: 0 }
-  if (!course.isFree && course.price > 0) return { isFree: false, amount: course.price }
+  if (!course.isFree && course.price > 0) {
+    try {
+      return { isFree: false, amount: rupeesToPaise(course.price) }
+    } catch {
+      throw new ConflictError("Course pricing is misconfigured.")
+    }
+  }
   throw new ConflictError("Course pricing is misconfigured.")
 }
 
@@ -94,13 +101,18 @@ async function getPurchaseableItem(type: PurchaseItemType, idOrSlug: string) {
     select: { id: true, slug: true, title: true, priceMinor: true, currency: true },
   })
   if (!webinar) throw new NotFoundError("Webinar not found.")
-  if (!Number.isSafeInteger(webinar.priceMinor) || webinar.priceMinor < 0) throw new ConflictError("This webinar cannot be registered for right now.")
+  let amount: number
+  try {
+    amount = rupeesToPaise(webinar.priceMinor)
+  } catch {
+    throw new ConflictError("This webinar cannot be registered for right now.")
+  }
   return {
     type,
     id: webinar.id,
     slug: webinar.slug,
     title: webinar.title,
-    amount: webinar.priceMinor,
+    amount,
     currency: webinar.currency,
   } as const
 }
@@ -169,7 +181,7 @@ export async function getPurchaseableItemDetails(idOrSlug: string) {
     title: webinar.title,
     description: webinar.description,
     thumbnail: webinar.thumbnail,
-    amount: webinar.priceMinor,
+    amount: rupeesToPaise(webinar.priceMinor),
     currency: webinar.currency,
     startsAt: webinar.startsAt,
     durationMinutes: webinar.durationMinutes,
@@ -243,7 +255,7 @@ export async function createPurchaseOrder(clerkUserId: string, type: PurchaseIte
     if (!currentItem) throw new ConflictError("This item is no longer available.")
     const currentAmount = item.type === "course"
       ? ("isFree" in currentItem ? classifyCourse(currentItem).amount : -1)
-      : "priceMinor" in currentItem ? currentItem.priceMinor : -1
+      : "priceMinor" in currentItem ? rupeesToPaise(currentItem.priceMinor) : -1
     if (currentAmount !== item.amount || currentItem.title !== item.title) throw new ConflictError("The item details changed. Please reload the cart.")
 
     if (item.type === "course") {

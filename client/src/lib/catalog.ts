@@ -38,7 +38,7 @@ type CourseResponse = {
     title: string
     shortDescription: string | null
     thumbnail: string | null
-    price: number
+    priceMinor: number
     isFree: boolean
     estimatedHours: number | null
     language: string
@@ -77,7 +77,7 @@ export async function fetchCatalog(): Promise<CatalogItem[]> {
       description: course.shortDescription,
       thumbnail: course.thumbnail,
       type: "course",
-      priceMinor: course.isFree ? 0 : course.price,
+      priceMinor: course.isFree ? 0 : course.priceMinor,
       currency: "INR",
       language: course.language,
       estimatedHours: course.estimatedHours,
