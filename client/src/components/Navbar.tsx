@@ -6,7 +6,7 @@ import { UserNav } from "./UserNav"
 
 const navItems = [
   { label: "About", to: "/about" },
-  { label: "Resources", to: "/#course-highlights" },
+  { label: "Resources", to: "/resources" },
   { label: "Contact", to: "/contact" },
 ]
 const themeKey = "sedative-physio-theme"
