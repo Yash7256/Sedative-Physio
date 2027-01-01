@@ -61,6 +61,11 @@ export const ModelName = {
   CourseSection: 'CourseSection',
   Lesson: 'Lesson',
   Order: 'Order',
+  OrderItem: 'OrderItem',
+  Payment: 'Payment',
+  Refund: 'Refund',
+  PaymentWebhookEvent: 'PaymentWebhookEvent',
+  CourseEnrollment: 'CourseEnrollment',
   Enrollment: 'Enrollment'
 } as const
 
@@ -240,6 +245,87 @@ export const OrderScalarFieldEnum = {
 } as const
 
 export type OrderScalarFieldEnum = (typeof OrderScalarFieldEnum)[keyof typeof OrderScalarFieldEnum]
+
+
+export const OrderItemScalarFieldEnum = {
+  id: 'id',
+  orderId: 'orderId',
+  itemType: 'itemType',
+  courseId: 'courseId',
+  batchId: 'batchId',
+  productTitleSnapshot: 'productTitleSnapshot',
+  unitPriceMinor: 'unitPriceMinor',
+  currency: 'currency',
+  quantity: 'quantity',
+  lineTotalMinor: 'lineTotalMinor',
+  snapshotIsInferred: 'snapshotIsInferred',
+  createdAt: 'createdAt'
+} as const
+
+export type OrderItemScalarFieldEnum = (typeof OrderItemScalarFieldEnum)[keyof typeof OrderItemScalarFieldEnum]
+
+
+export const PaymentScalarFieldEnum = {
+  id: 'id',
+  orderId: 'orderId',
+  provider: 'provider',
+  providerPaymentId: 'providerPaymentId',
+  providerOrderId: 'providerOrderId',
+  amountMinor: 'amountMinor',
+  currency: 'currency',
+  status: 'status',
+  paidAt: 'paidAt',
+  failureCode: 'failureCode',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PaymentScalarFieldEnum = (typeof PaymentScalarFieldEnum)[keyof typeof PaymentScalarFieldEnum]
+
+
+export const RefundScalarFieldEnum = {
+  id: 'id',
+  paymentId: 'paymentId',
+  amountMinor: 'amountMinor',
+  currency: 'currency',
+  status: 'status',
+  providerRefundId: 'providerRefundId',
+  reason: 'reason',
+  processedAt: 'processedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type RefundScalarFieldEnum = (typeof RefundScalarFieldEnum)[keyof typeof RefundScalarFieldEnum]
+
+
+export const PaymentWebhookEventScalarFieldEnum = {
+  id: 'id',
+  provider: 'provider',
+  providerEventId: 'providerEventId',
+  eventType: 'eventType',
+  status: 'status',
+  errorName: 'errorName',
+  receivedAt: 'receivedAt',
+  processedAt: 'processedAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PaymentWebhookEventScalarFieldEnum = (typeof PaymentWebhookEventScalarFieldEnum)[keyof typeof PaymentWebhookEventScalarFieldEnum]
+
+
+export const CourseEnrollmentScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  courseId: 'courseId',
+  sourceOrderItemId: 'sourceOrderItemId',
+  status: 'status',
+  startsAt: 'startsAt',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CourseEnrollmentScalarFieldEnum = (typeof CourseEnrollmentScalarFieldEnum)[keyof typeof CourseEnrollmentScalarFieldEnum]
 
 
 export const EnrollmentScalarFieldEnum = {

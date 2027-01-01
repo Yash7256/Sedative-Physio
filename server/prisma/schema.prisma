@@ -29,6 +29,31 @@ enum OrderStatus {
   REFUNDED
 }
 
+enum OrderItemType {
+  RECORDED_COURSE
+  LIVE_BATCH
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum RefundStatus {
+  PENDING
+  PROCESSED
+  FAILED
+}
+
+enum CourseEnrollmentStatus {
+  ACTIVE
+  SUSPENDED
+  EXPIRED
+  REVOKED
+}
+
 // ============ AUTH & USERS ============
 //
 // Clerk owns identity: credentials, sessions, email/phone verification and
@@ -50,6 +75,7 @@ model User {
 
   orders        Order[]
   enrollments   Enrollment[]
+  courseEnrollments CourseEnrollment[]
   authAuditLogs AuthAuditLog[]
 }
 
@@ -163,6 +189,8 @@ model Course {
   tutor            Tutor?         @relation(fields: [tutorId], references: [id], onDelete: SetNull)
   sections         CourseSection[]
   enrollments      Enrollment[]
+  orderItems       OrderItem[]
+  courseEnrollments CourseEnrollment[]
   createdAt        DateTime       @default(now())
   updatedAt        DateTime       @updatedAt
 
@@ -218,11 +246,103 @@ model Order {
   razorpayPaymentId String?
   razorpaySignature String?
   courseIds         String[]
+  items             OrderItem[]
+  payments          Payment[]
   createdAt         DateTime    @default(now())
   updatedAt         DateTime    @updatedAt
 
   @@index([userId])
   @@index([status])
+}
+
+model OrderItem {
+  id                   String        @id @default(cuid())
+  orderId              String
+  order                Order         @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  itemType             OrderItemType
+  courseId             String?
+  course               Course?       @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  batchId              String?
+  productTitleSnapshot String
+  unitPriceMinor       Int
+  currency             String        @default("INR")
+  quantity             Int           @default(1)
+  lineTotalMinor       Int
+  snapshotIsInferred   Boolean       @default(false)
+  courseEnrollment     CourseEnrollment?
+  createdAt            DateTime      @default(now())
+
+  @@index([orderId])
+  @@index([courseId])
+}
+
+model Payment {
+  id                String        @id @default(cuid())
+  orderId           String
+  order             Order         @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  provider          String        @default("RAZORPAY")
+  providerPaymentId String?
+  providerOrderId   String
+  amountMinor       Int
+  currency          String        @default("INR")
+  status            PaymentStatus @default(PENDING)
+  paidAt            DateTime?
+  failureCode       String?
+  refunds           Refund[]
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@unique([provider, providerPaymentId])
+  @@index([orderId])
+}
+
+model Refund {
+  id               String       @id @default(cuid())
+  paymentId        String
+  payment          Payment      @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  amountMinor      Int
+  currency         String       @default("INR")
+  status           RefundStatus @default(PROCESSED)
+  providerRefundId String?      @unique
+  reason           String?
+  processedAt      DateTime?
+  createdAt        DateTime     @default(now())
+
+  @@index([paymentId])
+}
+
+model PaymentWebhookEvent {
+  id              String   @id @default(cuid())
+  provider        String   @default("RAZORPAY")
+  providerEventId String
+  eventType       String
+  status          String   @default("processing")
+  errorName       String?
+  receivedAt      DateTime @default(now())
+  processedAt     DateTime?
+  updatedAt       DateTime @updatedAt
+
+  @@unique([provider, providerEventId])
+  @@index([status, receivedAt])
+}
+
+model CourseEnrollment {
+  id                String                 @id @default(cuid())
+  userId            String
+  user              User                   @relation(fields: [userId], references: [id], onDelete: Restrict)
+  courseId          String
+  course            Course                 @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  sourceOrderItemId String?                @unique
+  sourceOrderItem   OrderItem?             @relation(fields: [sourceOrderItemId], references: [id], onDelete: SetNull)
+  status            CourseEnrollmentStatus @default(ACTIVE)
+  startsAt          DateTime               @default(now())
+  expiresAt         DateTime?
+  createdAt         DateTime               @default(now())
+  updatedAt         DateTime               @updatedAt
+
+  @@unique([userId, courseId])
+  @@index([userId])
+  @@index([courseId])
 }
 
 model Enrollment {
