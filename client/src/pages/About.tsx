@@ -212,41 +212,6 @@ export function About() {
             </div>
           </div>
 
-          {/* Team Member */}
-          <div
-            data-reveal
-            className="about-founder-card mt-4 overflow-hidden rounded-[16px] bg-white shadow-[0_4px_18px_rgba(0,0,0,0.06)] sm:rounded-[18px]"
-          >
-            <div className="grid grid-cols-2 lg:grid-cols-[.58fr_.42fr]">
-              <div className="relative bg-[#0b0b0c] p-3 text-[#ececec] sm:p-8">
-                <h3 className="text-[clamp(.75rem,3.5vw,2.8rem)] font-black leading-[1.1] tracking-[-.03em] lg:text-[clamp(1.25rem,2.8vw,2.25rem)]">
-                  Dr. Roopali Bhowal PT
-                </h3>
-                <p className="mt-0.5 text-[9px] text-[#bcbcbc] sm:mt-2 sm:text-sm">Physiotherapist</p>
-                <p className="mt-0.5 hidden text-[9px] text-[#888] sm:mt-1 sm:block sm:text-sm">
-                  MPT (Neurology) · Asst. Professor, IIHER
-                </p>
-                <p className="mt-2 text-[9px] leading-[1.5] text-[#b8b8b8] sm:mt-6 sm:text-base">
-                  An experienced physiotherapist and academician with 10+ years of clinical and academic experience, specializing in Neurological Physiotherapy.
-                </p>
-                <div className="mt-3 grid grid-cols-3 gap-1 border-t border-white/10 pt-2 sm:mt-8 sm:gap-4 sm:pt-7">
-                  {[
-                    { value: "10+", label: "Yrs Exp." },
-                    { value: "MPT", label: "Neuro" },
-                    { value: "4+", label: "Certs" },
-                  ].map(({ value, label }) => (
-                    <div key={label}>
-                      <p className="text-xs font-bold sm:text-xl">{value}</p>
-                      <p className="mt-0.5 text-[8px] text-[#888] sm:text-xs">{label}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-              <div className="relative min-h-[180px] overflow-hidden bg-[#1a1a1a] sm:min-h-[300px]">
-                <SmartImage src="/team/roopali.jpg" alt="Dr. Roopali Bhowal PT" className="h-full w-full object-cover object-top" />
-              </div>
-            </div>
-          </div>
         </div>
 
 

@@ -126,15 +126,29 @@ function logContext(req?: Request): { method: string; route: string; requestId: 
 
 function logUnexpectedError(err: unknown, req?: Request): void {
   const context = logContext(req)
-  // A third-party error message may contain PII or upstream response bodies;
-  // only its class name is safe to record.
-  const name = safeToken(err instanceof Error ? err.name : "UnknownError", "UnknownError")
+  // Keep diagnostics useful without logging error messages, query parameters,
+  // SQL, or upstream response bodies, which can contain PII or secrets.
+  const candidate = err && typeof err === "object"
+    ? err as { name?: unknown; code?: unknown; constructor?: { name?: unknown } }
+    : undefined
+  const errorName = err instanceof Error
+    ? err.name
+    : typeof candidate?.name === "string"
+      ? candidate.name
+      : typeof candidate?.constructor?.name === "string"
+        ? candidate.constructor.name
+        : "UnknownError"
+  const errorCode = typeof candidate?.code === "string" && /^[A-Za-z0-9_.:-]{1,64}$/.test(candidate.code)
+    ? candidate.code
+    : undefined
+  const name = safeToken(errorName, "UnknownError")
   console.error(JSON.stringify({
     event: "unhandled_error",
     method: context.method,
     route: context.route,
     requestId: context.requestId,
     error: name,
+    ...(errorCode ? { errorCode } : {}),
   }))
 }
 
