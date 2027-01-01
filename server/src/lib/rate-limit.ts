@@ -193,3 +193,12 @@ export const analyticsLimiter = createLimiter({
   failClosed: false,
   message: { error: "Too many analytics events. Please try again later." },
 })
+
+/** Checkout creates real provider orders, so rate-limit it with a fail-closed store. */
+export const paymentCreateLimiter = createLimiter({
+  prefix: "payment-create",
+  windowMs: 60 * 1000,
+  limit: 12,
+  failClosed: true,
+  message: { error: "Too many checkout attempts. Please try again shortly." },
+})

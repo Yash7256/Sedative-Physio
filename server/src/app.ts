@@ -7,7 +7,9 @@ import { clerkMiddleware } from "@clerk/express"
 import { analyticsRouter } from "./analytics/router.js"
 import { authRouter } from "./auth/router.js"
 import { contactRouter } from "./contact/router.js"
+import { catalogRouter } from "./catalog/router.js"
 import { imagesRouter } from "./images/router.js"
+import { paymentsRouter } from "./payments/router.js"
 import { healthRouter } from "./routes/health.js"
 import {
   assertProductionConfig,
@@ -100,6 +102,8 @@ export function createApp() {
 
   app.use("/api/auth", authRouter)
   app.use("/api/contact", contactRouter)
+  app.use("/api", catalogRouter)
+  app.use("/api/payments", paymentsRouter)
   app.use("/api/images", imagesRouter)
 
   app.use("/api", (_req, res) => {

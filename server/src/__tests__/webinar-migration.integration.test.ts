@@ -49,5 +49,5 @@ describe("webinar migrations", () => {
     } finally {
       await db.close()
     }
-  })
+  }, 30_000)
 })

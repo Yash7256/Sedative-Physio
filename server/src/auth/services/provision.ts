@@ -1,4 +1,3 @@
-import { GatewayError } from "../../lib/errors.js"
 import { getClerkClient } from "../../lib/clerk.js"
 import { getAuthProfile } from "./me.js"
 import { syncProfileFromClerk } from "./profile-sync.js"
@@ -34,9 +33,12 @@ export async function ensureAuthProfile(clerkUserId: string) {
     const fresh = await readClerkUser(clerkUserId)
     if (!fresh) return null
     const retry = await syncProfileFromClerk(fresh, { allowCreate: true, authoritative: true })
-    if (retry.action === "stale") {
-      throw new GatewayError("Profile sync could not be completed. Please try again.")
-    }
+    // Several first-login requests can all read Clerk before one creates the
+    // local row. Each later request may then lose the optimistic updatedAt
+    // check while another request applies the same Clerk snapshot. Resolve the
+    // linked, non-tombstoned row by Clerk id instead of turning that harmless
+    // race into a 502; getAuthProfile returns null if deletion won the race.
+    if (retry.action === "stale") return getAuthProfile(clerkUserId)
   }
   return getAuthProfile(clerkUserId)
 }
