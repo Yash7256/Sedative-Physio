@@ -57,7 +57,42 @@ export type AuthAuditLog = Prisma.AuthAuditLogModel
  */
 export type ClerkWebhookEvent = Prisma.ClerkWebhookEventModel
 /**
+ * Model Note
+ * 
+ */
+export type Note = Prisma.NoteModel
+/**
+ * Model Model3D
+ * 
+ */
+export type Model3D = Prisma.Model3DModel
+/**
  * Model Tutor
  * 
  */
 export type Tutor = Prisma.TutorModel
+/**
+ * Model Course
+ * 
+ */
+export type Course = Prisma.CourseModel
+/**
+ * Model CourseSection
+ * 
+ */
+export type CourseSection = Prisma.CourseSectionModel
+/**
+ * Model Lesson
+ * 
+ */
+export type Lesson = Prisma.LessonModel
+/**
+ * Model Order
+ * 
+ */
+export type Order = Prisma.OrderModel
+/**
+ * Model Enrollment
+ * 
+ */
+export type Enrollment = Prisma.EnrollmentModel
