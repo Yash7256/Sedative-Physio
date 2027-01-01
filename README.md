@@ -37,7 +37,7 @@ Set the following variables in Vercel (or your `.env` file locally):
 Register a webhook in the [Razorpay dashboard](https://dashboard.razorpay.com/app/webhooks) pointing to:
 
 ```
-https://<your-domain>/api/payments/webhook
+https://<your-domain>/api/payments/webhooks/razorpay
 ```
 
 Enable these events:

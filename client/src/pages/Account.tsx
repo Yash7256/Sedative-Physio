@@ -1,17 +1,28 @@
 import { useEffect, useState, type FormEvent } from "react"
 import { SignInButton, useAuth } from "@clerk/clerk-react"
+import { useSearchParams } from "react-router-dom"
+import { useQuery } from "@tanstack/react-query"
 import { AlertCircle, LoaderCircle, LogOut, Save, UserRound } from "lucide-react"
 
+import { apiJson } from "@/lib/api"
 import { useAuthProfile, useLogout } from "@/lib/auth"
+
+type OwnedCourse = { id: string; course: { id: string; slug: string; title: string; thumbnail: string | null; shortDescription: string | null } }
 
 export function Account() {
   const { isLoaded, isSignedIn } = useAuth()
+  const [searchParams] = useSearchParams()
   const { profile, isProfilePending, error, updateProfile } = useAuthProfile()
   const { signOutAndLeave, logoutError } = useLogout()
   const [fullName, setFullName] = useState("")
   const [collegeName, setCollegeName] = useState("")
   const [saveError, setSaveError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  const myCourses = useQuery({
+    queryKey: ["user", "my-courses"],
+    queryFn: () => apiJson<{ items: OwnedCourse[] }>("/api/payments/my-courses"),
+    enabled: isSignedIn,
+  })
 
   useEffect(() => {
     setFullName(profile?.fullName ?? "")
@@ -64,6 +75,13 @@ export function Account() {
           <AlertCircle className="size-4 shrink-0" /> {saveError ?? error ?? logoutError}
         </p>
       )}
+      {searchParams.get("purchase") === "success" && (
+        <p role="status" className="mb-5 rounded-xl border border-green-200 bg-green-50 p-3 text-sm text-green-800">
+          {searchParams.get("type") === "webinar"
+            ? "Registration confirmed. Your webinar registration has been added to this account."
+            : "Purchase confirmed. Your course access has been added to this account."}
+        </p>
+      )}
       <form onSubmit={submit} className="space-y-5 rounded-3xl border border-black/10 bg-white p-6 sm:p-8">
         <label className="block space-y-2 text-sm font-medium">
           Email
@@ -86,6 +104,30 @@ export function Account() {
           </button>
         </div>
       </form>
+
+      <section className="mt-10" aria-labelledby="my-courses-title">
+        <h2 id="my-courses-title" className="text-xl font-semibold tracking-tight">My courses</h2>
+        {myCourses.isLoading ? (
+          <p className="mt-4 text-sm text-[#686a6b]">Loading your courses…</p>
+        ) : myCourses.isError ? (
+          <p role="alert" className="mt-4 text-sm text-red-700">We couldn’t load your courses right now.</p>
+        ) : myCourses.data?.items.length ? (
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            {myCourses.data.items.map(({ id, course }) => (
+              <article key={id} className="flex gap-4 rounded-2xl border border-black/10 bg-white p-4">
+                {course.thumbnail && <img src={course.thumbnail} alt="" className="size-20 shrink-0 rounded-xl bg-[#f2f2f2] object-cover" />}
+                <div className="min-w-0">
+                  <h3 className="font-semibold leading-snug">{course.title}</h3>
+                  <p className="mt-1 line-clamp-2 text-sm text-[#686a6b]">{course.shortDescription}</p>
+                  <span className="mt-2 inline-block text-xs font-semibold text-green-700">Access assigned</span>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <p className="mt-4 rounded-2xl border border-dashed border-black/15 px-4 py-6 text-sm text-[#686a6b]">Courses you purchase will appear here.</p>
+        )}
+      </section>
     </main>
   )
 }

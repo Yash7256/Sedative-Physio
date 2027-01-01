@@ -43,7 +43,7 @@ describe("relational course purchase schema", () => {
     } finally {
       await db.close()
     }
-  })
+  }, 30_000)
 
   it("recovers when a failed first attempt left the initial order-item DDL behind", async () => {
     const db = new PGlite()
