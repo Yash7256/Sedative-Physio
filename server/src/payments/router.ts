@@ -1,7 +1,9 @@
 import { Router } from "express"
+import { metric } from "@vercel/functions"
 
 import { readAuthUserId } from "../lib/clerk.js"
-import { BadRequestError, handleError } from "../lib/errors.js"
+import { BadRequestError, handleError, ServiceUnavailableError } from "../lib/errors.js"
+import { isCheckoutPaused } from "../lib/feature-flags.js"
 import { paymentCreateLimiter } from "../lib/rate-limit.js"
 import { requireAuth } from "../auth/middleware/require-auth.js"
 import { createPurchaseOrder, getMyCourses, getPurchaseableItemDetails, processRazorpayWebhook, verifyPurchasePayment, type PurchaseItemType } from "./service.js"
@@ -29,6 +31,8 @@ function requiredString(body: Record<string, unknown>, key: string, maxLength = 
 }
 
 paymentsRouter.post("/orders", requireAuth, paymentCreateLimiter, async (req, res) => {
+  const startedAt = performance.now()
+  let outcome = "error"
   try {
     const body = (req.body ?? {}) as Record<string, unknown>
     for (const key of Object.keys(body)) {
@@ -39,13 +43,22 @@ paymentsRouter.post("/orders", requireAuth, paymentCreateLimiter, async (req, re
     const itemId = requiredString(body, "itemId", 128)
     const clerkUserId = readAuthUserId(req)
     if (!clerkUserId) {
+      outcome = "unauthorized"
       res.status(401).json({ error: "Unauthorized" })
       return
     }
+    if (await isCheckoutPaused()) {
+      outcome = "paused"
+      throw new ServiceUnavailableError("Checkout is temporarily unavailable. Please try again shortly.")
+    }
     const order = await createPurchaseOrder(clerkUserId, itemType as PurchaseItemType, itemId)
+    outcome = order.free ? "free" : "created"
     res.status(order.free ? 200 : 201).json(order)
   } catch (err) {
     handleError(err, res, req)
+  } finally {
+    metric("checkout.order_request", 1, { outcome })
+    metric("checkout.order_request.duration_ms", performance.now() - startedAt)
   }
 })
 
