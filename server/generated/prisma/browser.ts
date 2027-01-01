@@ -53,6 +53,11 @@ export type Tutor = Prisma.TutorModel
  */
 export type Course = Prisma.CourseModel
 /**
+ * Model Webinar
+ * 
+ */
+export type Webinar = Prisma.WebinarModel
+/**
  * Model CourseSection
  * 
  */
@@ -92,6 +97,11 @@ export type PaymentWebhookEvent = Prisma.PaymentWebhookEventModel
  * 
  */
 export type CourseEnrollment = Prisma.CourseEnrollmentModel
+/**
+ * Model WebinarRegistration
+ * 
+ */
+export type WebinarRegistration = Prisma.WebinarRegistrationModel
 /**
  * Model Enrollment
  * 

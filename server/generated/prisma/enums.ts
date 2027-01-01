@@ -40,10 +40,33 @@ export type OrderStatus = (typeof OrderStatus)[keyof typeof OrderStatus]
 
 export const OrderItemType = {
   RECORDED_COURSE: 'RECORDED_COURSE',
-  LIVE_BATCH: 'LIVE_BATCH'
+  LIVE_BATCH: 'LIVE_BATCH',
+  WEBINAR: 'WEBINAR'
 } as const
 
 export type OrderItemType = (typeof OrderItemType)[keyof typeof OrderItemType]
+
+
+export const WebinarStatus = {
+  DRAFT: 'DRAFT',
+  SCHEDULED: 'SCHEDULED',
+  COMPLETED: 'COMPLETED',
+  CANCELLED: 'CANCELLED',
+  ARCHIVED: 'ARCHIVED'
+} as const
+
+export type WebinarStatus = (typeof WebinarStatus)[keyof typeof WebinarStatus]
+
+
+export const WebinarRegistrationStatus = {
+  PENDING: 'PENDING',
+  REGISTERED: 'REGISTERED',
+  CANCELLED: 'CANCELLED',
+  ATTENDED: 'ATTENDED',
+  NO_SHOW: 'NO_SHOW'
+} as const
+
+export type WebinarRegistrationStatus = (typeof WebinarRegistrationStatus)[keyof typeof WebinarRegistrationStatus]
 
 
 export const PaymentStatus = {
