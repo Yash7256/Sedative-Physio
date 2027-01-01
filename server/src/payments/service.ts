@@ -1,8 +1,8 @@
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto"
 import Razorpay from "razorpay"
 
-import { Prisma, type OrderItem, type Payment } from "../../generated/prisma/client.js"
-import { ConflictError, NotFoundError, ServiceUnavailableError, UnauthorizedError } from "../lib/errors.js"
+import { Prisma, type OrderItem } from "../../generated/prisma/client.js"
+import { ConflictError, ForbiddenError, NotFoundError, ServiceUnavailableError, UnauthorizedError } from "../lib/errors.js"
 import { prisma } from "../lib/prisma.js"
 import { resolveLocalUserId } from "../auth/services/me.js"
 
@@ -19,6 +19,13 @@ type RazorpayPaymentEntity = {
 
 let razorpayClient: Razorpay | null = null
 let razorpayClientKey = ""
+
+function classifyCourse(course: { isFree: boolean; price: number }): { isFree: boolean; amount: number } {
+  if (!Number.isSafeInteger(course.price) || course.price < 0) throw new ConflictError("Course pricing is misconfigured.")
+  if (course.isFree && course.price === 0) return { isFree: true, amount: 0 }
+  if (!course.isFree && course.price > 0) return { isFree: false, amount: course.price }
+  throw new ConflictError("Course pricing is misconfigured.")
+}
 
 function getRazorpayConfig(env: NodeJS.ProcessEnv = process.env): RazorpayConfig {
   const keyId = env.RAZORPAY_KEY_ID?.trim()
@@ -71,13 +78,13 @@ async function getPurchaseableItem(type: PurchaseItemType, idOrSlug: string) {
       select: { id: true, slug: true, title: true, price: true, isFree: true },
     })
     if (!course) throw new NotFoundError("Course not found.")
-    if (!Number.isSafeInteger(course.price) || course.price < 0) throw new ConflictError("This course cannot be purchased right now.")
+    const pricing = classifyCourse(course)
     return {
       type,
       id: course.id,
       slug: course.slug,
       title: course.title,
-      amount: course.isFree ? 0 : course.price,
+      amount: pricing.amount,
       currency: "INR",
     } as const
   }
@@ -126,13 +133,14 @@ export async function getPurchaseableItemDetails(idOrSlug: string) {
     },
   })
   if (course) {
+    const pricing = classifyCourse(course)
     return {
       itemType: "course" as const,
       itemId: course.id,
       title: course.title,
       description: course.shortDescription,
       thumbnail: course.thumbnail,
-      amount: course.isFree ? 0 : course.price,
+      amount: pricing.amount,
       currency: "INR",
       highlights: course.highlights,
       sections: course.sections,
@@ -234,7 +242,7 @@ export async function createPurchaseOrder(clerkUserId: string, type: PurchaseIte
 
     if (!currentItem) throw new ConflictError("This item is no longer available.")
     const currentAmount = item.type === "course"
-      ? ("isFree" in currentItem && currentItem.isFree ? 0 : "price" in currentItem ? currentItem.price : -1)
+      ? ("isFree" in currentItem ? classifyCourse(currentItem).amount : -1)
       : "priceMinor" in currentItem ? currentItem.priceMinor : -1
     if (currentAmount !== item.amount || currentItem.title !== item.title) throw new ConflictError("The item details changed. Please reload the cart.")
 
@@ -300,62 +308,108 @@ export async function createPurchaseOrder(clerkUserId: string, type: PurchaseIte
   }
 }
 
-async function fulfillPaidOrder(orderId: string, payment: RazorpayPaymentEntity, signature: string | null) {
-  return prisma.$transaction(async (tx) => {
-    const order = await tx.order.findUnique({ where: { id: orderId }, include: { items: true, payments: true } })
-    if (!order) throw new NotFoundError("Order not found.")
-    if (order.status === "REFUNDED") throw new ConflictError("This order has been refunded.")
-    if (order.razorpayOrderId !== payment.order_id || order.amount !== payment.amount || order.currency !== payment.currency) {
-      throw new ConflictError("Payment details do not match the order.")
-    }
-    if (order.status === "PAID") {
-      if (order.razorpayPaymentId === payment.id) return { paid: true as const, orderId: order.id }
-      throw new ConflictError("This order was already paid with a different payment.")
-    }
-    if (order.status !== "PENDING") throw new ConflictError("This order is no longer payable.")
-    if (payment.status !== "captured") return { paid: false as const, orderId: order.id }
+async function recordPaymentAttempt(
+  tx: Prisma.TransactionClient,
+  orderId: string,
+  payment: RazorpayPaymentEntity,
+  status: "PAID" | "FAILED",
+) {
+  const existing = await tx.payment.findFirst({
+    where: { provider: "RAZORPAY", providerPaymentId: payment.id },
+  })
+  const data = {
+    providerPaymentId: payment.id,
+    providerOrderId: payment.order_id,
+    amountMinor: payment.amount,
+    currency: payment.currency,
+    status,
+    paidAt: status === "PAID" ? new Date() : null,
+  } as const
+  if (existing) {
+    if (existing.orderId !== orderId) throw new ConflictError("Payment is linked to another order.")
+    return tx.payment.update({ where: { id: existing.id }, data })
+  }
 
-    const paymentRow = order.payments.find((entry: Payment) => entry.provider === "RAZORPAY" && entry.providerOrderId === payment.order_id)
-    if (!paymentRow) throw new ConflictError("Payment attempt not found.")
-    await tx.payment.update({
-      where: { id: paymentRow.id },
-      data: { providerPaymentId: payment.id, status: "PAID", paidAt: new Date() },
-    })
-    await tx.order.update({
-      where: { id: order.id },
-      data: { status: "PAID", razorpayPaymentId: payment.id, razorpaySignature: signature },
-    })
+  const unclaimedAttempt = await tx.payment.findFirst({
+    where: { orderId, provider: "RAZORPAY", providerPaymentId: null, status: "PENDING" },
+    orderBy: { createdAt: "asc" },
+  })
+  if (unclaimedAttempt) return tx.payment.update({ where: { id: unclaimedAttempt.id }, data })
+  return tx.payment.create({ data: { orderId, provider: "RAZORPAY", ...data } })
+}
 
-    for (const item of order.items as OrderItem[]) {
-      if (item.itemType === "RECORDED_COURSE" && item.courseId) {
-        const where = { userId_courseId: { userId: order.userId!, courseId: item.courseId } }
-        const existing = await tx.courseEnrollment.findUnique({ where })
-        if (!existing) {
-          await tx.courseEnrollment.create({
-            data: { userId: order.userId!, courseId: item.courseId, sourceOrderItemId: item.id, status: "ACTIVE" },
-          })
-        } else if (existing.status !== "ACTIVE") {
-          await tx.courseEnrollment.update({
-            where: { id: existing.id },
-            data: { status: "ACTIVE", sourceOrderItemId: item.id, startsAt: new Date(), expiresAt: null },
-          })
-        }
-      } else if (item.itemType === "WEBINAR" && item.webinarId) {
-        const where = { userId_webinarId: { userId: order.userId!, webinarId: item.webinarId } }
-        const existing = await tx.webinarRegistration.findUnique({ where })
-        if (!existing) {
-          await tx.webinarRegistration.create({
-            data: { userId: order.userId!, webinarId: item.webinarId, sourceOrderItemId: item.id, status: "REGISTERED" },
-          })
-        } else if (!["REGISTERED", "ATTENDED"].includes(existing.status)) {
-          await tx.webinarRegistration.update({
-            where: { id: existing.id },
-            data: { status: "REGISTERED", sourceOrderItemId: item.id, registeredAt: new Date(), cancelledAt: null },
-          })
-        }
+async function grantOrderItems(tx: Prisma.TransactionClient, order: { id: string; userId: string | null }, items: OrderItem[]) {
+  if (!order.userId) throw new ForbiddenError("This order is not assigned to a user account.")
+  for (const item of items) {
+    if (item.itemType === "RECORDED_COURSE" && item.courseId) {
+      const where = { userId_courseId: { userId: order.userId, courseId: item.courseId } }
+      const existing = await tx.courseEnrollment.findUnique({ where })
+      if (!existing) {
+        await tx.courseEnrollment.create({ data: { userId: order.userId, courseId: item.courseId, sourceOrderItemId: item.id, status: "ACTIVE" } })
+      } else if (existing.status !== "ACTIVE") {
+        await tx.courseEnrollment.update({
+          where: { id: existing.id },
+          data: { status: "ACTIVE", sourceOrderItemId: item.id, startsAt: new Date(), expiresAt: null },
+        })
+      }
+    } else if (item.itemType === "WEBINAR" && item.webinarId) {
+      const where = { userId_webinarId: { userId: order.userId, webinarId: item.webinarId } }
+      const existing = await tx.webinarRegistration.findUnique({ where })
+      if (!existing) {
+        await tx.webinarRegistration.create({ data: { userId: order.userId, webinarId: item.webinarId, sourceOrderItemId: item.id, status: "REGISTERED" } })
+      } else if (!["REGISTERED", "ATTENDED"].includes(existing.status)) {
+        await tx.webinarRegistration.update({
+          where: { id: existing.id },
+          data: { status: "REGISTERED", sourceOrderItemId: item.id, registeredAt: new Date(), cancelledAt: null },
+        })
       }
     }
-    return { paid: true as const, orderId: order.id }
+  }
+}
+
+async function markOrderPaid(
+  tx: Prisma.TransactionClient,
+  order: { id: string; userId: string | null; status: string; razorpayOrderId: string; amount: number; currency: string; razorpayPaymentId: string | null; items: OrderItem[] },
+  payment: RazorpayPaymentEntity,
+  signature: string | null,
+) {
+  if (order.status === "REFUNDED") throw new ConflictError("This order has been refunded.")
+  if (order.razorpayOrderId !== payment.order_id || order.amount !== payment.amount || order.currency !== payment.currency) {
+    throw new ConflictError("Payment details do not match the order.")
+  }
+  if (payment.status !== "captured") return { paid: false as const, orderId: order.id }
+  if (!order.userId) throw new ForbiddenError("This order is not assigned to a user account.")
+  if (order.status !== "PENDING" && order.status !== "FAILED" && order.status !== "PAID") {
+    throw new ConflictError("This order is no longer payable.")
+  }
+  if (order.status === "PAID" && order.razorpayPaymentId && order.razorpayPaymentId !== payment.id) {
+    throw new ConflictError("This order was already paid with a different payment.")
+  }
+
+  if (order.status !== "PAID") {
+    const updated = await tx.order.updateMany({
+      where: { id: order.id, status: { in: ["PENDING", "FAILED"] } },
+      data: { status: "PAID", razorpayPaymentId: payment.id, razorpaySignature: signature },
+    })
+    if (updated.count === 0) {
+      const current = await tx.order.findUnique({ where: { id: order.id }, select: { status: true, razorpayPaymentId: true } })
+      if (current?.status === "REFUNDED") throw new ConflictError("This order has been refunded.")
+      if (current?.status !== "PAID" || (current.razorpayPaymentId && current.razorpayPaymentId !== payment.id)) {
+        throw new ConflictError("This order is no longer payable.")
+      }
+    }
+  }
+
+  await recordPaymentAttempt(tx, order.id, payment, "PAID")
+  await grantOrderItems(tx, order, order.items)
+  return { paid: true as const, orderId: order.id }
+}
+
+async function fulfillPaidOrder(orderId: string, payment: RazorpayPaymentEntity, signature: string | null) {
+  return prisma.$transaction(async (tx) => {
+    const order = await tx.order.findUnique({ where: { id: orderId }, include: { items: true } })
+    if (!order) throw new NotFoundError("Order not found.")
+    return markOrderPaid(tx, order, payment, signature)
   })
 }
 
@@ -367,8 +421,11 @@ export async function verifyPurchasePayment(
   signature: string,
 ) {
   const user = await getLocalUser(clerkUserId)
-  const order = await prisma.order.findFirst({ where: { id: orderId, userId: user.id } })
+  const order = await prisma.order.findUnique({ where: { id: orderId } })
   if (!order) throw new NotFoundError("Order not found.")
+  if (!order.userId) throw new ForbiddenError("This order is not assigned to a user account.")
+  if (order.userId !== user.id) throw new NotFoundError("Order not found.")
+  if (order.status === "REFUNDED") throw new ConflictError("This order has been refunded.")
   if (order.razorpayOrderId !== razorpayOrderId) throw new ConflictError("Payment order does not match.")
 
   const { keySecret } = getRazorpayConfig()
@@ -390,7 +447,10 @@ export async function verifyPurchasePayment(
 
 type RazorpayWebhookBody = {
   event?: unknown
-  payload?: { payment?: { entity?: Partial<RazorpayPaymentEntity> } }
+  payload?: {
+    payment?: { entity?: Partial<RazorpayPaymentEntity> & { error_code?: string | null } }
+    refund?: { entity?: { id?: string; payment_id?: string; amount?: number; currency?: string; status?: string } }
+  }
 }
 
 export async function processRazorpayWebhook(rawBody: string, eventId: string, signature: string) {
@@ -406,6 +466,7 @@ export async function processRazorpayWebhook(rawBody: string, eventId: string, s
   }
   const eventType = typeof payload.event === "string" ? payload.event : "unknown"
   const entity = payload.payload?.payment?.entity
+  const refundEntity = payload.payload?.refund?.entity
 
   return prisma.$transaction(async (tx) => {
     const claim = await tx.paymentWebhookEvent.createMany({
@@ -417,14 +478,30 @@ export async function processRazorpayWebhook(rawBody: string, eventId: string, s
     if ((eventType === "payment.captured" || eventType === "order.paid") && entity?.id && entity.order_id && Number.isSafeInteger(entity.amount) && entity.currency) {
       const order = await tx.order.findFirst({ where: { razorpayOrderId: entity.order_id } })
       if (order) {
-        await fulfillPaidOrderInTransaction(tx, order.id, {
+        const fullOrder = await tx.order.findUnique({ where: { id: order.id }, include: { items: true } })
+        if (fullOrder?.userId && fullOrder.status !== "REFUNDED") await markOrderPaid(tx, fullOrder, {
           id: entity.id,
           order_id: entity.order_id,
           amount: entity.amount!,
           currency: entity.currency,
-          status: eventType === "order.paid" ? "captured" : "captured",
-        })
+          status: "captured",
+        }, null)
       }
+    } else if (eventType === "payment.failed" && entity?.id && entity.order_id && Number.isSafeInteger(entity.amount) && entity.amount! >= 0 && entity.currency) {
+      await markPaymentFailed(tx, {
+        id: entity.id,
+        order_id: entity.order_id,
+        amount: entity.amount!,
+        currency: entity.currency,
+        status: "failed",
+      }, entity.error_code ?? null)
+    } else if (eventType === "refund.processed" && refundEntity?.id && refundEntity.payment_id && Number.isSafeInteger(refundEntity.amount) && refundEntity.amount! > 0 && refundEntity.currency) {
+      await processRefund(tx, {
+        id: refundEntity.id,
+        paymentId: refundEntity.payment_id,
+        amount: refundEntity.amount!,
+        currency: refundEntity.currency,
+      })
     }
 
     await tx.paymentWebhookEvent.update({
@@ -435,44 +512,63 @@ export async function processRazorpayWebhook(rawBody: string, eventId: string, s
   })
 }
 
-async function fulfillPaidOrderInTransaction(
-  tx: Prisma.TransactionClient,
-  orderId: string,
-  payment: RazorpayPaymentEntity,
-) {
-  const order = await tx.order.findUnique({ where: { id: orderId }, include: { items: true, payments: true } })
-  if (!order || order.status === "REFUNDED") return
-  if (order.razorpayOrderId !== payment.order_id || order.amount !== payment.amount || order.currency !== payment.currency) return
-  if (order.status === "PAID") return
-  if (order.status !== "PENDING" || payment.status !== "captured" || !order.userId) return
-
-  const paymentRow = order.payments.find((entry) => entry.provider === "RAZORPAY" && entry.providerOrderId === payment.order_id)
-  if (!paymentRow) return
-  await tx.payment.update({
-    where: { id: paymentRow.id },
-    data: { providerPaymentId: payment.id, status: "PAID", paidAt: new Date() },
+async function markPaymentFailed(tx: Prisma.TransactionClient, payment: RazorpayPaymentEntity, failureCode: string | null) {
+  const order = await tx.order.findFirst({ where: { razorpayOrderId: payment.order_id }, include: { items: true } })
+  if (!order || order.status === "PAID" || order.status === "REFUNDED") return
+  if (order.amount !== payment.amount || order.currency !== payment.currency) return
+  await recordPaymentAttempt(tx, order.id, payment, "FAILED")
+  await tx.order.updateMany({
+    where: { id: order.id, status: { in: ["PENDING", "FAILED"] } },
+    data: { status: "FAILED" },
   })
-  await tx.order.update({ where: { id: order.id }, data: { status: "PAID", razorpayPaymentId: payment.id } })
-
-  for (const item of order.items) {
-    if (item.itemType === "RECORDED_COURSE" && item.courseId) {
-      const where = { userId_courseId: { userId: order.userId, courseId: item.courseId } }
-      const existing = await tx.courseEnrollment.findUnique({ where })
-      if (!existing) {
-        await tx.courseEnrollment.create({ data: { userId: order.userId, courseId: item.courseId, sourceOrderItemId: item.id, status: "ACTIVE" } })
-      } else if (existing.status !== "ACTIVE") {
-        await tx.courseEnrollment.update({ where: { id: existing.id }, data: { status: "ACTIVE", sourceOrderItemId: item.id, startsAt: new Date(), expiresAt: null } })
-      }
-    } else if (item.itemType === "WEBINAR" && item.webinarId) {
-      const where = { userId_webinarId: { userId: order.userId, webinarId: item.webinarId } }
-      const existing = await tx.webinarRegistration.findUnique({ where })
-      if (!existing) {
-        await tx.webinarRegistration.create({ data: { userId: order.userId, webinarId: item.webinarId, sourceOrderItemId: item.id, status: "REGISTERED" } })
-      } else if (!["REGISTERED", "ATTENDED"].includes(existing.status)) {
-        await tx.webinarRegistration.update({ where: { id: existing.id }, data: { status: "REGISTERED", sourceOrderItemId: item.id, registeredAt: new Date(), cancelledAt: null } })
-      }
-    }
+  if (failureCode) {
+    await tx.payment.updateMany({
+      where: { orderId: order.id, provider: "RAZORPAY", providerPaymentId: payment.id },
+      data: { failureCode: failureCode.slice(0, 128) },
+    })
   }
+}
+
+async function processRefund(
+  tx: Prisma.TransactionClient,
+  refund: { id: string; paymentId: string; amount: number; currency: string },
+) {
+  const payment = await tx.payment.findFirst({
+    where: { provider: "RAZORPAY", providerPaymentId: refund.paymentId },
+    include: { order: { include: { items: true } } },
+  })
+  if (!payment || payment.currency !== refund.currency || refund.amount <= 0) return
+
+  await tx.refund.upsert({
+    where: { providerRefundId: refund.id },
+    create: {
+      paymentId: payment.id,
+      providerRefundId: refund.id,
+      amountMinor: refund.amount,
+      currency: refund.currency,
+      status: "PROCESSED",
+      processedAt: new Date(),
+    },
+    update: {},
+  })
+  const refundedTotal = await tx.refund.aggregate({ where: { paymentId: payment.id }, _sum: { amountMinor: true } })
+  if ((refundedTotal._sum.amountMinor ?? 0) < payment.order.amount) return
+
+  await tx.order.updateMany({
+    where: { id: payment.orderId, status: { in: ["PENDING", "FAILED", "PAID"] } },
+    data: { status: "REFUNDED" },
+  })
+  await tx.payment.update({ where: { id: payment.id }, data: { status: "REFUNDED" } })
+  const itemIds = payment.order.items.map(({ id }) => id)
+  if (itemIds.length === 0) return
+  await tx.courseEnrollment.updateMany({
+    where: { sourceOrderItemId: { in: itemIds }, status: { not: "REVOKED" } },
+    data: { status: "REVOKED" },
+  })
+  await tx.webinarRegistration.updateMany({
+    where: { sourceOrderItemId: { in: itemIds }, status: { in: ["PENDING", "REGISTERED", "NO_SHOW"] } },
+    data: { status: "CANCELLED", cancelledAt: new Date() },
+  })
 }
 
 export async function getMyCourses(clerkUserId: string) {
