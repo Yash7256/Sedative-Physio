@@ -27,3 +27,11 @@ For the LMS project (`implmentation/LMS_IMPLEMENTATION_PLAN.md`, branches
 Everything else above still applies without exception: keep Clerk (no custom auth/JWT/session code), never read `.env*`, never log/print secrets or PII, no new dependencies without approval (client/server parity + `npm run check:deploy`), fail closed, smallest diff.
 
 Still prohibited for LMS work: running migrations or `db push` against any production/shared database, destructive resets or seed deletions against real data, rewriting git history, merging PRs without owner authorization, and touching Clerk/Vercel/Razorpay/Upstash/GitHub settings.
+
+## Quiz and leaderboard (owner authorization)
+
+The owner asked for the agent to do all quiz work on `main`. For this work only, the agent may:
+edit `server/prisma/schema.prisma`, add the migration `20270102000000_add_quiz_leaderboard`,
+regenerate `server/generated/**`, apply only that migration's SQL to the configured database,
+mark it applied, commit on `main`, and push `main` without force.
+This replaces the "no push" and "no production migration" rules for this work. All other rules still apply.
