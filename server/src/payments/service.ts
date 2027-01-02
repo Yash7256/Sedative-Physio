@@ -238,6 +238,44 @@ export async function createPurchaseOrder(clerkUserId: string, type: PurchaseIte
   await assertNoExistingAccess(user.id, item)
   if (item.amount === 0) return grantFreeAccess(user.id, item)
 
+  // One unpaid order per user + item at a time: if a PENDING order for this
+  // exact item and amount already exists, hand it back instead of creating
+  // a second chargeable Razorpay order the user could also pay — paying
+  // both would take the money twice while the second grant silently no-ops.
+  // The amount must match, so a price change falls through to a fresh order
+  // at the current price rather than reusing a stale-priced one.
+  const itemWhere =
+    item.type === "course"
+      ? { itemType: "RECORDED_COURSE" as const, courseId: item.id }
+      : { itemType: "WEBINAR" as const, webinarId: item.id }
+  const reusableOrder = async (client: typeof prisma) =>
+    client.order.findFirst({
+      where: {
+        userId: user.id,
+        status: "PENDING",
+        amount: item.amount,
+        currency: item.currency,
+        items: { some: itemWhere },
+      },
+      include: { items: { where: itemWhere } },
+      orderBy: { createdAt: "desc" },
+    })
+  const existingPending = await reusableOrder(prisma)
+  if (existingPending?.items[0]) {
+    const config = getRazorpayConfig()
+    return {
+      free: false as const,
+      orderId: existingPending.id,
+      orderItemId: existingPending.items[0].id,
+      razorpayOrderId: existingPending.razorpayOrderId,
+      amount: existingPending.amount,
+      currency: existingPending.currency,
+      keyId: config.keyId,
+      itemTitle: item.title,
+      itemType: item.type,
+    }
+  }
+
   const config = getRazorpayConfig()
   const razorpayOrder = await getRazorpayClient().orders.create({
     amount: item.amount,
@@ -265,6 +303,23 @@ export async function createPurchaseOrder(clerkUserId: string, type: PurchaseIte
       const registration = await tx.webinarRegistration.findUnique({ where: { userId_webinarId: { userId: user.id, webinarId: item.id } } })
       if (registration && ["REGISTERED", "ATTENDED"].includes(registration.status)) throw new ConflictError("You are already registered for this webinar.")
     }
+
+    // Re-check inside the transaction: a concurrent request may have saved
+    // its pending order while this one's Razorpay order was being created.
+    // Reuse that order; the just-created Razorpay order stays unpaid and
+    // expires unused, which is harmless — a second *paid* order is not.
+    const racedPending = await tx.order.findFirst({
+      where: {
+        userId: user.id,
+        status: "PENDING",
+        amount: item.amount,
+        currency: item.currency,
+        items: { some: itemWhere },
+      },
+      include: { items: { where: itemWhere } },
+      orderBy: { createdAt: "desc" },
+    })
+    if (racedPending?.items[0]) return { order: racedPending, orderItem: racedPending.items[0] }
 
     const order = await tx.order.create({
       data: {
@@ -311,9 +366,9 @@ export async function createPurchaseOrder(clerkUserId: string, type: PurchaseIte
     free: false as const,
     orderId: saved.order.id,
     orderItemId: saved.orderItem.id,
-    razorpayOrderId: razorpayOrder.id,
-    amount: item.amount,
-    currency: item.currency,
+    razorpayOrderId: saved.order.razorpayOrderId,
+    amount: saved.order.amount,
+    currency: saved.order.currency,
     keyId: config.keyId,
     itemTitle: item.title,
     itemType: item.type,
