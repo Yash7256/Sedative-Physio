@@ -9,7 +9,9 @@ import { authRouter } from "./auth/router.js"
 import { contactRouter } from "./contact/router.js"
 import { catalogRouter } from "./catalog/router.js"
 import { imagesRouter } from "./images/router.js"
+import { leaderboardsRouter } from "./leaderboards/router.js"
 import { paymentsRouter } from "./payments/router.js"
+import { quizzesRouter } from "./quizzes/router.js"
 import { healthRouter } from "./routes/health.js"
 import {
   assertProductionConfig,
@@ -105,6 +107,8 @@ export function createApp() {
   app.use("/api", catalogRouter)
   app.use("/api/payments", paymentsRouter)
   app.use("/api/images", imagesRouter)
+  app.use("/api/leaderboards", leaderboardsRouter)
+  app.use("/api", quizzesRouter)
 
   app.use("/api", (_req, res) => {
     res.status(404).json({ error: "Not found" })
