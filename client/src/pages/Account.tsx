@@ -215,6 +215,9 @@ export function Account() {
                         Added {new Date(startsAt).toLocaleDateString()}
                         {expiresAt ? ` · Access until ${new Date(expiresAt).toLocaleDateString()}` : " · No expiration"}
                       </p>
+                      <Link to={`/course-quizzes/${course.id}`} className="mt-2 inline-block text-xs font-semibold underline">
+                        Quizzes
+                      </Link>
                     </div>
                   </article>
                 ))}
