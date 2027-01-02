@@ -1,6 +1,6 @@
 import { ConflictError } from "../lib/errors.js"
 import { prisma } from "../lib/prisma.js"
-import { activeEnrollment, assertCourseAccess, getAccessibleQuiz } from "../quizzes/service.js"
+import { activeEnrollment, assertCourseAccess, getAccessibleQuiz, isPublicCourse } from "../quizzes/service.js"
 import { weekScopeKey } from "./week.js"
 
 const TOP = 50
@@ -72,7 +72,9 @@ export async function quizBoard(viewerId: string, quizId: string) {
     attemptNumber: 1,
     status: "SUBMITTED" as const,
     quiz: { isRanked: true },
-    user: { ...visibleUser, courseEnrollments: { some: activeEnrollment(quiz.courseId) } },
+    user: (await isPublicCourse(quiz.courseId))
+      ? visibleUser
+      : { ...visibleUser, courseEnrollments: { some: activeEnrollment(quiz.courseId) } },
   }
   const toRow = <T extends { userId: string; score: number | null; timeSeconds: number | null }>(a: T) => ({
     ...a,

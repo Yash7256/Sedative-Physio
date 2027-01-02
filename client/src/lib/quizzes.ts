@@ -49,6 +49,8 @@ export type Board = {
 
 export type BoardProfile = { displayName: string; isVisible: boolean }
 
+export const getPublicQuiz = () => apiJson<{ quizId: string }>("/api/public-quiz")
+
 export const listQuizzes = (courseId: string) =>
   apiJson<{ items: QuizSummary[] }>(`/api/quizzes?courseId=${encodeURIComponent(courseId)}`)
 

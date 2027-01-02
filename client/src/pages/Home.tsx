@@ -1,6 +1,9 @@
 import { ArrowRight, Award, Box, GraduationCap, NotebookPen, Quote } from "lucide-react"
+import { useQuery } from "@tanstack/react-query"
 import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
+
+import { getPublicQuiz } from "@/lib/quizzes"
 import { SmartImage } from "../components/SmartImage"
 import { AllCourses } from "../components/home/AllCourses"
 import { TestimonialCarousel, useHeroReveal } from "../components/home/animations"
@@ -19,6 +22,7 @@ const featureStrip = [
 
 export function Home() {
   const heroRef = useHeroReveal()
+  const publicQuiz = useQuery({ queryKey: ["user", "public-quiz"], queryFn: getPublicQuiz })
   const [heroIndex, setHeroIndex] = useState(0)
   const [heroAnimated, setHeroAnimated] = useState(true)
 
@@ -152,6 +156,23 @@ export function Home() {
       <Stats />
 
       <AllCourses />
+
+      {publicQuiz.data && (
+        <section id="public-quizzes" className="border-t border-border bg-background">
+          <div className="mx-auto w-full max-w-[1400px] px-5 py-14 text-center min-[768px]:px-12">
+            <h2 className="text-3xl font-bold tracking-[-.02em] text-foreground sm:text-4xl">Public Quiz</h2>
+            <p className="mx-auto mt-3 max-w-xl text-base text-muted-foreground">
+              Open to everyone — test your physiotherapy basics and see where you stand on the leaderboard.
+            </p>
+            <Link
+              to="/public-quiz"
+              className="mt-6 inline-flex h-12 items-center rounded-full bg-primary px-8 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A84FF] focus-visible:ring-offset-2"
+            >
+              Attempt the public quiz
+            </Link>
+          </div>
+        </section>
+      )}
 
       {/* Dr. Akshay */}
       <section data-scroll-fade className="px-5 py-12 sm:px-10 sm:py-20 lg:px-[52px] lg:py-16">

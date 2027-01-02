@@ -6,7 +6,7 @@ import { readAuthUserId } from "../lib/clerk.js"
 import { BadRequestError, handleError, UnauthorizedError } from "../lib/errors.js"
 import { createLimiter } from "../lib/rate-limit.js"
 import type { SubmittedAnswer } from "./grading.js"
-import { getResult, listQuizzes, startAttempt, submitAttempt } from "./service.js"
+import { getPublicQuiz, getResult, listQuizzes, startAttempt, submitAttempt } from "./service.js"
 
 export const quizzesRouter = Router()
 
@@ -49,6 +49,14 @@ function readAnswers(body: unknown): SubmittedAnswer[] {
     }
   })
 }
+
+quizzesRouter.get("/public-quiz", requireAuth, readLimiter, async (req, res) => {
+  try {
+    res.json(await getPublicQuiz())
+  } catch (err) {
+    handleError(err, res, req)
+  }
+})
 
 quizzesRouter.get("/quizzes", requireAuth, readLimiter, async (req, res) => {
   try {

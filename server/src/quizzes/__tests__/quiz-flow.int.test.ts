@@ -67,6 +67,29 @@ beforeEach(async () => {
   quizId = quiz.id
 })
 
+describe("public quiz", () => {
+  it("is open without enrollment and stays off the global board", async () => {
+    await prisma.course.update({ where: { id: courseId }, data: { slug: "public-quiz", isPublished: false } })
+    await prisma.courseEnrollment.deleteMany()
+    await withServer(app(), async (base) => {
+      expect((await call(base, "/api/public-quiz")).body.quizId).toBe(quizId)
+      const start = await call(base, `/api/quizzes/${quizId}/attempts`, "POST")
+      const result = await call(base, `/api/attempts/${start.body.attemptId}/submit`, "POST", {
+        answers: correctAnswers(start.body.questions),
+      })
+      expect(result.body.score).toBe(2)
+      await call(base, "/api/leaderboards/profile", "PUT", { displayName: "Guest", isVisible: true })
+      const board = await call(base, `/api/leaderboards/quiz/${quizId}`)
+      expect(board.body.items).toEqual([expect.objectContaining({ displayName: "Guest", points: 2 })])
+      expect(await prisma.leaderboardScore.count()).toBe(0)
+    })
+    // Free the reserved slug so other tests start clean.
+    await prisma.quizAttempt.deleteMany()
+    await prisma.quiz.deleteMany()
+    await prisma.course.deleteMany({ where: { id: courseId } })
+  })
+})
+
 describe("quiz flow", () => {
   it("does not send answer keys and counts two parallel submits once", async () => {
     await withServer(app(), async (base) => {

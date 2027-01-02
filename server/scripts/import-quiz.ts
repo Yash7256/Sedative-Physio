@@ -9,6 +9,7 @@ import { readFile } from "node:fs/promises"
 
 import { prisma } from "../src/lib/prisma.js"
 import { validateQuizFile, type QuizFile } from "../src/quizzes/grading.js"
+import { PUBLIC_COURSE_SLUG } from "../src/quizzes/service.js"
 
 const [file, ...flags] = process.argv.slice(2)
 if (!file) throw new Error("Usage: npx tsx scripts/import-quiz.ts <file.json> [--write] [--publish]")
@@ -24,7 +25,16 @@ if (!flags.includes("--write")) {
   process.exit(0)
 }
 
-const course = await prisma.course.findUnique({ where: { slug: quiz.courseSlug }, select: { id: true } })
+// The public quiz lives under a hidden course, created on first import.
+const course =
+  quiz.courseSlug === PUBLIC_COURSE_SLUG
+    ? await prisma.course.upsert({
+        where: { slug: PUBLIC_COURSE_SLUG },
+        create: { slug: PUBLIC_COURSE_SLUG, title: "Public quiz", isPublished: false },
+        update: {},
+        select: { id: true },
+      })
+    : await prisma.course.findUnique({ where: { slug: quiz.courseSlug }, select: { id: true } })
 if (!course) {
   console.error(`No course with slug ${quiz.courseSlug}`)
   process.exit(1)

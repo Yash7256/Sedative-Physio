@@ -1,0 +1,119 @@
+{
+  "courseSlug": "public-quiz",
+  "title": "Physio basics",
+  "description": "Open to everyone.",
+  "timeLimitSeconds": 300,
+  "questions": [
+    {
+      "type": "SINGLE_CHOICE",
+      "text": "Which nerve is compressed in carpal tunnel syndrome?",
+      "explanation": "The median nerve passes through the carpal tunnel.",
+      "options": [
+        {
+          "text": "Radial nerve",
+          "isCorrect": false
+        },
+        {
+          "text": "Axillary nerve",
+          "isCorrect": false
+        },
+        {
+          "text": "Median nerve",
+          "isCorrect": true
+        },
+        {
+          "text": "Ulnar nerve",
+          "isCorrect": false
+        }
+      ]
+    },
+    {
+      "type": "MULTIPLE_CHOICE",
+      "text": "Which muscles form the rotator cuff?",
+      "explanation": "Supraspinatus, infraspinatus, teres minor and subscapularis.",
+      "options": [
+        {
+          "text": "Deltoid",
+          "isCorrect": false
+        },
+        {
+          "text": "Supraspinatus",
+          "isCorrect": true
+        },
+        {
+          "text": "Infraspinatus",
+          "isCorrect": true
+        },
+        {
+          "text": "Teres minor",
+          "isCorrect": true
+        },
+        {
+          "text": "Subscapularis",
+          "isCorrect": true
+        }
+      ]
+    },
+    {
+      "type": "TRUE_FALSE",
+      "text": "The anterior cruciate ligament resists forward movement of the tibia on the femur.",
+      "explanation": "This is the main job of the ACL.",
+      "options": [
+        {
+          "text": "True",
+          "isCorrect": true
+        },
+        {
+          "text": "False",
+          "isCorrect": false
+        }
+      ]
+    },
+    {
+      "type": "SINGLE_CHOICE",
+      "text": "Which nerve supplies the deltoid muscle?",
+      "explanation": "The axillary nerve supplies the deltoid and teres minor.",
+      "options": [
+        {
+          "text": "Suprascapular nerve",
+          "isCorrect": false
+        },
+        {
+          "text": "Axillary nerve",
+          "isCorrect": true
+        },
+        {
+          "text": "Musculocutaneous nerve",
+          "isCorrect": false
+        },
+        {
+          "text": "Radial nerve",
+          "isCorrect": false
+        }
+      ]
+    },
+    {
+      "type": "SINGLE_CHOICE",
+      "text": "Foot drop most commonly follows injury to which nerve?",
+      "explanation": "The common fibular nerve is exposed at the neck of the fibula.",
+      "options": [
+        {
+          "text": "Common fibular (peroneal) nerve",
+          "isCorrect": true
+        },
+        {
+          "text": "Tibial nerve",
+          "isCorrect": false
+        },
+        {
+          "text": "Femoral nerve",
+          "isCorrect": false
+        },
+        {
+          "text": "Obturator nerve",
+          "isCorrect": false
+        }
+      ]
+    }
+  ]
+}

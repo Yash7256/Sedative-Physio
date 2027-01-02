@@ -6,6 +6,7 @@ import { Account } from "@/pages/Account"
 import { Contact } from "@/pages/Contact"
 import { CourseQuizzes } from "@/pages/CourseQuizzes"
 import { Leaderboard } from "@/pages/Leaderboard"
+import { PublicQuiz } from "@/pages/PublicQuiz"
 import { Quiz } from "@/pages/Quiz"
 import { Cart } from "@/pages/Cart"
 import { Home } from "@/pages/Home"
@@ -41,6 +42,7 @@ function App() {
           }
         />
         <Route path="/course-quizzes/:courseId" element={<RequireAuth><CourseQuizzes /></RequireAuth>} />
+        <Route path="/public-quiz" element={<RequireAuth><PublicQuiz /></RequireAuth>} />
         <Route path="/quiz/:quizId" element={<RequireAuth><Quiz /></RequireAuth>} />
         <Route path="/leaderboard" element={<RequireAuth><Leaderboard /></RequireAuth>} />
       </Route>

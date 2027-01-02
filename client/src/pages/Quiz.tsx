@@ -85,6 +85,11 @@ export function Quiz() {
           <button type="button" className={`mt-6 ${button}`} disabled={busy} onClick={() => void start()}>
             Start or resume quiz
           </button>
+          <p className="mt-4 text-sm">
+            <Link to={`/leaderboard?quizId=${quizId}`} className="underline">
+              View leaderboard and set your display name
+            </Link>
+          </p>
         </>
       )}
 

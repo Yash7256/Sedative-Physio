@@ -5,6 +5,27 @@ import { gradeAnswers, type GradedAnswer, type SubmittedAnswer } from "./grading
 
 const GRACE_MS = 15_000
 
+/** Quizzes under this unpublished course are open to every signed-in user. */
+export const PUBLIC_COURSE_SLUG = "public-quiz"
+
+export async function isPublicCourse(courseId: string): Promise<boolean> {
+  const course = await prisma.course.findFirst({
+    where: { id: courseId, slug: PUBLIC_COURSE_SLUG },
+    select: { id: true },
+  })
+  return course !== null
+}
+
+export async function getPublicQuiz() {
+  const quiz = await prisma.quiz.findFirst({
+    where: { isPublished: true, course: { slug: PUBLIC_COURSE_SLUG } },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    select: { id: true },
+  })
+  if (!quiz) throw new NotFoundError("There is no public quiz yet.")
+  return { quizId: quiz.id }
+}
+
 /** Filter for an enrollment that currently gives access. */
 export function activeEnrollment(courseId: string) {
   return {
@@ -15,6 +36,7 @@ export function activeEnrollment(courseId: string) {
 }
 
 export async function assertCourseAccess(userId: string, courseId: string): Promise<void> {
+  if (await isPublicCourse(courseId)) return
   const enrollment = await prisma.courseEnrollment.findFirst({
     where: { userId, ...activeEnrollment(courseId), course: { isPublished: true } },
     select: { id: true },
@@ -122,6 +144,7 @@ export async function submitAttempt(userId: string, attemptId: string, answers: 
   const result = gradeAnswers(questions, answers)
   if (!result) throw new BadRequestError("Answers do not match this quiz.")
 
+  const isPublic = await isPublicCourse(attempt.quiz.courseId)
   const now = new Date()
   const late = now.getTime() > attempt.expiresAt.getTime() + GRACE_MS
   const score = late ? 0 : result.score
@@ -142,6 +165,8 @@ export async function submitAttempt(userId: string, attemptId: string, answers: 
       },
     })
     if (count !== 1 || attempt.attemptNumber !== 1 || !attempt.quiz.isRanked) return
+    // The public quiz has its own board and does not add to course or global boards.
+    if (isPublic) return
 
     for (const scopeKey of [`course:${attempt.quiz.courseId}`, weekScopeKey(now), "all"]) {
       await tx.leaderboardScore.upsert({
