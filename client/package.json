@@ -42,7 +42,7 @@
     "fast-check": "^4.11.0",
     "jsdom": "^30.0.1",
     "oxlint": "^1.79.0",
-    "sharp": "^0.35.4",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5",
     "typescript": "~6.0.2",
     "vite": "^8.3.8",
