@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { ArrowRight, Sparkles, X } from "lucide-react"
+import posthog from "posthog-js"
 import { Link } from "react-router-dom"
 import { SmartImage } from "../components/SmartImage"
 import { CourseAdditionalDetails } from "../components/cart/CourseAdditionalDetails"
@@ -79,7 +80,10 @@ export function Resources() {
               <button
                 key={key}
                 type="button"
-                onClick={() => setActiveFilter(key)}
+                onClick={() => {
+                  if (key !== activeFilter) posthog.capture("resource_filter_selected", { filter: key })
+                  setActiveFilter(key)
+                }}
                 aria-pressed={activeFilter === key}
                 className={`inline-flex items-center rounded-full border px-4 py-2 text-xs font-medium transition-colors ${
                   activeFilter === key
@@ -138,17 +142,21 @@ export function Resources() {
                     <div className="mt-3 flex flex-wrap gap-2">
                       <Link
                         to={`/cart?item=${encodeURIComponent(item.id)}&type=${item.type}`}
+                        onClick={() => posthog.capture("resource_purchase_clicked", { item_id: item.id, item_type: item.type, price_minor: item.priceMinor, currency: item.currency, source: "card" })}
                         className="inline-flex items-center gap-2 rounded-full border border-black/15 px-4 py-2 text-xs font-medium transition-colors hover:bg-[#111214] hover:text-white sm:text-sm"
                       >
-                        {item.type === "webinar" ? "Register" : "Purchase"}
+                        {item.type === "webinar" ? "Register" : "Buy now"}
                         <ArrowRight className="size-3.5" />
                       </Link>
                       <button
                         type="button"
-                        onClick={() => setSelectedItem(item)}
+                        onClick={() => {
+                          posthog.capture("resource_details_viewed", { item_id: item.id, item_type: item.type, price_minor: item.priceMinor, currency: item.currency })
+                          setSelectedItem(item)
+                        }}
                         className="inline-flex items-center gap-2 rounded-full border border-black/15 bg-white/60 px-4 py-2 text-xs font-medium transition-colors hover:bg-white sm:text-sm"
                       >
-                        Show details
+                        View details
                       </button>
                     </div>
                   </article>
@@ -232,10 +240,13 @@ export function Resources() {
 
                 <Link
                   to={`/cart?item=${encodeURIComponent(details.data.id)}&type=${details.data.type}`}
-                  onClick={() => detailsDialog.current?.close()}
+                  onClick={() => {
+                    posthog.capture("resource_purchase_clicked", { item_id: details.data.id, item_type: details.data.type, price_minor: details.data.priceMinor, currency: details.data.currency, source: "details_dialog" })
+                    detailsDialog.current?.close()
+                  }}
                   className="mt-7 inline-flex items-center gap-2 rounded-full bg-[#111214] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#34363a]"
                 >
-                  {details.data.type === "webinar" ? "Register" : "Purchase"}
+                  {details.data.type === "webinar" ? "Register" : "Buy now"}
                   <ArrowRight className="size-4" />
                 </Link>
                 </div>

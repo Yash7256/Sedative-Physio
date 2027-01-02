@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react"
-import { Bell, Moon, Sun } from "lucide-react"
-import { SignedIn } from "@clerk/clerk-react"
+import { Bell, Menu, Moon, Sun, X } from "lucide-react"
+import { SignedIn, SignedOut, SignUpButton } from "@clerk/clerk-react"
 import { Link } from "react-router-dom"
 import { UserNav } from "./UserNav"
 
 const navItems = [
+  { label: "Courses", to: "/resources" },
+  { label: "Resources", to: "/resources" },
   { label: "About", to: "/about" },
   { label: "Resources", to: "/resources" },
   { label: "Contact", to: "/contact" },
@@ -13,37 +15,13 @@ const themeKey = "sedative-physio-theme"
 
 export function Navbar() {
   const [isDark, setIsDark] = useState(false)
-  const [isVisible, setIsVisible] = useState(true)
+  const [menuOpen, setMenuOpen] = useState(false)
 
   useEffect(() => {
     const savedTheme = localStorage.getItem(themeKey)
     const shouldUseDark = savedTheme ? savedTheme === "dark" : false
     document.documentElement.classList.toggle("dark", shouldUseDark)
     setIsDark(shouldUseDark)
-  }, [])
-
-  useEffect(() => {
-    let lastScrollY = window.scrollY
-    let animationFrame: number | null = null
-
-    function updateVisibility() {
-      const currentScrollY = window.scrollY
-      const scrollDelta = currentScrollY - lastScrollY
-      if (currentScrollY < 32) setIsVisible(true)
-      else if (Math.abs(scrollDelta) > 8) setIsVisible(scrollDelta < 0)
-      lastScrollY = currentScrollY
-      animationFrame = null
-    }
-
-    function handleScroll() {
-      if (animationFrame === null) animationFrame = window.requestAnimationFrame(updateVisibility)
-    }
-
-    window.addEventListener("scroll", handleScroll, { passive: true })
-    return () => {
-      window.removeEventListener("scroll", handleScroll)
-      if (animationFrame !== null) window.cancelAnimationFrame(animationFrame)
-    }
   }, [])
 
   function toggleTheme() {
@@ -54,14 +32,20 @@ export function Navbar() {
   }
 
   return (
-    <header
-      className={`site-header fixed inset-x-0 top-0 z-30 px-2 pt-2 sm:px-8 sm:pt-6 lg:px-10 lg:pt-6 ${
-        isVisible ? "site-header--visible" : "site-header--hidden"
-      }`}
-    >
-      <nav className="site-nav mx-auto grid min-h-[52px] max-w-[1120px] grid-cols-[1fr_auto_1fr] items-center rounded-full border px-5 sm:min-h-[80px] sm:px-12 lg:min-h-[68px] lg:px-8">
-        {/* Left – nav links */}
-        <div className="col-start-1 hidden items-center gap-7 md:flex">
+    <header className="site-header relative z-30 border-b border-border bg-background">
+      <nav className="mx-auto flex h-16 w-full max-w-[1400px] items-center px-5 sm:h-20 min-[768px]:px-12">
+        {/* Left – wordmark */}
+        <Link
+          to="/"
+          className="site-nav-link font-display shrink-0 text-left text-[13px] font-bold tracking-[-.04em] sm:text-lg"
+        >
+          Sedative Physio
+        </Link>
+
+        <div className="flex-1" aria-hidden="true" />
+
+        {/* Centre – nav links */}
+        <div className="hidden items-center gap-7 md:flex">
           {navItems.map((item) => (
             <Link
               key={item.label}
@@ -73,17 +57,21 @@ export function Navbar() {
           ))}
         </div>
 
-        {/* Centre – wordmark */}
-        <Link
-          to="/"
-          className="site-nav-link font-display col-start-1 justify-self-start text-left text-[13px] font-bold tracking-[-.04em] sm:text-lg md:col-start-2 md:justify-self-center md:text-center"
-        >
-          Sedative Physio
-        </Link>
+        <div className="flex-1" aria-hidden="true" />
 
         {/* Right – actions */}
-        <div className="col-start-3 flex items-center justify-self-end gap-4 sm:gap-6">
+        <div className="flex items-center gap-3 sm:gap-4">
           <UserNav />
+          <SignedOut>
+            <SignUpButton mode="modal">
+              <button
+                type="button"
+                className="inline-flex h-9 items-center rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A84FF] focus-visible:ring-offset-2"
+              >
+                Sign up
+              </button>
+            </SignUpButton>
+          </SignedOut>
 
           <SignedIn>
             <button type="button" aria-label="Notifications" title="Notifications" className="site-nav-link">
@@ -96,12 +84,40 @@ export function Navbar() {
             onClick={toggleTheme}
             aria-label={`Switch to ${isDark ? "light" : "dark"} mode`}
             title={`Switch to ${isDark ? "light" : "dark"} mode`}
-            className="theme-toggle hidden size-9 place-items-center rounded-full transition-colors md:grid"
+            className="theme-toggle hidden size-9 place-items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A84FF] md:grid"
           >
             {isDark ? <Sun className="size-[18px]" /> : <Moon className="size-[18px]" />}
           </button>
+
+          <button
+            type="button"
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+            onClick={() => setMenuOpen((open) => !open)}
+            className="site-nav-link grid size-9 place-items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A84FF] md:hidden"
+          >
+            {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+          </button>
         </div>
       </nav>
+
+      {menuOpen && (
+        <div id="mobile-menu" className="border-t border-border bg-background md:hidden">
+          <nav aria-label="Mobile" className="mx-auto flex max-w-[1400px] flex-col gap-1 px-5 py-4">
+            {navItems.map((item) => (
+              <Link
+                key={item.label}
+                to={item.to}
+                onClick={() => setMenuOpen(false)}
+                className="site-nav-link rounded-lg px-3 py-2.5 text-base font-medium transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A84FF]"
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+        </div>
+      )}
     </header>
   )
 }

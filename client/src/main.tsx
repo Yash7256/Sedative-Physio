@@ -5,6 +5,7 @@ import { BrowserRouter } from 'react-router-dom'
 import { ClerkProvider } from '@clerk/clerk-react'
 import { AuthProvider } from './lib/auth.tsx'
 import { createQueryClient } from './lib/queryClient.ts'
+import './lib/posthog.ts'
 import './index.css'
 import App from './App.tsx'
 

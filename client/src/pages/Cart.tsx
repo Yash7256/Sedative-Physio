@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
 import { ArrowLeft, ArrowRight } from "lucide-react"
+import posthog from "posthog-js"
 import { Link, useNavigate, useSearchParams } from "react-router-dom"
 
 import { apiJson } from "@/lib/api"
@@ -43,12 +44,16 @@ export function Cart() {
     if (!item || checkoutBusy) return
     setCheckoutBusy(true)
     setCheckoutError(null)
+    const eventProperties = { item_id: item.id, item_type: item.type, price_minor: item.priceMinor, currency: item.currency }
+    posthog.capture("checkout_started", eventProperties)
+    let failureStage = "order_creation"
     try {
       const order = await apiJson<CheckoutOrder>("/api/payments/orders", {
         method: "POST",
         body: JSON.stringify({ itemType: item.type, itemId: item.id }),
       })
       if (order.free) {
+        posthog.capture("free_enrollment_completed", eventProperties)
         navigate(`/account?purchase=success&type=${item.type}`, { replace: true })
         return
       }
@@ -56,6 +61,9 @@ export function Cart() {
         throw new Error("Could not prepare checkout. Please try again.")
       }
 
+      posthog.logger.info("checkout order created", { item_id: item.id, item_type: item.type })
+
+      failureStage = "checkout_open"
       await loadRazorpayCheckout()
       if (!window.Razorpay) throw new Error("Could not open Razorpay Checkout. Please try again.")
       const checkout = new window.Razorpay({
@@ -67,7 +75,12 @@ export function Cart() {
         order_id: order.razorpayOrderId,
         prefill: { name: profile?.fullName ?? undefined, email: profile?.email ?? undefined },
         theme: { color: "#111214" },
-        modal: { ondismiss: () => setCheckoutBusy(false) },
+        modal: {
+          ondismiss: () => {
+            posthog.capture("checkout_dismissed", eventProperties)
+            setCheckoutBusy(false)
+          },
+        },
         handler: async (response) => {
           try {
             const verified = await apiJson<{ paid: boolean }>("/api/payments/verify", {
@@ -79,9 +92,14 @@ export function Cart() {
                 signature: response.razorpay_signature,
               }),
             })
+            posthog.capture(verified.paid ? "purchase_completed" : "payment_confirmation_pending", eventProperties)
+            if (verified.paid) posthog.logger.info("checkout payment verified", { item_id: item.id, item_type: item.type })
+            else posthog.logger.warn("checkout payment confirmation pending", { item_id: item.id, item_type: item.type })
             if (verified.paid) navigate(`/account?purchase=success&type=${item.type}`, { replace: true })
             else setCheckoutError("Your payment is being confirmed. Course access will appear in your account once confirmed.")
           } catch (err) {
+            posthog.capture("checkout_failed", { ...eventProperties, failure_stage: "payment_verification" })
+            posthog.logger.error("checkout failed", { item_id: item.id, item_type: item.type, failure_stage: "payment_verification" })
             setCheckoutError(err instanceof Error ? err.message : "Payment verification failed. Please contact support before retrying.")
           } finally {
             setCheckoutBusy(false)
@@ -90,6 +108,8 @@ export function Cart() {
       })
       checkout.open()
     } catch (err) {
+      posthog.capture("checkout_failed", { ...eventProperties, failure_stage: failureStage })
+      posthog.logger.error("checkout failed", { item_id: item.id, item_type: item.type, failure_stage: failureStage })
       setCheckoutBusy(false)
       setCheckoutError(err instanceof Error ? err.message : "Could not start checkout. Please try again.")
     }
@@ -134,7 +154,13 @@ export function Cart() {
               <h2 className="text-base font-semibold text-[#171717]">Selected item</h2>
               <button type="button" onClick={() => navigate("/resources")} className="text-xs font-medium text-[#686a6b] underline underline-offset-2 hover:text-black">Edit selection</button>
             </div>
-            <CartItemCard item={item} onRemove={() => navigate("/resources")} />
+            <CartItemCard
+              item={item}
+              onRemove={() => {
+                posthog.capture("cart_item_removed", { item_id: item.id, item_type: item.type })
+                navigate("/resources")
+              }}
+            />
 
             {itemDetails.isLoading ? (
               <p className="mt-6 border-t border-black/10 pt-5 text-sm text-[#77797b]">Loading complete details…</p>

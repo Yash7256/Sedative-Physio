@@ -17,6 +17,7 @@ import {
   ShieldCheck,
   X,
 } from "lucide-react"
+import posthog from "posthog-js"
 
 import { apiJson } from "@/lib/api"
 import { useAuthProfile, useLogout } from "@/lib/auth"
@@ -73,6 +74,7 @@ export function Account() {
     try {
       await updateProfile({ fullName: fullName.trim(), collegeName: collegeName.trim() })
       setIsEditingProfile(false)
+      posthog.capture("profile_updated")
     } catch (err) {
       setSaveError(err instanceof Error ? err.message : "Could not save your profile.")
     } finally {

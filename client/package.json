@@ -22,6 +22,7 @@
     "lucide-react": "^1.80.0",
     "online-3d-viewer": "^0.18.0",
     "pdfjs-dist": "^6.3.289",
+    "posthog-js": "^1.469.0",
     "radix-ui": "^1.8.1",
     "react": "^19.2.8",
     "react-dom": "^19.3.1",
