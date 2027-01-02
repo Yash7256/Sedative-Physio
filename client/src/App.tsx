@@ -4,6 +4,9 @@ import { RequireAuth } from "@/components/RequireAuth"
 import { About } from "@/pages/About"
 import { Account } from "@/pages/Account"
 import { Contact } from "@/pages/Contact"
+import { CourseQuizzes } from "@/pages/CourseQuizzes"
+import { Leaderboard } from "@/pages/Leaderboard"
+import { Quiz } from "@/pages/Quiz"
 import { Cart } from "@/pages/Cart"
 import { Home } from "@/pages/Home"
 import { Resources } from "@/pages/Resources"
@@ -37,6 +40,9 @@ function App() {
             </RequireAuth>
           }
         />
+        <Route path="/course-quizzes/:courseId" element={<RequireAuth><CourseQuizzes /></RequireAuth>} />
+        <Route path="/quiz/:quizId" element={<RequireAuth><Quiz /></RequireAuth>} />
+        <Route path="/leaderboard" element={<RequireAuth><Leaderboard /></RequireAuth>} />
       </Route>
     </Routes>
   )

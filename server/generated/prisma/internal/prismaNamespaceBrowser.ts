@@ -54,7 +54,27 @@ export const ModelName = {
   User: 'User',
   AuthAuditLog: 'AuthAuditLog',
   ClerkWebhookEvent: 'ClerkWebhookEvent',
-  Tutor: 'Tutor'
+  Note: 'Note',
+  Model3D: 'Model3D',
+  Tutor: 'Tutor',
+  Course: 'Course',
+  Webinar: 'Webinar',
+  CourseSection: 'CourseSection',
+  Lesson: 'Lesson',
+  Order: 'Order',
+  OrderItem: 'OrderItem',
+  Payment: 'Payment',
+  Refund: 'Refund',
+  PaymentWebhookEvent: 'PaymentWebhookEvent',
+  CourseEnrollment: 'CourseEnrollment',
+  WebinarRegistration: 'WebinarRegistration',
+  Enrollment: 'Enrollment',
+  Quiz: 'Quiz',
+  QuizQuestion: 'QuizQuestion',
+  QuizOption: 'QuizOption',
+  QuizAttempt: 'QuizAttempt',
+  LeaderboardScore: 'LeaderboardScore',
+  LeaderboardProfile: 'LeaderboardProfile'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -115,6 +135,41 @@ export const ClerkWebhookEventScalarFieldEnum = {
 export type ClerkWebhookEventScalarFieldEnum = (typeof ClerkWebhookEventScalarFieldEnum)[keyof typeof ClerkWebhookEventScalarFieldEnum]
 
 
+export const NoteScalarFieldEnum = {
+  id: 'id',
+  title: 'title',
+  description: 'description',
+  tag: 'tag',
+  category: 'category',
+  image: 'image',
+  imageDark: 'imageDark',
+  imagePublicId: 'imagePublicId',
+  fileKey: 'fileKey',
+  fileName: 'fileName',
+  fileSize: 'fileSize',
+  status: 'status',
+  uploadedAt: 'uploadedAt',
+  isPublished: 'isPublished',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type NoteScalarFieldEnum = (typeof NoteScalarFieldEnum)[keyof typeof NoteScalarFieldEnum]
+
+
+export const Model3DScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  fileKey: 'fileKey',
+  fileName: 'fileName',
+  fileSize: 'fileSize',
+  jsDelivrUrl: 'jsDelivrUrl',
+  createdAt: 'createdAt'
+} as const
+
+export type Model3DScalarFieldEnum = (typeof Model3DScalarFieldEnum)[keyof typeof Model3DScalarFieldEnum]
+
+
 export const TutorScalarFieldEnum = {
   id: 'id',
   name: 'name',
@@ -126,6 +181,289 @@ export const TutorScalarFieldEnum = {
 } as const
 
 export type TutorScalarFieldEnum = (typeof TutorScalarFieldEnum)[keyof typeof TutorScalarFieldEnum]
+
+
+export const CourseScalarFieldEnum = {
+  id: 'id',
+  title: 'title',
+  slug: 'slug',
+  shortDescription: 'shortDescription',
+  thumbnail: 'thumbnail',
+  level: 'level',
+  language: 'language',
+  estimatedHours: 'estimatedHours',
+  highlights: 'highlights',
+  price: 'price',
+  isFree: 'isFree',
+  isPublished: 'isPublished',
+  tutorId: 'tutorId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CourseScalarFieldEnum = (typeof CourseScalarFieldEnum)[keyof typeof CourseScalarFieldEnum]
+
+
+export const WebinarScalarFieldEnum = {
+  id: 'id',
+  title: 'title',
+  slug: 'slug',
+  description: 'description',
+  thumbnail: 'thumbnail',
+  status: 'status',
+  startsAt: 'startsAt',
+  durationMinutes: 'durationMinutes',
+  timezone: 'timezone',
+  capacity: 'capacity',
+  priceMinor: 'priceMinor',
+  currency: 'currency',
+  language: 'language',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WebinarScalarFieldEnum = (typeof WebinarScalarFieldEnum)[keyof typeof WebinarScalarFieldEnum]
+
+
+export const CourseSectionScalarFieldEnum = {
+  id: 'id',
+  courseId: 'courseId',
+  title: 'title',
+  description: 'description',
+  order: 'order',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CourseSectionScalarFieldEnum = (typeof CourseSectionScalarFieldEnum)[keyof typeof CourseSectionScalarFieldEnum]
+
+
+export const LessonScalarFieldEnum = {
+  id: 'id',
+  sectionId: 'sectionId',
+  title: 'title',
+  slug: 'slug',
+  type: 'type',
+  content: 'content',
+  videoUrl: 'videoUrl',
+  duration: 'duration',
+  isPreview: 'isPreview',
+  isPublished: 'isPublished',
+  order: 'order',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LessonScalarFieldEnum = (typeof LessonScalarFieldEnum)[keyof typeof LessonScalarFieldEnum]
+
+
+export const OrderScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  userEmail: 'userEmail',
+  userName: 'userName',
+  amount: 'amount',
+  currency: 'currency',
+  status: 'status',
+  razorpayOrderId: 'razorpayOrderId',
+  razorpayPaymentId: 'razorpayPaymentId',
+  razorpaySignature: 'razorpaySignature',
+  courseIds: 'courseIds',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type OrderScalarFieldEnum = (typeof OrderScalarFieldEnum)[keyof typeof OrderScalarFieldEnum]
+
+
+export const OrderItemScalarFieldEnum = {
+  id: 'id',
+  orderId: 'orderId',
+  itemType: 'itemType',
+  courseId: 'courseId',
+  batchId: 'batchId',
+  webinarId: 'webinarId',
+  productTitleSnapshot: 'productTitleSnapshot',
+  unitPriceMinor: 'unitPriceMinor',
+  currency: 'currency',
+  quantity: 'quantity',
+  lineTotalMinor: 'lineTotalMinor',
+  snapshotIsInferred: 'snapshotIsInferred',
+  createdAt: 'createdAt'
+} as const
+
+export type OrderItemScalarFieldEnum = (typeof OrderItemScalarFieldEnum)[keyof typeof OrderItemScalarFieldEnum]
+
+
+export const PaymentScalarFieldEnum = {
+  id: 'id',
+  orderId: 'orderId',
+  provider: 'provider',
+  providerPaymentId: 'providerPaymentId',
+  providerOrderId: 'providerOrderId',
+  amountMinor: 'amountMinor',
+  currency: 'currency',
+  status: 'status',
+  paidAt: 'paidAt',
+  failureCode: 'failureCode',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PaymentScalarFieldEnum = (typeof PaymentScalarFieldEnum)[keyof typeof PaymentScalarFieldEnum]
+
+
+export const RefundScalarFieldEnum = {
+  id: 'id',
+  paymentId: 'paymentId',
+  amountMinor: 'amountMinor',
+  currency: 'currency',
+  status: 'status',
+  providerRefundId: 'providerRefundId',
+  reason: 'reason',
+  processedAt: 'processedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type RefundScalarFieldEnum = (typeof RefundScalarFieldEnum)[keyof typeof RefundScalarFieldEnum]
+
+
+export const PaymentWebhookEventScalarFieldEnum = {
+  id: 'id',
+  provider: 'provider',
+  providerEventId: 'providerEventId',
+  eventType: 'eventType',
+  status: 'status',
+  errorName: 'errorName',
+  receivedAt: 'receivedAt',
+  processedAt: 'processedAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PaymentWebhookEventScalarFieldEnum = (typeof PaymentWebhookEventScalarFieldEnum)[keyof typeof PaymentWebhookEventScalarFieldEnum]
+
+
+export const CourseEnrollmentScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  courseId: 'courseId',
+  sourceOrderItemId: 'sourceOrderItemId',
+  status: 'status',
+  startsAt: 'startsAt',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CourseEnrollmentScalarFieldEnum = (typeof CourseEnrollmentScalarFieldEnum)[keyof typeof CourseEnrollmentScalarFieldEnum]
+
+
+export const WebinarRegistrationScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  webinarId: 'webinarId',
+  status: 'status',
+  sourceOrderItemId: 'sourceOrderItemId',
+  registeredAt: 'registeredAt',
+  cancelledAt: 'cancelledAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WebinarRegistrationScalarFieldEnum = (typeof WebinarRegistrationScalarFieldEnum)[keyof typeof WebinarRegistrationScalarFieldEnum]
+
+
+export const EnrollmentScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  courseId: 'courseId',
+  createdAt: 'createdAt'
+} as const
+
+export type EnrollmentScalarFieldEnum = (typeof EnrollmentScalarFieldEnum)[keyof typeof EnrollmentScalarFieldEnum]
+
+
+export const QuizScalarFieldEnum = {
+  id: 'id',
+  courseId: 'courseId',
+  lessonId: 'lessonId',
+  title: 'title',
+  description: 'description',
+  passingScore: 'passingScore',
+  timeLimitSeconds: 'timeLimitSeconds',
+  maxAttempts: 'maxAttempts',
+  isRanked: 'isRanked',
+  isPublished: 'isPublished',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type QuizScalarFieldEnum = (typeof QuizScalarFieldEnum)[keyof typeof QuizScalarFieldEnum]
+
+
+export const QuizQuestionScalarFieldEnum = {
+  id: 'id',
+  quizId: 'quizId',
+  type: 'type',
+  text: 'text',
+  explanation: 'explanation',
+  points: 'points',
+  order: 'order'
+} as const
+
+export type QuizQuestionScalarFieldEnum = (typeof QuizQuestionScalarFieldEnum)[keyof typeof QuizQuestionScalarFieldEnum]
+
+
+export const QuizOptionScalarFieldEnum = {
+  id: 'id',
+  questionId: 'questionId',
+  text: 'text',
+  isCorrect: 'isCorrect',
+  order: 'order'
+} as const
+
+export type QuizOptionScalarFieldEnum = (typeof QuizOptionScalarFieldEnum)[keyof typeof QuizOptionScalarFieldEnum]
+
+
+export const QuizAttemptScalarFieldEnum = {
+  id: 'id',
+  quizId: 'quizId',
+  userId: 'userId',
+  attemptNumber: 'attemptNumber',
+  status: 'status',
+  answers: 'answers',
+  score: 'score',
+  maxScore: 'maxScore',
+  timeSeconds: 'timeSeconds',
+  startedAt: 'startedAt',
+  expiresAt: 'expiresAt',
+  submittedAt: 'submittedAt'
+} as const
+
+export type QuizAttemptScalarFieldEnum = (typeof QuizAttemptScalarFieldEnum)[keyof typeof QuizAttemptScalarFieldEnum]
+
+
+export const LeaderboardScoreScalarFieldEnum = {
+  id: 'id',
+  scopeKey: 'scopeKey',
+  userId: 'userId',
+  points: 'points',
+  timeSeconds: 'timeSeconds',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LeaderboardScoreScalarFieldEnum = (typeof LeaderboardScoreScalarFieldEnum)[keyof typeof LeaderboardScoreScalarFieldEnum]
+
+
+export const LeaderboardProfileScalarFieldEnum = {
+  userId: 'userId',
+  displayName: 'displayName',
+  isVisible: 'isVisible',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LeaderboardProfileScalarFieldEnum = (typeof LeaderboardProfileScalarFieldEnum)[keyof typeof LeaderboardProfileScalarFieldEnum]
 
 
 export const SortOrder = {

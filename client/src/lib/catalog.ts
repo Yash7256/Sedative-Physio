@@ -38,7 +38,7 @@ type CourseResponse = {
     title: string
     shortDescription: string | null
     thumbnail: string | null
-    price: number
+    priceMinor: number
     isFree: boolean
     estimatedHours: number | null
     language: string
@@ -77,7 +77,7 @@ export async function fetchCatalog(): Promise<CatalogItem[]> {
       description: course.shortDescription,
       thumbnail: course.thumbnail,
       type: "course",
-      priceMinor: course.isFree ? 0 : course.price,
+      priceMinor: course.isFree ? 0 : course.priceMinor,
       currency: "INR",
       language: course.language,
       estimatedHours: course.estimatedHours,
@@ -96,6 +96,7 @@ export async function fetchCatalogItemDetails(type: CatalogItem["type"], id: str
 }
 
 export function formatCatalogPrice(priceMinor: number, currency = "INR"): string {
-  if (priceMinor <= 0) return "Free"
+  if (!Number.isSafeInteger(priceMinor) || priceMinor < 0) return "Price unavailable"
+  if (priceMinor === 0) return "Free"
   return new Intl.NumberFormat("en-IN", { style: "currency", currency, maximumFractionDigits: 0 }).format(priceMinor / 100)
 }

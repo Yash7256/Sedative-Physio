@@ -57,7 +57,107 @@ export type AuthAuditLog = Prisma.AuthAuditLogModel
  */
 export type ClerkWebhookEvent = Prisma.ClerkWebhookEventModel
 /**
+ * Model Note
+ * 
+ */
+export type Note = Prisma.NoteModel
+/**
+ * Model Model3D
+ * 
+ */
+export type Model3D = Prisma.Model3DModel
+/**
  * Model Tutor
  * 
  */
 export type Tutor = Prisma.TutorModel
+/**
+ * Model Course
+ * 
+ */
+export type Course = Prisma.CourseModel
+/**
+ * Model Webinar
+ * 
+ */
+export type Webinar = Prisma.WebinarModel
+/**
+ * Model CourseSection
+ * 
+ */
+export type CourseSection = Prisma.CourseSectionModel
+/**
+ * Model Lesson
+ * 
+ */
+export type Lesson = Prisma.LessonModel
+/**
+ * Model Order
+ * 
+ */
+export type Order = Prisma.OrderModel
+/**
+ * Model OrderItem
+ * 
+ */
+export type OrderItem = Prisma.OrderItemModel
+/**
+ * Model Payment
+ * 
+ */
+export type Payment = Prisma.PaymentModel
+/**
+ * Model Refund
+ * 
+ */
+export type Refund = Prisma.RefundModel
+/**
+ * Model PaymentWebhookEvent
+ * 
+ */
+export type PaymentWebhookEvent = Prisma.PaymentWebhookEventModel
+/**
+ * Model CourseEnrollment
+ * 
+ */
+export type CourseEnrollment = Prisma.CourseEnrollmentModel
+/**
+ * Model WebinarRegistration
+ * 
+ */
+export type WebinarRegistration = Prisma.WebinarRegistrationModel
+/**
+ * Model Enrollment
+ * 
+ */
+export type Enrollment = Prisma.EnrollmentModel
+/**
+ * Model Quiz
+ * 
+ */
+export type Quiz = Prisma.QuizModel
+/**
+ * Model QuizQuestion
+ * 
+ */
+export type QuizQuestion = Prisma.QuizQuestionModel
+/**
+ * Model QuizOption
+ * 
+ */
+export type QuizOption = Prisma.QuizOptionModel
+/**
+ * Model QuizAttempt
+ * 
+ */
+export type QuizAttempt = Prisma.QuizAttemptModel
+/**
+ * Model LeaderboardScore
+ * 
+ */
+export type LeaderboardScore = Prisma.LeaderboardScoreModel
+/**
+ * Model LeaderboardProfile
+ * 
+ */
+export type LeaderboardProfile = Prisma.LeaderboardProfileModel

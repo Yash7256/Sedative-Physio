@@ -8,6 +8,7 @@ const navItems = [
   { label: "Courses", to: "/resources" },
   { label: "Resources", to: "/resources" },
   { label: "About", to: "/about" },
+  { label: "Resources", to: "/resources" },
   { label: "Contact", to: "/contact" },
 ]
 const themeKey = "sedative-physio-theme"

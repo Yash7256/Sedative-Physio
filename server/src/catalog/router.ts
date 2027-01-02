@@ -1,6 +1,7 @@
 import { Router } from "express"
 
 import { handleError } from "../lib/errors.js"
+import { rupeesToPaise } from "../lib/money.js"
 import { prisma } from "../lib/prisma.js"
 
 type CourseRow = {
@@ -9,7 +10,7 @@ type CourseRow = {
   title: string
   shortDescription: string | null
   thumbnail: string | null
-  price: number
+  price: number // Whole INR rupees in the database.
   isFree: boolean
   estimatedHours: number | null
   language: string
@@ -24,7 +25,7 @@ type WebinarRow = {
   startsAt: Date
   durationMinutes: number
   timezone: string
-  priceMinor: number
+  priceMinor: number // Legacy DB column name; the stored value is whole INR rupees.
   currency: string
   language: string
 }
@@ -57,11 +58,17 @@ catalogRouter.get("/courses", async (_req, res) => {
       WHERE "isPublished" = true
       ORDER BY "createdAt" DESC, id DESC
     `
-    // DB stores whole rupees; the API returns paise (`priceMinor` convention).
     res.json({
       items: items.map((item) => ({
-        ...item,
-        price: item.isFree ? 0 : item.price * 100,
+        id: item.id,
+        slug: item.slug,
+        title: item.title,
+        shortDescription: item.shortDescription,
+        thumbnail: item.thumbnail,
+        priceMinor: item.isFree ? 0 : rupeesToPaise(item.price),
+        isFree: item.isFree,
+        estimatedHours: item.estimatedHours,
+        language: item.language,
         type: "course" as const,
       })),
     })
@@ -142,7 +149,7 @@ catalogRouter.get("/courses/:id", async (req, res) => {
       item: {
         ...course,
         type: "course" as const,
-        priceMinor: course.isFree ? 0 : course.price * 100,
+        priceMinor: course.isFree ? 0 : rupeesToPaise(course.price),
         currency: "INR",
         description: course.shortDescription,
         sections: [...sections.values()],
@@ -161,9 +168,7 @@ catalogRouter.get("/webinars", async (_req, res) => {
       WHERE status = 'SCHEDULED' AND "startsAt" >= CURRENT_TIMESTAMP
       ORDER BY "startsAt" ASC, id ASC
     `
-    res.json({
-      items: items.map((item) => ({ ...item, priceMinor: item.priceMinor * 100, type: "webinar" as const })),
-    })
+    res.json({ items: items.map((item) => ({ ...item, priceMinor: rupeesToPaise(item.priceMinor), type: "webinar" as const })) })
   } catch (err) {
     handleError(err, res, _req)
   }
@@ -187,7 +192,7 @@ catalogRouter.get("/webinars/:id", async (req, res) => {
       res.status(404).json({ error: "Webinar not found." })
       return
     }
-    res.json({ item: { ...webinar, priceMinor: webinar.priceMinor * 100, type: "webinar" as const } })
+    res.json({ item: { ...webinar, priceMinor: rupeesToPaise(webinar.priceMinor), type: "webinar" as const } })
   } catch (err) {
     handleError(err, res, req)
   }
