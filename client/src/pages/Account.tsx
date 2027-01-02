@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react"
 import { SignInButton, useAuth } from "@clerk/clerk-react"
 import { AlertCircle, LoaderCircle, LogOut, Save, UserRound } from "lucide-react"
+import posthog from "posthog-js"
 
 import { useAuthProfile, useLogout } from "@/lib/auth"
 
@@ -24,6 +25,7 @@ export function Account() {
     setSaving(true)
     try {
       await updateProfile({ fullName: fullName.trim(), collegeName: collegeName.trim() })
+      posthog.capture("profile_updated")
     } catch (err) {
       setSaveError(err instanceof Error ? err.message : "Could not save your profile.")
     } finally {

@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react"
 import { useAuth, useClerk } from "@clerk/clerk-react"
 import { QueryClientContext } from "@tanstack/react-query"
+import posthog from "posthog-js"
 import { useNavigate } from "react-router-dom"
 
 import { ApiError, apiJson, isRetryableApiError } from "./api"
@@ -226,6 +227,35 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   // Defence in depth alongside the effect cleanup: never expose a profile
   // whose owner is not the currently signed-in Clerk user.
   const visibleProfile = profile && clerkUserId && profile.clerkUserId === clerkUserId ? profile : null
+
+  // Keeps PostHog on the same person as Clerk. Driven by auth state rather than
+  // the logout button, so sign-outs from Clerk's own UI, another tab or an
+  // expired session are covered too.
+  useEffect(() => {
+    if (!isLoaded) return
+
+    const isIdentified = posthog.get_property("$user_state") === "identified"
+
+    if (!clerkUserId) {
+      // Never reset an anonymous visitor: that would discard their history.
+      if (isIdentified) posthog.reset()
+      return
+    }
+
+    if (isIdentified && posthog.get_distinct_id() !== clerkUserId) posthog.reset()
+
+    // Runs again once the profile arrives, to attach the person properties.
+    posthog.identify(
+      clerkUserId,
+      visibleProfile
+        ? {
+            email: visibleProfile.email ?? undefined,
+            name: visibleProfile.fullName ?? undefined,
+            app_user_id: visibleProfile.userId,
+          }
+        : undefined,
+    )
+  }, [isLoaded, clerkUserId, visibleProfile])
 
   const value = useMemo<AuthContextValue>(
     () => ({

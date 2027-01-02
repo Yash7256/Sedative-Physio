@@ -1,46 +1,134 @@
-import { ArrowRight, Quote } from "lucide-react"
+import { ArrowRight, Award, Box, GraduationCap, NotebookPen, Quote } from "lucide-react"
+import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 import { SmartImage } from "../components/SmartImage"
-import { CourseHighlightCarousel } from "../components/home/CourseHighlightCarousel"
+import { AllCourses } from "../components/home/AllCourses"
 import { TestimonialCarousel, useHeroReveal } from "../components/home/animations"
 import Faq from "../components/home/FaqSection"
 import Stats from "../components/home/StatsSection"
 import { colleges, feedbacks } from "../lib/feedback"
 
+const heroSlides = ["/hero1.jpeg", "/hero2.jpeg", "/hero1.jpeg"]
+
+const featureStrip = [
+  { icon: GraduationCap, label: "Courses" },
+  { icon: NotebookPen, label: "Free notes" },
+  { icon: Box, label: "3D anatomy" },
+  { icon: Award, label: "Certificates" },
+]
+
 export function Home() {
   const heroRef = useHeroReveal()
+  const [heroIndex, setHeroIndex] = useState(0)
+  const [heroAnimated, setHeroAnimated] = useState(true)
+
+  // Auto-advance right-to-left; the duplicated first slide makes the loop seamless.
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    const timer = setInterval(() => setHeroIndex((i) => i + 1), 4000)
+    return () => clearInterval(timer)
+  }, [])
+
+  const handleHeroSlideEnd = () => {
+    if (heroIndex !== heroSlides.length - 1) return
+    setHeroAnimated(false)
+    setHeroIndex(0)
+    requestAnimationFrame(() => requestAnimationFrame(() => setHeroAnimated(true)))
+  }
 
   return (
     <div className="home-page overflow-hidden bg-[#f6f6f4] text-[#0b0b0c]">
 
       {/* Hero */}
-      <section
-        ref={heroRef}
-        data-scroll-fade
-        className="hero-fade relative overflow-hidden px-5 pb-10 pt-10 sm:px-10 sm:pb-16 lg:px-[52px] lg:pt-8"
-      >
-        <div className="mx-auto max-w-[1120px]">
-          <p data-hero-fade className="flex items-center gap-1.5 text-[10px] font-medium text-[#686a6b] sm:text-sm sm:gap-2 md:text-base">
-            <img src="/icons/verify.svg" alt="" className="size-[13px] sm:size-5" /> Trusted by 600+ Physiotherapy students
-          </p>
-          <h1
-            data-hero-title
-            aria-label="Everything You Need to Learn Physiotherapy, Better."
-            className="mt-5 max-w-[860px] text-[clamp(2rem,6vw,3.8rem)] font-bold leading-[1.01] tracking-[-.04em] sm:mt-8 lg:text-[clamp(2rem,5.5vw,3.6rem)]"
-          >
-            Everything You Need to Learn Physiotherapy, Better.
-          </h1>
-          <p data-hero-fade className="mt-4 max-w-[320px] text-[10px] leading-[1.45] text-[#686a6b] sm:mt-6 sm:max-w-[555px] sm:text-base md:text-[18px]">
-            Access expert-led courses, free study notes, 3D anatomy, videos, podcasts, practice tools and
-            certifications, all in one place.
-          </p>
-          <Link
-            data-hero-fade
-            to="/about"
-            className="group mt-6 inline-flex h-[38px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#0b0b0c] px-5 text-[10px] font-medium text-[#ececec] transition-transform hover:-translate-y-1 sm:mt-8 sm:h-[60px] sm:gap-4 sm:px-8 sm:text-base md:h-[68px] md:px-10 md:text-lg lg:h-[60px] lg:px-8 lg:text-base"
-          >
-            Start Learning <ArrowRight className="size-[10px] transition-transform group-hover:translate-x-1 sm:size-5" />
-          </Link>
+      <section ref={heroRef} className="hero relative overflow-hidden bg-background pb-8 pt-4 text-foreground lg:pt-6">
+        <div className="hero-container mx-auto grid w-full max-w-[1400px] items-center gap-16 px-5 py-0 min-[768px]:px-12 min-[1280px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] min-[1280px]:gap-20 min-[1280px]:max-[1439px]:gap-16">
+          <div className="hero-left">
+            <p className="flex items-center gap-2 text-base text-muted-foreground">
+              <img src="/icons/verify.svg" alt="" className="size-5" /> Trusted by 600+ Physiotherapy students
+            </p>
+            <h1 className="mt-6 text-[40px] font-bold leading-[1.1] tracking-[-.02em] min-[640px]:text-[56px] min-[1280px]:max-[1439px]:text-[44px]">
+              Simplifying <span className="text-[#0A84FF]">Physiotherapy</span>
+              <br className="hidden min-[640px]:block" />
+              Education.
+            </h1>
+            <p className="mt-6 max-w-[640px] text-[15px] leading-relaxed text-muted-foreground [text-wrap:balance]">
+              Learn physiotherapy with expert-led courses, free study notes, 3D anatomy and certifications.
+            </p>
+            <div className="mt-8 flex flex-col gap-3 min-[640px]:flex-row">
+              <Link
+                to="/about"
+                className="group inline-flex h-14 items-center justify-center gap-2 rounded-full bg-primary px-8 text-base font-semibold text-primary-foreground transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A84FF] focus-visible:ring-offset-2"
+              >
+                Start learning <ArrowRight className="size-5 transition-transform group-hover:translate-x-1" />
+              </Link>
+              <Link
+                to="/resources"
+                className="inline-flex h-14 items-center justify-center rounded-full border border-border bg-transparent px-8 text-base font-semibold text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A84FF] focus-visible:ring-offset-2"
+              >
+                Free notes
+              </Link>
+            </div>
+          </div>
+
+          <div className="hero-visual w-full">
+            <div
+              role="region"
+              aria-roledescription="carousel"
+              aria-label="Hero images"
+              className="w-full overflow-hidden rounded-[32px]"
+            >
+              <div
+                className="flex w-full"
+                style={{
+                  transform: `translateX(-${heroIndex * 100}%)`,
+                  transition: heroAnimated ? "transform 700ms ease-in-out" : "none",
+                }}
+                onTransitionEnd={handleHeroSlideEnd}
+              >
+                {heroSlides.map((src, i) => (
+                  <img
+                    key={i}
+                    src={src}
+                    alt={i === heroSlides.length - 1 ? "" : `Sedative Physio learning image ${i + 1}`}
+                    loading={i === 0 ? "eager" : "lazy"}
+                    aria-hidden={i === heroSlides.length - 1}
+                    className="block h-auto w-full shrink-0"
+                  />
+                ))}
+              </div>
+            </div>
+            <div className="mt-4 flex items-center justify-center gap-2">
+              {heroSlides.slice(0, -1).map((_, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  aria-label={`Show image ${i + 1}`}
+                  aria-current={heroIndex % (heroSlides.length - 1) === i}
+                  onClick={() => {
+                    setHeroAnimated(true)
+                    setHeroIndex(i)
+                  }}
+                  className={`size-2.5 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A84FF] focus-visible:ring-offset-2 ${
+                    heroIndex % (heroSlides.length - 1) === i ? "bg-foreground" : "bg-muted-foreground/40 hover:bg-muted-foreground/70"
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Feature strip */}
+      <section className="border-t border-border bg-background">
+        <div className="mx-auto grid w-full max-w-[1400px] grid-cols-2 gap-x-6 gap-y-8 px-5 py-6 min-[768px]:px-12 md:grid-cols-4">
+          {featureStrip.map(({ icon: Icon, label }) => (
+            <div key={label} className="flex flex-col items-center gap-3 text-center">
+              <span className="flex size-12 items-center justify-center rounded-full bg-[#0A84FF]/10 text-[#0A84FF]">
+                <Icon className="size-6" aria-hidden="true" />
+              </span>
+              <span className="text-sm font-semibold text-foreground">{label}</span>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -63,7 +151,7 @@ export function Home() {
 
       <Stats />
 
-      <CourseHighlightCarousel />
+      <AllCourses />
 
       {/* Certificate */}
       <section data-scroll-fade className="border-y border-black/10 bg-[#ebebeb] px-5 py-12 sm:px-10 sm:py-20 lg:px-[52px] lg:py-16">

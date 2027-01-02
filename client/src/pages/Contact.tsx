@@ -1,5 +1,6 @@
 import { useState, useSyncExternalStore } from "react"
 import { ChevronDown, Loader2, Send } from "lucide-react"
+import posthog from "posthog-js"
 
 import { apiJson } from "../lib/api"
 
@@ -109,8 +110,10 @@ export function Contact() {
       // endpoint, so it does not need a session — but it should not be the one
       // call that breaks when the API moves to its own origin.
       await apiJson("/api/contact", { method: "POST", body: JSON.stringify(form) })
+      posthog.capture("contact_form_submitted")
       setSubmitted(true)
     } catch (err) {
+      posthog.capture("contact_form_failed")
       setError(err instanceof Error ? err.message : "Something went wrong. Please try again.")
     } finally {
       setSubmitting(false)
@@ -141,12 +144,12 @@ export function Contact() {
                 <ul className="space-y-2 text-[15px] leading-relaxed text-[#686a6b] sm:space-y-3 sm:text-lg">
                   <li>Bihar, India</li>
                   <li>
-                    <a href="tel:+919060627610" className="transition-opacity hover:opacity-70">
+                    <a href="tel:+919060627610" onClick={() => posthog.capture("contact_link_clicked", { method: "phone" })} className="transition-opacity hover:opacity-70">
                       +91 9060627610
                     </a>
                   </li>
                   <li>
-                    <a href="mailto:sedativephysio@gmail.com" className="transition-opacity hover:opacity-70">
+                    <a href="mailto:sedativephysio@gmail.com" onClick={() => posthog.capture("contact_link_clicked", { method: "email" })} className="transition-opacity hover:opacity-70">
                       sedativephysio@gmail.com
                     </a>
                   </li>

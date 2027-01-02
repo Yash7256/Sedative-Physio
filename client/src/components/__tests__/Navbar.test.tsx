@@ -37,6 +37,7 @@ vi.mock("@clerk/clerk-react", () => ({
   SignedIn: ({ children }: { children: React.ReactNode }) => (clerk.isSignedIn ? <>{children}</> : null),
   SignedOut: ({ children }: { children: React.ReactNode }) => (clerk.isSignedIn ? null : <>{children}</>),
   SignInButton: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  SignUpButton: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }))
 
 // The profile round trip has its own coverage in `auth.test.tsx`; stubbing it
@@ -95,11 +96,32 @@ describe("navbar session-aware actions", () => {
     expect(notificationButton()).not.toBeInTheDocument()
   })
 
-  it("offers no sign-up control", () => {
+  it("offers a sign-up button while signed out, and none while signed in", () => {
+    clerk.isSignedIn = false
+    const view = renderNavbar()
+
+    expect(screen.getByRole("button", { name: /sign ?up/i })).toBeInTheDocument()
+
+    view.unmount()
+    clerk.isSignedIn = true
+    renderNavbar()
+    expect(screen.queryByRole("button", { name: /sign ?up/i })).not.toBeInTheDocument()
+  })
+
+  it("opens and closes the mobile menu from the menu button", async () => {
     clerk.isSignedIn = false
     renderNavbar()
 
-    expect(screen.queryByRole("button", { name: /sign ?up/i })).not.toBeInTheDocument()
+    const menuButton = screen.getByRole("button", { name: /open menu/i })
+    expect(menuButton).toHaveAttribute("aria-expanded", "false")
+
+    await userEvent.click(menuButton)
+    expect(screen.getByRole("button", { name: /close menu/i })).toHaveAttribute("aria-expanded", "true")
+    // Panel links appear (in addition to the desktop centre links).
+    expect(screen.getAllByRole("link", { name: "Courses" }).length).toBeGreaterThan(1)
+
+    await userEvent.click(screen.getByRole("button", { name: /close menu/i }))
+    expect(screen.getByRole("button", { name: /open menu/i })).toHaveAttribute("aria-expanded", "false")
   })
 
   it("adds the notification icon once signed in", () => {

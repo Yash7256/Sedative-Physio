@@ -1,13 +1,14 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react"
 import { Link } from "react-router-dom"
 import { SignedIn, SignedOut, SignInButton } from "@clerk/clerk-react"
+import { useQuery } from "@tanstack/react-query"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import gsap from "gsap"
+import { fetchCatalog, formatCatalogPrice } from "@/lib/catalog"
 import courseHighlightData from "./course-highlights.json"
 
 type CourseHighlight = {
   id: string
-  title: string
   logo: string
   image: string
   description: string
@@ -19,6 +20,19 @@ type CourseHighlight = {
 const courseHighlights: CourseHighlight[] = courseHighlightData
 
 export function CourseHighlightCarousel() {
+  const catalog = useQuery({ queryKey: ["public", "catalog"], queryFn: fetchCatalog })
+  const displayedHighlights = courseHighlights.map((slide) => {
+    const item = catalog.data?.find((entry) =>
+      entry.slug === slide.id || entry.title.trim().toLowerCase() === slide.logo.trim().toLowerCase(),
+    )
+    return {
+      ...slide,
+      link: item ? `/cart?item=${encodeURIComponent(item.id)}&type=${item.type}` : "/resources",
+      stats: slide.stats.map((stat) => stat.label.toLowerCase().includes("fee")
+        ? { ...stat, value: item ? formatCatalogPrice(item.priceMinor, item.currency) : catalog.isLoading ? "Loading…" : "Unavailable" }
+        : stat),
+    }
+  })
   const [activeIndex, setActiveIndex] = useState(0)
   const [viewportWidth, setViewportWidth] = useState(() =>
     typeof window === "undefined" ? 1440 : window.innerWidth,
@@ -28,11 +42,11 @@ export function CourseHighlightCarousel() {
   const swipeStartX = useRef<number | null>(null)
   const hasMountedRef = useRef(false)
   const isMobile = viewportWidth < 768
-  const slideCount = courseHighlights.length
+  const slideCount = displayedHighlights.length
   const currentIndex = slideCount > 0 ? activeIndex % slideCount : 0
   const activeWidth = viewportWidth < 1024 ? viewportWidth * 0.9 : Math.min(860, viewportWidth * 0.9)
   const peekOffset = activeWidth * 0.2 + 110
-  const activeSlide = courseHighlights[currentIndex]
+  const activeSlide = displayedHighlights[currentIndex]
 
   useEffect(() => {
     const updateViewport = () => setViewportWidth(window.innerWidth)
@@ -172,7 +186,7 @@ export function CourseHighlightCarousel() {
       </h2>
 
       <div className="relative mx-auto max-w-[1440px] md:h-[390px] lg:h-[420px]">
-        {courseHighlights.map((slide, index) => {
+        {displayedHighlights.map((slide, index) => {
           const rawOffset = index - currentIndex
           const halfCount = slideCount / 2
           const offset = rawOffset > halfCount ? rawOffset - slideCount : rawOffset < -halfCount ? rawOffset + slideCount : rawOffset
@@ -181,10 +195,10 @@ export function CourseHighlightCarousel() {
 
           return (
             <article
-              key={`${slide.title}-${index}`}
+              key={`${slide.logo}-${index}`}
               data-offset={offset}
               aria-hidden={!isActive}
-              aria-label={`${index + 1} of ${slideCount}: ${slide.title}`}
+              aria-label={`${index + 1} of ${slideCount}: ${slide.logo}`}
               className={`course-highlight-card grid w-[90vw] grid-cols-1 overflow-hidden bg-[#F2F2F2] p-2 shadow-[0_22px_64px_rgba(0,0,0,0.07)] md:absolute md:left-1/2 md:top-1/2 md:h-[390px] md:w-[90vw] md:grid-cols-2 lg:h-[420px] lg:w-[min(860px,90vw)] ${
                 isActive
                   ? "relative mx-auto rounded-[32px] md:mx-0 md:rounded-[72px]"
@@ -211,7 +225,7 @@ export function CourseHighlightCarousel() {
                   </div>
 
                   <h3 data-course-reveal className="mt-5 line-clamp-2 text-[21px] font-medium leading-[1.15] tracking-[-0.03em] md:text-[23px] lg:mt-5 lg:text-[26px]">
-                    {slide.title}
+                    {slide.logo}
                   </h3>
                   <p data-course-reveal className="mt-3 line-clamp-4 max-w-[38ch] text-sm leading-[1.5] text-[#555] md:text-[15px] lg:mt-3 lg:text-[15px]">
                     {slide.description}
@@ -291,12 +305,12 @@ export function CourseHighlightCarousel() {
         )}
 
         <div className="flex items-center gap-2" role="group" aria-label="Course highlight slides">
-          {courseHighlights.map((slide, index) => (
+          {displayedHighlights.map((slide, index) => (
             <button
-            key={`${slide.title}-${index}`}
+              key={`${slide.logo}-${index}`}
               type="button"
               onClick={() => goTo(index)}
-              aria-label={`Show course highlight ${index + 1}: ${slide.title}`}
+              aria-label={`Show course highlight ${index + 1}: ${slide.logo}`}
               aria-current={index === currentIndex ? "true" : undefined}
               className={`h-2.5 rounded-full transition-[width,background] duration-200 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#555] ${
                 index === currentIndex
@@ -320,7 +334,7 @@ export function CourseHighlightCarousel() {
       </div>
 
       <span className="sr-only" aria-live="polite" aria-atomic="true">
-        Showing course highlight {currentIndex + 1} of {slideCount}: {activeSlide.title}
+        Showing course highlight {currentIndex + 1} of {slideCount}: {activeSlide.logo}
       </span>
     </section>
   )

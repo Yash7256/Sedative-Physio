@@ -35,7 +35,7 @@ export function Layout() {
     <div className="flex min-h-svh flex-col">
       <Navbar />
       {/* pb-[72px] on mobile to avoid content hiding behind the bottom tab bar */}
-      <main className="flex-1 pt-[68px] pb-[72px] sm:pt-[116px] sm:pb-0 lg:pt-[108px]">
+      <main className="flex-1 pb-[72px] sm:pb-0">
         <Outlet />
       </main>
       <Footer />

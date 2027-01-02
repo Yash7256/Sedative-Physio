@@ -6,12 +6,14 @@ import { Account } from "@/pages/Account"
 import { Contact } from "@/pages/Contact"
 import { Cart } from "@/pages/Cart"
 import { Home } from "@/pages/Home"
+import { Resources } from "@/pages/Resources"
 
 function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<Home />} />
+        <Route path="/resources" element={<Resources />} />
         <Route path="/about" element={<About />} />
         <Route path="/contact" element={<Contact />} />
         <Route
