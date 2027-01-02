@@ -95,6 +95,9 @@ model User {
   courseEnrollments CourseEnrollment[]
   webinarRegistrations WebinarRegistration[]
   authAuditLogs AuthAuditLog[]
+  quizAttempts       QuizAttempt[]
+  leaderboardScores  LeaderboardScore[]
+  leaderboardProfile LeaderboardProfile?
 }
 
 // Credentials, sessions and one-time tokens are Clerk's responsibility, so the
@@ -209,6 +212,7 @@ model Course {
   enrollments      Enrollment[]
   orderItems       OrderItem[]
   courseEnrollments CourseEnrollment[]
+  quizzes          Quiz[]
   createdAt        DateTime       @default(now())
   updatedAt        DateTime       @updatedAt
 
@@ -264,6 +268,7 @@ model Lesson {
   isPreview   Boolean       @default(false)
   isPublished Boolean       @default(false)
   order       Int
+  quizzes     Quiz[]
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
 
@@ -419,4 +424,106 @@ model Enrollment {
   @@unique([userId, courseId])
   @@index([userId])
   @@index([courseId])
+}
+
+// ============ QUIZZES & LEADERBOARDS ============
+
+enum QuestionType {
+  SINGLE_CHOICE
+  MULTIPLE_CHOICE
+  TRUE_FALSE
+}
+
+enum AttemptStatus {
+  IN_PROGRESS
+  SUBMITTED
+}
+
+model Quiz {
+  id               String         @id @default(cuid())
+  courseId         String
+  course           Course         @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  lessonId         String?
+  lesson           Lesson?        @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  title            String
+  description      String?        @db.Text
+  passingScore     Int            @default(60)
+  timeLimitSeconds Int            @default(600)
+  maxAttempts      Int?
+  isRanked         Boolean        @default(true)
+  isPublished      Boolean        @default(false)
+  questions        QuizQuestion[]
+  attempts         QuizAttempt[]
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  @@index([courseId, isPublished])
+}
+
+model QuizQuestion {
+  id          String       @id @default(cuid())
+  quizId      String
+  quiz        Quiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  type        QuestionType
+  text        String       @db.Text
+  explanation String?      @db.Text
+  points      Int          @default(1)
+  order       Int
+  options     QuizOption[]
+
+  @@unique([quizId, order])
+}
+
+model QuizOption {
+  id         String       @id @default(cuid())
+  questionId String
+  question   QuizQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  text       String
+  isCorrect  Boolean      @default(false)
+  order      Int
+
+  @@unique([questionId, order])
+}
+
+model QuizAttempt {
+  id            String        @id @default(cuid())
+  quizId        String
+  quiz          Quiz          @relation(fields: [quizId], references: [id], onDelete: Restrict)
+  userId        String
+  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  attemptNumber Int
+  status        AttemptStatus @default(IN_PROGRESS)
+  answers       Json?
+  score         Int?
+  maxScore      Int?
+  timeSeconds   Int?
+  startedAt     DateTime      @default(now())
+  expiresAt     DateTime
+  submittedAt   DateTime?
+
+  @@unique([quizId, userId, attemptNumber])
+  @@index([userId, submittedAt])
+  @@index([quizId, score(sort: Desc), timeSeconds])
+}
+
+model LeaderboardScore {
+  id          String   @id @default(cuid())
+  scopeKey    String
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  points      Int      @default(0)
+  timeSeconds Int      @default(0)
+  updatedAt   DateTime @updatedAt
+
+  @@unique([scopeKey, userId])
+  @@index([scopeKey, points(sort: Desc), timeSeconds])
+}
+
+model LeaderboardProfile {
+  userId      String   @id
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  displayName String   @unique
+  isVisible   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }

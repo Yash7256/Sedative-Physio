@@ -68,7 +68,13 @@ export const ModelName = {
   PaymentWebhookEvent: 'PaymentWebhookEvent',
   CourseEnrollment: 'CourseEnrollment',
   WebinarRegistration: 'WebinarRegistration',
-  Enrollment: 'Enrollment'
+  Enrollment: 'Enrollment',
+  Quiz: 'Quiz',
+  QuizQuestion: 'QuizQuestion',
+  QuizOption: 'QuizOption',
+  QuizAttempt: 'QuizAttempt',
+  LeaderboardScore: 'LeaderboardScore',
+  LeaderboardProfile: 'LeaderboardProfile'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -375,6 +381,89 @@ export const EnrollmentScalarFieldEnum = {
 } as const
 
 export type EnrollmentScalarFieldEnum = (typeof EnrollmentScalarFieldEnum)[keyof typeof EnrollmentScalarFieldEnum]
+
+
+export const QuizScalarFieldEnum = {
+  id: 'id',
+  courseId: 'courseId',
+  lessonId: 'lessonId',
+  title: 'title',
+  description: 'description',
+  passingScore: 'passingScore',
+  timeLimitSeconds: 'timeLimitSeconds',
+  maxAttempts: 'maxAttempts',
+  isRanked: 'isRanked',
+  isPublished: 'isPublished',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type QuizScalarFieldEnum = (typeof QuizScalarFieldEnum)[keyof typeof QuizScalarFieldEnum]
+
+
+export const QuizQuestionScalarFieldEnum = {
+  id: 'id',
+  quizId: 'quizId',
+  type: 'type',
+  text: 'text',
+  explanation: 'explanation',
+  points: 'points',
+  order: 'order'
+} as const
+
+export type QuizQuestionScalarFieldEnum = (typeof QuizQuestionScalarFieldEnum)[keyof typeof QuizQuestionScalarFieldEnum]
+
+
+export const QuizOptionScalarFieldEnum = {
+  id: 'id',
+  questionId: 'questionId',
+  text: 'text',
+  isCorrect: 'isCorrect',
+  order: 'order'
+} as const
+
+export type QuizOptionScalarFieldEnum = (typeof QuizOptionScalarFieldEnum)[keyof typeof QuizOptionScalarFieldEnum]
+
+
+export const QuizAttemptScalarFieldEnum = {
+  id: 'id',
+  quizId: 'quizId',
+  userId: 'userId',
+  attemptNumber: 'attemptNumber',
+  status: 'status',
+  answers: 'answers',
+  score: 'score',
+  maxScore: 'maxScore',
+  timeSeconds: 'timeSeconds',
+  startedAt: 'startedAt',
+  expiresAt: 'expiresAt',
+  submittedAt: 'submittedAt'
+} as const
+
+export type QuizAttemptScalarFieldEnum = (typeof QuizAttemptScalarFieldEnum)[keyof typeof QuizAttemptScalarFieldEnum]
+
+
+export const LeaderboardScoreScalarFieldEnum = {
+  id: 'id',
+  scopeKey: 'scopeKey',
+  userId: 'userId',
+  points: 'points',
+  timeSeconds: 'timeSeconds',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LeaderboardScoreScalarFieldEnum = (typeof LeaderboardScoreScalarFieldEnum)[keyof typeof LeaderboardScoreScalarFieldEnum]
+
+
+export const LeaderboardProfileScalarFieldEnum = {
+  userId: 'userId',
+  displayName: 'displayName',
+  isVisible: 'isVisible',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LeaderboardProfileScalarFieldEnum = (typeof LeaderboardProfileScalarFieldEnum)[keyof typeof LeaderboardProfileScalarFieldEnum]
 
 
 export const SortOrder = {

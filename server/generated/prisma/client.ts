@@ -131,3 +131,33 @@ export type WebinarRegistration = Prisma.WebinarRegistrationModel
  * 
  */
 export type Enrollment = Prisma.EnrollmentModel
+/**
+ * Model Quiz
+ * 
+ */
+export type Quiz = Prisma.QuizModel
+/**
+ * Model QuizQuestion
+ * 
+ */
+export type QuizQuestion = Prisma.QuizQuestionModel
+/**
+ * Model QuizOption
+ * 
+ */
+export type QuizOption = Prisma.QuizOptionModel
+/**
+ * Model QuizAttempt
+ * 
+ */
+export type QuizAttempt = Prisma.QuizAttemptModel
+/**
+ * Model LeaderboardScore
+ * 
+ */
+export type LeaderboardScore = Prisma.LeaderboardScoreModel
+/**
+ * Model LeaderboardProfile
+ * 
+ */
+export type LeaderboardProfile = Prisma.LeaderboardProfileModel

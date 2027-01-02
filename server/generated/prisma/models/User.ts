@@ -219,6 +219,9 @@ export type UserWhereInput = {
   courseEnrollments?: Prisma.CourseEnrollmentListRelationFilter
   webinarRegistrations?: Prisma.WebinarRegistrationListRelationFilter
   authAuditLogs?: Prisma.AuthAuditLogListRelationFilter
+  quizAttempts?: Prisma.QuizAttemptListRelationFilter
+  leaderboardScores?: Prisma.LeaderboardScoreListRelationFilter
+  leaderboardProfile?: Prisma.XOR<Prisma.LeaderboardProfileNullableScalarRelationFilter, Prisma.LeaderboardProfileWhereInput> | null
 }
 
 export type UserOrderByWithRelationInput = {
@@ -236,6 +239,9 @@ export type UserOrderByWithRelationInput = {
   courseEnrollments?: Prisma.CourseEnrollmentOrderByRelationAggregateInput
   webinarRegistrations?: Prisma.WebinarRegistrationOrderByRelationAggregateInput
   authAuditLogs?: Prisma.AuthAuditLogOrderByRelationAggregateInput
+  quizAttempts?: Prisma.QuizAttemptOrderByRelationAggregateInput
+  leaderboardScores?: Prisma.LeaderboardScoreOrderByRelationAggregateInput
+  leaderboardProfile?: Prisma.LeaderboardProfileOrderByWithRelationInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -256,6 +262,9 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   courseEnrollments?: Prisma.CourseEnrollmentListRelationFilter
   webinarRegistrations?: Prisma.WebinarRegistrationListRelationFilter
   authAuditLogs?: Prisma.AuthAuditLogListRelationFilter
+  quizAttempts?: Prisma.QuizAttemptListRelationFilter
+  leaderboardScores?: Prisma.LeaderboardScoreListRelationFilter
+  leaderboardProfile?: Prisma.XOR<Prisma.LeaderboardProfileNullableScalarRelationFilter, Prisma.LeaderboardProfileWhereInput> | null
 }, "id" | "clerkUserId" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -303,6 +312,9 @@ export type UserCreateInput = {
   courseEnrollments?: Prisma.CourseEnrollmentCreateNestedManyWithoutUserInput
   webinarRegistrations?: Prisma.WebinarRegistrationCreateNestedManyWithoutUserInput
   authAuditLogs?: Prisma.AuthAuditLogCreateNestedManyWithoutUserInput
+  quizAttempts?: Prisma.QuizAttemptCreateNestedManyWithoutUserInput
+  leaderboardScores?: Prisma.LeaderboardScoreCreateNestedManyWithoutUserInput
+  leaderboardProfile?: Prisma.LeaderboardProfileCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -320,6 +332,9 @@ export type UserUncheckedCreateInput = {
   courseEnrollments?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutUserInput
   webinarRegistrations?: Prisma.WebinarRegistrationUncheckedCreateNestedManyWithoutUserInput
   authAuditLogs?: Prisma.AuthAuditLogUncheckedCreateNestedManyWithoutUserInput
+  quizAttempts?: Prisma.QuizAttemptUncheckedCreateNestedManyWithoutUserInput
+  leaderboardScores?: Prisma.LeaderboardScoreUncheckedCreateNestedManyWithoutUserInput
+  leaderboardProfile?: Prisma.LeaderboardProfileUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -337,6 +352,9 @@ export type UserUpdateInput = {
   courseEnrollments?: Prisma.CourseEnrollmentUpdateManyWithoutUserNestedInput
   webinarRegistrations?: Prisma.WebinarRegistrationUpdateManyWithoutUserNestedInput
   authAuditLogs?: Prisma.AuthAuditLogUpdateManyWithoutUserNestedInput
+  quizAttempts?: Prisma.QuizAttemptUpdateManyWithoutUserNestedInput
+  leaderboardScores?: Prisma.LeaderboardScoreUpdateManyWithoutUserNestedInput
+  leaderboardProfile?: Prisma.LeaderboardProfileUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -354,6 +372,9 @@ export type UserUncheckedUpdateInput = {
   courseEnrollments?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   webinarRegistrations?: Prisma.WebinarRegistrationUncheckedUpdateManyWithoutUserNestedInput
   authAuditLogs?: Prisma.AuthAuditLogUncheckedUpdateManyWithoutUserNestedInput
+  quizAttempts?: Prisma.QuizAttemptUncheckedUpdateManyWithoutUserNestedInput
+  leaderboardScores?: Prisma.LeaderboardScoreUncheckedUpdateManyWithoutUserNestedInput
+  leaderboardProfile?: Prisma.LeaderboardProfileUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -528,6 +549,48 @@ export type UserUpdateOneRequiredWithoutEnrollmentsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutEnrollmentsInput, Prisma.UserUpdateWithoutEnrollmentsInput>, Prisma.UserUncheckedUpdateWithoutEnrollmentsInput>
 }
 
+export type UserCreateNestedOneWithoutQuizAttemptsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutQuizAttemptsInput, Prisma.UserUncheckedCreateWithoutQuizAttemptsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutQuizAttemptsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutQuizAttemptsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutQuizAttemptsInput, Prisma.UserUncheckedCreateWithoutQuizAttemptsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutQuizAttemptsInput
+  upsert?: Prisma.UserUpsertWithoutQuizAttemptsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutQuizAttemptsInput, Prisma.UserUpdateWithoutQuizAttemptsInput>, Prisma.UserUncheckedUpdateWithoutQuizAttemptsInput>
+}
+
+export type UserCreateNestedOneWithoutLeaderboardScoresInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutLeaderboardScoresInput, Prisma.UserUncheckedCreateWithoutLeaderboardScoresInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutLeaderboardScoresInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutLeaderboardScoresNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutLeaderboardScoresInput, Prisma.UserUncheckedCreateWithoutLeaderboardScoresInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutLeaderboardScoresInput
+  upsert?: Prisma.UserUpsertWithoutLeaderboardScoresInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutLeaderboardScoresInput, Prisma.UserUpdateWithoutLeaderboardScoresInput>, Prisma.UserUncheckedUpdateWithoutLeaderboardScoresInput>
+}
+
+export type UserCreateNestedOneWithoutLeaderboardProfileInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutLeaderboardProfileInput, Prisma.UserUncheckedCreateWithoutLeaderboardProfileInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutLeaderboardProfileInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutLeaderboardProfileNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutLeaderboardProfileInput, Prisma.UserUncheckedCreateWithoutLeaderboardProfileInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutLeaderboardProfileInput
+  upsert?: Prisma.UserUpsertWithoutLeaderboardProfileInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutLeaderboardProfileInput, Prisma.UserUpdateWithoutLeaderboardProfileInput>, Prisma.UserUncheckedUpdateWithoutLeaderboardProfileInput>
+}
+
 export type UserCreateWithoutAuthAuditLogsInput = {
   id?: string
   clerkUserId?: string | null
@@ -542,6 +605,9 @@ export type UserCreateWithoutAuthAuditLogsInput = {
   enrollments?: Prisma.EnrollmentCreateNestedManyWithoutUserInput
   courseEnrollments?: Prisma.CourseEnrollmentCreateNestedManyWithoutUserInput
   webinarRegistrations?: Prisma.WebinarRegistrationCreateNestedManyWithoutUserInput
+  quizAttempts?: Prisma.QuizAttemptCreateNestedManyWithoutUserInput
+  leaderboardScores?: Prisma.LeaderboardScoreCreateNestedManyWithoutUserInput
+  leaderboardProfile?: Prisma.LeaderboardProfileCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAuthAuditLogsInput = {
@@ -558,6 +624,9 @@ export type UserUncheckedCreateWithoutAuthAuditLogsInput = {
   enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutUserInput
   courseEnrollments?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutUserInput
   webinarRegistrations?: Prisma.WebinarRegistrationUncheckedCreateNestedManyWithoutUserInput
+  quizAttempts?: Prisma.QuizAttemptUncheckedCreateNestedManyWithoutUserInput
+  leaderboardScores?: Prisma.LeaderboardScoreUncheckedCreateNestedManyWithoutUserInput
+  leaderboardProfile?: Prisma.LeaderboardProfileUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAuthAuditLogsInput = {
@@ -590,6 +659,9 @@ export type UserUpdateWithoutAuthAuditLogsInput = {
   enrollments?: Prisma.EnrollmentUpdateManyWithoutUserNestedInput
   courseEnrollments?: Prisma.CourseEnrollmentUpdateManyWithoutUserNestedInput
   webinarRegistrations?: Prisma.WebinarRegistrationUpdateManyWithoutUserNestedInput
+  quizAttempts?: Prisma.QuizAttemptUpdateManyWithoutUserNestedInput
+  leaderboardScores?: Prisma.LeaderboardScoreUpdateManyWithoutUserNestedInput
+  leaderboardProfile?: Prisma.LeaderboardProfileUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAuthAuditLogsInput = {
@@ -606,6 +678,9 @@ export type UserUncheckedUpdateWithoutAuthAuditLogsInput = {
   enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutUserNestedInput
   courseEnrollments?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   webinarRegistrations?: Prisma.WebinarRegistrationUncheckedUpdateManyWithoutUserNestedInput
+  quizAttempts?: Prisma.QuizAttemptUncheckedUpdateManyWithoutUserNestedInput
+  leaderboardScores?: Prisma.LeaderboardScoreUncheckedUpdateManyWithoutUserNestedInput
+  leaderboardProfile?: Prisma.LeaderboardProfileUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutOrdersInput = {
@@ -622,6 +697,9 @@ export type UserCreateWithoutOrdersInput = {
   courseEnrollments?: Prisma.CourseEnrollmentCreateNestedManyWithoutUserInput
   webinarRegistrations?: Prisma.WebinarRegistrationCreateNestedManyWithoutUserInput
   authAuditLogs?: Prisma.AuthAuditLogCreateNestedManyWithoutUserInput
+  quizAttempts?: Prisma.QuizAttemptCreateNestedManyWithoutUserInput
+  leaderboardScores?: Prisma.LeaderboardScoreCreateNestedManyWithoutUserInput
+  leaderboardProfile?: Prisma.LeaderboardProfileCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOrdersInput = {
@@ -638,6 +716,9 @@ export type UserUncheckedCreateWithoutOrdersInput = {
   courseEnrollments?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutUserInput
   webinarRegistrations?: Prisma.WebinarRegistrationUncheckedCreateNestedManyWithoutUserInput
   authAuditLogs?: Prisma.AuthAuditLogUncheckedCreateNestedManyWithoutUserInput
+  quizAttempts?: Prisma.QuizAttemptUncheckedCreateNestedManyWithoutUserInput
+  leaderboardScores?: Prisma.LeaderboardScoreUncheckedCreateNestedManyWithoutUserInput
+  leaderboardProfile?: Prisma.LeaderboardProfileUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOrdersInput = {
@@ -670,6 +751,9 @@ export type UserUpdateWithoutOrdersInput = {
   courseEnrollments?: Prisma.CourseEnrollmentUpdateManyWithoutUserNestedInput
   webinarRegistrations?: Prisma.WebinarRegistrationUpdateManyWithoutUserNestedInput
   authAuditLogs?: Prisma.AuthAuditLogUpdateManyWithoutUserNestedInput
+  quizAttempts?: Prisma.QuizAttemptUpdateManyWithoutUserNestedInput
+  leaderboardScores?: Prisma.LeaderboardScoreUpdateManyWithoutUserNestedInput
+  leaderboardProfile?: Prisma.LeaderboardProfileUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOrdersInput = {
@@ -686,6 +770,9 @@ export type UserUncheckedUpdateWithoutOrdersInput = {
   courseEnrollments?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   webinarRegistrations?: Prisma.WebinarRegistrationUncheckedUpdateManyWithoutUserNestedInput
   authAuditLogs?: Prisma.AuthAuditLogUncheckedUpdateManyWithoutUserNestedInput
+  quizAttempts?: Prisma.QuizAttemptUncheckedUpdateManyWithoutUserNestedInput
+  leaderboardScores?: Prisma.LeaderboardScoreUncheckedUpdateManyWithoutUserNestedInput
+  leaderboardProfile?: Prisma.LeaderboardProfileUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCourseEnrollmentsInput = {
@@ -702,6 +789,9 @@ export type UserCreateWithoutCourseEnrollmentsInput = {
   enrollments?: Prisma.EnrollmentCreateNestedManyWithoutUserInput
   webinarRegistrations?: Prisma.WebinarRegistrationCreateNestedManyWithoutUserInput
   authAuditLogs?: Prisma.AuthAuditLogCreateNestedManyWithoutUserInput
+  quizAttempts?: Prisma.QuizAttemptCreateNestedManyWithoutUserInput
+  leaderboardScores?: Prisma.LeaderboardScoreCreateNestedManyWithoutUserInput
+  leaderboardProfile?: Prisma.LeaderboardProfileCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCourseEnrollmentsInput = {
@@ -718,6 +808,9 @@ export type UserUncheckedCreateWithoutCourseEnrollmentsInput = {
   enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutUserInput
   webinarRegistrations?: Prisma.WebinarRegistrationUncheckedCreateNestedManyWithoutUserInput
   authAuditLogs?: Prisma.AuthAuditLogUncheckedCreateNestedManyWithoutUserInput
+  quizAttempts?: Prisma.QuizAttemptUncheckedCreateNestedManyWithoutUserInput
+  leaderboardScores?: Prisma.LeaderboardScoreUncheckedCreateNestedManyWithoutUserInput
+  leaderboardProfile?: Prisma.LeaderboardProfileUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCourseEnrollmentsInput = {
@@ -750,6 +843,9 @@ export type UserUpdateWithoutCourseEnrollmentsInput = {
   enrollments?: Prisma.EnrollmentUpdateManyWithoutUserNestedInput
   webinarRegistrations?: Prisma.WebinarRegistrationUpdateManyWithoutUserNestedInput
   authAuditLogs?: Prisma.AuthAuditLogUpdateManyWithoutUserNestedInput
+  quizAttempts?: Prisma.QuizAttemptUpdateManyWithoutUserNestedInput
+  leaderboardScores?: Prisma.LeaderboardScoreUpdateManyWithoutUserNestedInput
+  leaderboardProfile?: Prisma.LeaderboardProfileUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCourseEnrollmentsInput = {
@@ -766,6 +862,9 @@ export type UserUncheckedUpdateWithoutCourseEnrollmentsInput = {
   enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutUserNestedInput
   webinarRegistrations?: Prisma.WebinarRegistrationUncheckedUpdateManyWithoutUserNestedInput
   authAuditLogs?: Prisma.AuthAuditLogUncheckedUpdateManyWithoutUserNestedInput
+  quizAttempts?: Prisma.QuizAttemptUncheckedUpdateManyWithoutUserNestedInput
+  leaderboardScores?: Prisma.LeaderboardScoreUncheckedUpdateManyWithoutUserNestedInput
+  leaderboardProfile?: Prisma.LeaderboardProfileUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutWebinarRegistrationsInput = {
@@ -782,6 +881,9 @@ export type UserCreateWithoutWebinarRegistrationsInput = {
   enrollments?: Prisma.EnrollmentCreateNestedManyWithoutUserInput
   courseEnrollments?: Prisma.CourseEnrollmentCreateNestedManyWithoutUserInput
   authAuditLogs?: Prisma.AuthAuditLogCreateNestedManyWithoutUserInput
+  quizAttempts?: Prisma.QuizAttemptCreateNestedManyWithoutUserInput
+  leaderboardScores?: Prisma.LeaderboardScoreCreateNestedManyWithoutUserInput
+  leaderboardProfile?: Prisma.LeaderboardProfileCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutWebinarRegistrationsInput = {
@@ -798,6 +900,9 @@ export type UserUncheckedCreateWithoutWebinarRegistrationsInput = {
   enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutUserInput
   courseEnrollments?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutUserInput
   authAuditLogs?: Prisma.AuthAuditLogUncheckedCreateNestedManyWithoutUserInput
+  quizAttempts?: Prisma.QuizAttemptUncheckedCreateNestedManyWithoutUserInput
+  leaderboardScores?: Prisma.LeaderboardScoreUncheckedCreateNestedManyWithoutUserInput
+  leaderboardProfile?: Prisma.LeaderboardProfileUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutWebinarRegistrationsInput = {
@@ -830,6 +935,9 @@ export type UserUpdateWithoutWebinarRegistrationsInput = {
   enrollments?: Prisma.EnrollmentUpdateManyWithoutUserNestedInput
   courseEnrollments?: Prisma.CourseEnrollmentUpdateManyWithoutUserNestedInput
   authAuditLogs?: Prisma.AuthAuditLogUpdateManyWithoutUserNestedInput
+  quizAttempts?: Prisma.QuizAttemptUpdateManyWithoutUserNestedInput
+  leaderboardScores?: Prisma.LeaderboardScoreUpdateManyWithoutUserNestedInput
+  leaderboardProfile?: Prisma.LeaderboardProfileUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutWebinarRegistrationsInput = {
@@ -846,6 +954,9 @@ export type UserUncheckedUpdateWithoutWebinarRegistrationsInput = {
   enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutUserNestedInput
   courseEnrollments?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   authAuditLogs?: Prisma.AuthAuditLogUncheckedUpdateManyWithoutUserNestedInput
+  quizAttempts?: Prisma.QuizAttemptUncheckedUpdateManyWithoutUserNestedInput
+  leaderboardScores?: Prisma.LeaderboardScoreUncheckedUpdateManyWithoutUserNestedInput
+  leaderboardProfile?: Prisma.LeaderboardProfileUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutEnrollmentsInput = {
@@ -862,6 +973,9 @@ export type UserCreateWithoutEnrollmentsInput = {
   courseEnrollments?: Prisma.CourseEnrollmentCreateNestedManyWithoutUserInput
   webinarRegistrations?: Prisma.WebinarRegistrationCreateNestedManyWithoutUserInput
   authAuditLogs?: Prisma.AuthAuditLogCreateNestedManyWithoutUserInput
+  quizAttempts?: Prisma.QuizAttemptCreateNestedManyWithoutUserInput
+  leaderboardScores?: Prisma.LeaderboardScoreCreateNestedManyWithoutUserInput
+  leaderboardProfile?: Prisma.LeaderboardProfileCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutEnrollmentsInput = {
@@ -878,6 +992,9 @@ export type UserUncheckedCreateWithoutEnrollmentsInput = {
   courseEnrollments?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutUserInput
   webinarRegistrations?: Prisma.WebinarRegistrationUncheckedCreateNestedManyWithoutUserInput
   authAuditLogs?: Prisma.AuthAuditLogUncheckedCreateNestedManyWithoutUserInput
+  quizAttempts?: Prisma.QuizAttemptUncheckedCreateNestedManyWithoutUserInput
+  leaderboardScores?: Prisma.LeaderboardScoreUncheckedCreateNestedManyWithoutUserInput
+  leaderboardProfile?: Prisma.LeaderboardProfileUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutEnrollmentsInput = {
@@ -910,6 +1027,9 @@ export type UserUpdateWithoutEnrollmentsInput = {
   courseEnrollments?: Prisma.CourseEnrollmentUpdateManyWithoutUserNestedInput
   webinarRegistrations?: Prisma.WebinarRegistrationUpdateManyWithoutUserNestedInput
   authAuditLogs?: Prisma.AuthAuditLogUpdateManyWithoutUserNestedInput
+  quizAttempts?: Prisma.QuizAttemptUpdateManyWithoutUserNestedInput
+  leaderboardScores?: Prisma.LeaderboardScoreUpdateManyWithoutUserNestedInput
+  leaderboardProfile?: Prisma.LeaderboardProfileUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEnrollmentsInput = {
@@ -926,6 +1046,285 @@ export type UserUncheckedUpdateWithoutEnrollmentsInput = {
   courseEnrollments?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutUserNestedInput
   webinarRegistrations?: Prisma.WebinarRegistrationUncheckedUpdateManyWithoutUserNestedInput
   authAuditLogs?: Prisma.AuthAuditLogUncheckedUpdateManyWithoutUserNestedInput
+  quizAttempts?: Prisma.QuizAttemptUncheckedUpdateManyWithoutUserNestedInput
+  leaderboardScores?: Prisma.LeaderboardScoreUncheckedUpdateManyWithoutUserNestedInput
+  leaderboardProfile?: Prisma.LeaderboardProfileUncheckedUpdateOneWithoutUserNestedInput
+}
+
+export type UserCreateWithoutQuizAttemptsInput = {
+  id?: string
+  clerkUserId?: string | null
+  email?: string | null
+  emailVerifiedAt?: Date | string | null
+  fullName?: string | null
+  collegeName?: string | null
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  orders?: Prisma.OrderCreateNestedManyWithoutUserInput
+  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutUserInput
+  courseEnrollments?: Prisma.CourseEnrollmentCreateNestedManyWithoutUserInput
+  webinarRegistrations?: Prisma.WebinarRegistrationCreateNestedManyWithoutUserInput
+  authAuditLogs?: Prisma.AuthAuditLogCreateNestedManyWithoutUserInput
+  leaderboardScores?: Prisma.LeaderboardScoreCreateNestedManyWithoutUserInput
+  leaderboardProfile?: Prisma.LeaderboardProfileCreateNestedOneWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutQuizAttemptsInput = {
+  id?: string
+  clerkUserId?: string | null
+  email?: string | null
+  emailVerifiedAt?: Date | string | null
+  fullName?: string | null
+  collegeName?: string | null
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutUserInput
+  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutUserInput
+  courseEnrollments?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutUserInput
+  webinarRegistrations?: Prisma.WebinarRegistrationUncheckedCreateNestedManyWithoutUserInput
+  authAuditLogs?: Prisma.AuthAuditLogUncheckedCreateNestedManyWithoutUserInput
+  leaderboardScores?: Prisma.LeaderboardScoreUncheckedCreateNestedManyWithoutUserInput
+  leaderboardProfile?: Prisma.LeaderboardProfileUncheckedCreateNestedOneWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutQuizAttemptsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutQuizAttemptsInput, Prisma.UserUncheckedCreateWithoutQuizAttemptsInput>
+}
+
+export type UserUpsertWithoutQuizAttemptsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutQuizAttemptsInput, Prisma.UserUncheckedUpdateWithoutQuizAttemptsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutQuizAttemptsInput, Prisma.UserUncheckedCreateWithoutQuizAttemptsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutQuizAttemptsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutQuizAttemptsInput, Prisma.UserUncheckedUpdateWithoutQuizAttemptsInput>
+}
+
+export type UserUpdateWithoutQuizAttemptsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  clerkUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  collegeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  orders?: Prisma.OrderUpdateManyWithoutUserNestedInput
+  enrollments?: Prisma.EnrollmentUpdateManyWithoutUserNestedInput
+  courseEnrollments?: Prisma.CourseEnrollmentUpdateManyWithoutUserNestedInput
+  webinarRegistrations?: Prisma.WebinarRegistrationUpdateManyWithoutUserNestedInput
+  authAuditLogs?: Prisma.AuthAuditLogUpdateManyWithoutUserNestedInput
+  leaderboardScores?: Prisma.LeaderboardScoreUpdateManyWithoutUserNestedInput
+  leaderboardProfile?: Prisma.LeaderboardProfileUpdateOneWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutQuizAttemptsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  clerkUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  collegeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutUserNestedInput
+  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutUserNestedInput
+  courseEnrollments?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutUserNestedInput
+  webinarRegistrations?: Prisma.WebinarRegistrationUncheckedUpdateManyWithoutUserNestedInput
+  authAuditLogs?: Prisma.AuthAuditLogUncheckedUpdateManyWithoutUserNestedInput
+  leaderboardScores?: Prisma.LeaderboardScoreUncheckedUpdateManyWithoutUserNestedInput
+  leaderboardProfile?: Prisma.LeaderboardProfileUncheckedUpdateOneWithoutUserNestedInput
+}
+
+export type UserCreateWithoutLeaderboardScoresInput = {
+  id?: string
+  clerkUserId?: string | null
+  email?: string | null
+  emailVerifiedAt?: Date | string | null
+  fullName?: string | null
+  collegeName?: string | null
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  orders?: Prisma.OrderCreateNestedManyWithoutUserInput
+  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutUserInput
+  courseEnrollments?: Prisma.CourseEnrollmentCreateNestedManyWithoutUserInput
+  webinarRegistrations?: Prisma.WebinarRegistrationCreateNestedManyWithoutUserInput
+  authAuditLogs?: Prisma.AuthAuditLogCreateNestedManyWithoutUserInput
+  quizAttempts?: Prisma.QuizAttemptCreateNestedManyWithoutUserInput
+  leaderboardProfile?: Prisma.LeaderboardProfileCreateNestedOneWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutLeaderboardScoresInput = {
+  id?: string
+  clerkUserId?: string | null
+  email?: string | null
+  emailVerifiedAt?: Date | string | null
+  fullName?: string | null
+  collegeName?: string | null
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutUserInput
+  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutUserInput
+  courseEnrollments?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutUserInput
+  webinarRegistrations?: Prisma.WebinarRegistrationUncheckedCreateNestedManyWithoutUserInput
+  authAuditLogs?: Prisma.AuthAuditLogUncheckedCreateNestedManyWithoutUserInput
+  quizAttempts?: Prisma.QuizAttemptUncheckedCreateNestedManyWithoutUserInput
+  leaderboardProfile?: Prisma.LeaderboardProfileUncheckedCreateNestedOneWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutLeaderboardScoresInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutLeaderboardScoresInput, Prisma.UserUncheckedCreateWithoutLeaderboardScoresInput>
+}
+
+export type UserUpsertWithoutLeaderboardScoresInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutLeaderboardScoresInput, Prisma.UserUncheckedUpdateWithoutLeaderboardScoresInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutLeaderboardScoresInput, Prisma.UserUncheckedCreateWithoutLeaderboardScoresInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutLeaderboardScoresInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutLeaderboardScoresInput, Prisma.UserUncheckedUpdateWithoutLeaderboardScoresInput>
+}
+
+export type UserUpdateWithoutLeaderboardScoresInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  clerkUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  collegeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  orders?: Prisma.OrderUpdateManyWithoutUserNestedInput
+  enrollments?: Prisma.EnrollmentUpdateManyWithoutUserNestedInput
+  courseEnrollments?: Prisma.CourseEnrollmentUpdateManyWithoutUserNestedInput
+  webinarRegistrations?: Prisma.WebinarRegistrationUpdateManyWithoutUserNestedInput
+  authAuditLogs?: Prisma.AuthAuditLogUpdateManyWithoutUserNestedInput
+  quizAttempts?: Prisma.QuizAttemptUpdateManyWithoutUserNestedInput
+  leaderboardProfile?: Prisma.LeaderboardProfileUpdateOneWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutLeaderboardScoresInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  clerkUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  collegeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutUserNestedInput
+  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutUserNestedInput
+  courseEnrollments?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutUserNestedInput
+  webinarRegistrations?: Prisma.WebinarRegistrationUncheckedUpdateManyWithoutUserNestedInput
+  authAuditLogs?: Prisma.AuthAuditLogUncheckedUpdateManyWithoutUserNestedInput
+  quizAttempts?: Prisma.QuizAttemptUncheckedUpdateManyWithoutUserNestedInput
+  leaderboardProfile?: Prisma.LeaderboardProfileUncheckedUpdateOneWithoutUserNestedInput
+}
+
+export type UserCreateWithoutLeaderboardProfileInput = {
+  id?: string
+  clerkUserId?: string | null
+  email?: string | null
+  emailVerifiedAt?: Date | string | null
+  fullName?: string | null
+  collegeName?: string | null
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  orders?: Prisma.OrderCreateNestedManyWithoutUserInput
+  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutUserInput
+  courseEnrollments?: Prisma.CourseEnrollmentCreateNestedManyWithoutUserInput
+  webinarRegistrations?: Prisma.WebinarRegistrationCreateNestedManyWithoutUserInput
+  authAuditLogs?: Prisma.AuthAuditLogCreateNestedManyWithoutUserInput
+  quizAttempts?: Prisma.QuizAttemptCreateNestedManyWithoutUserInput
+  leaderboardScores?: Prisma.LeaderboardScoreCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutLeaderboardProfileInput = {
+  id?: string
+  clerkUserId?: string | null
+  email?: string | null
+  emailVerifiedAt?: Date | string | null
+  fullName?: string | null
+  collegeName?: string | null
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutUserInput
+  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutUserInput
+  courseEnrollments?: Prisma.CourseEnrollmentUncheckedCreateNestedManyWithoutUserInput
+  webinarRegistrations?: Prisma.WebinarRegistrationUncheckedCreateNestedManyWithoutUserInput
+  authAuditLogs?: Prisma.AuthAuditLogUncheckedCreateNestedManyWithoutUserInput
+  quizAttempts?: Prisma.QuizAttemptUncheckedCreateNestedManyWithoutUserInput
+  leaderboardScores?: Prisma.LeaderboardScoreUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutLeaderboardProfileInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutLeaderboardProfileInput, Prisma.UserUncheckedCreateWithoutLeaderboardProfileInput>
+}
+
+export type UserUpsertWithoutLeaderboardProfileInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutLeaderboardProfileInput, Prisma.UserUncheckedUpdateWithoutLeaderboardProfileInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutLeaderboardProfileInput, Prisma.UserUncheckedCreateWithoutLeaderboardProfileInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutLeaderboardProfileInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutLeaderboardProfileInput, Prisma.UserUncheckedUpdateWithoutLeaderboardProfileInput>
+}
+
+export type UserUpdateWithoutLeaderboardProfileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  clerkUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  collegeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  orders?: Prisma.OrderUpdateManyWithoutUserNestedInput
+  enrollments?: Prisma.EnrollmentUpdateManyWithoutUserNestedInput
+  courseEnrollments?: Prisma.CourseEnrollmentUpdateManyWithoutUserNestedInput
+  webinarRegistrations?: Prisma.WebinarRegistrationUpdateManyWithoutUserNestedInput
+  authAuditLogs?: Prisma.AuthAuditLogUpdateManyWithoutUserNestedInput
+  quizAttempts?: Prisma.QuizAttemptUpdateManyWithoutUserNestedInput
+  leaderboardScores?: Prisma.LeaderboardScoreUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutLeaderboardProfileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  clerkUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  collegeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutUserNestedInput
+  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutUserNestedInput
+  courseEnrollments?: Prisma.CourseEnrollmentUncheckedUpdateManyWithoutUserNestedInput
+  webinarRegistrations?: Prisma.WebinarRegistrationUncheckedUpdateManyWithoutUserNestedInput
+  authAuditLogs?: Prisma.AuthAuditLogUncheckedUpdateManyWithoutUserNestedInput
+  quizAttempts?: Prisma.QuizAttemptUncheckedUpdateManyWithoutUserNestedInput
+  leaderboardScores?: Prisma.LeaderboardScoreUncheckedUpdateManyWithoutUserNestedInput
 }
 
 
@@ -939,6 +1338,8 @@ export type UserCountOutputType = {
   courseEnrollments: number
   webinarRegistrations: number
   authAuditLogs: number
+  quizAttempts: number
+  leaderboardScores: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -947,6 +1348,8 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   courseEnrollments?: boolean | UserCountOutputTypeCountCourseEnrollmentsArgs
   webinarRegistrations?: boolean | UserCountOutputTypeCountWebinarRegistrationsArgs
   authAuditLogs?: boolean | UserCountOutputTypeCountAuthAuditLogsArgs
+  quizAttempts?: boolean | UserCountOutputTypeCountQuizAttemptsArgs
+  leaderboardScores?: boolean | UserCountOutputTypeCountLeaderboardScoresArgs
 }
 
 /**
@@ -994,6 +1397,20 @@ export type UserCountOutputTypeCountAuthAuditLogsArgs<ExtArgs extends runtime.Ty
   where?: Prisma.AuthAuditLogWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountQuizAttemptsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.QuizAttemptWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountLeaderboardScoresArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LeaderboardScoreWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1010,6 +1427,9 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   courseEnrollments?: boolean | Prisma.User$courseEnrollmentsArgs<ExtArgs>
   webinarRegistrations?: boolean | Prisma.User$webinarRegistrationsArgs<ExtArgs>
   authAuditLogs?: boolean | Prisma.User$authAuditLogsArgs<ExtArgs>
+  quizAttempts?: boolean | Prisma.User$quizAttemptsArgs<ExtArgs>
+  leaderboardScores?: boolean | Prisma.User$leaderboardScoresArgs<ExtArgs>
+  leaderboardProfile?: boolean | Prisma.User$leaderboardProfileArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -1056,6 +1476,9 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   courseEnrollments?: boolean | Prisma.User$courseEnrollmentsArgs<ExtArgs>
   webinarRegistrations?: boolean | Prisma.User$webinarRegistrationsArgs<ExtArgs>
   authAuditLogs?: boolean | Prisma.User$authAuditLogsArgs<ExtArgs>
+  quizAttempts?: boolean | Prisma.User$quizAttemptsArgs<ExtArgs>
+  leaderboardScores?: boolean | Prisma.User$leaderboardScoresArgs<ExtArgs>
+  leaderboardProfile?: boolean | Prisma.User$leaderboardProfileArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1069,6 +1492,9 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     courseEnrollments: Prisma.$CourseEnrollmentPayload<ExtArgs>[]
     webinarRegistrations: Prisma.$WebinarRegistrationPayload<ExtArgs>[]
     authAuditLogs: Prisma.$AuthAuditLogPayload<ExtArgs>[]
+    quizAttempts: Prisma.$QuizAttemptPayload<ExtArgs>[]
+    leaderboardScores: Prisma.$LeaderboardScorePayload<ExtArgs>[]
+    leaderboardProfile: Prisma.$LeaderboardProfilePayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1479,6 +1905,9 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   courseEnrollments<T extends Prisma.User$courseEnrollmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$courseEnrollmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CourseEnrollmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   webinarRegistrations<T extends Prisma.User$webinarRegistrationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$webinarRegistrationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WebinarRegistrationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   authAuditLogs<T extends Prisma.User$authAuditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$authAuditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuthAuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  quizAttempts<T extends Prisma.User$quizAttemptsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$quizAttemptsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QuizAttemptPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  leaderboardScores<T extends Prisma.User$leaderboardScoresArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$leaderboardScoresArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeaderboardScorePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  leaderboardProfile<T extends Prisma.User$leaderboardProfileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$leaderboardProfileArgs<ExtArgs>>): Prisma.Prisma__LeaderboardProfileClient<runtime.Types.Result.GetResult<Prisma.$LeaderboardProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2027,6 +2456,73 @@ export type User$authAuditLogsArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   distinct?: Prisma.AuthAuditLogScalarFieldEnum | Prisma.AuthAuditLogScalarFieldEnum[]
+}
+
+/**
+ * User.quizAttempts
+ */
+export type User$quizAttemptsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the QuizAttempt
+   */
+  select?: Prisma.QuizAttemptSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the QuizAttempt
+   */
+  omit?: Prisma.QuizAttemptOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.QuizAttemptInclude<ExtArgs> | null
+  where?: Prisma.QuizAttemptWhereInput
+  orderBy?: Prisma.QuizAttemptOrderByWithRelationInput | Prisma.QuizAttemptOrderByWithRelationInput[]
+  cursor?: Prisma.QuizAttemptWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.QuizAttemptScalarFieldEnum | Prisma.QuizAttemptScalarFieldEnum[]
+}
+
+/**
+ * User.leaderboardScores
+ */
+export type User$leaderboardScoresArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LeaderboardScore
+   */
+  select?: Prisma.LeaderboardScoreSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LeaderboardScore
+   */
+  omit?: Prisma.LeaderboardScoreOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LeaderboardScoreInclude<ExtArgs> | null
+  where?: Prisma.LeaderboardScoreWhereInput
+  orderBy?: Prisma.LeaderboardScoreOrderByWithRelationInput | Prisma.LeaderboardScoreOrderByWithRelationInput[]
+  cursor?: Prisma.LeaderboardScoreWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LeaderboardScoreScalarFieldEnum | Prisma.LeaderboardScoreScalarFieldEnum[]
+}
+
+/**
+ * User.leaderboardProfile
+ */
+export type User$leaderboardProfileArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LeaderboardProfile
+   */
+  select?: Prisma.LeaderboardProfileSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LeaderboardProfile
+   */
+  omit?: Prisma.LeaderboardProfileOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LeaderboardProfileInclude<ExtArgs> | null
+  where?: Prisma.LeaderboardProfileWhereInput
 }
 
 /**
