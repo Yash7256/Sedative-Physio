@@ -1,6 +1,6 @@
 import { useRef, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
-import { ChevronLeft, ChevronRight, Clock, GraduationCap, Search, Star } from "lucide-react"
+import { CalendarDays, ChevronLeft, ChevronRight, Clock, Search, Star } from "lucide-react"
 import { Link } from "react-router-dom"
 
 import { fetchCatalog, formatCatalogPrice, type CatalogItem } from "@/lib/catalog"
@@ -25,9 +25,21 @@ function categoryOf(item: CourseCardData): string {
 }
 
 function durationLabel(item: CourseCardData): string | null {
-  if (item.type === "webinar" && item.durationMinutes) return `${item.durationMinutes} min`
-  if (item.estimatedHours) return `${item.estimatedHours}h`
+  if (item.type === "webinar" && item.durationMinutes) {
+    const hours = item.durationMinutes / 60
+    return `${Number.isInteger(hours) ? hours : hours.toFixed(1)} ${hours === 1 ? "hour" : "hours"}`
+  }
+  if (item.estimatedHours) return `${item.estimatedHours} ${item.estimatedHours === 1 ? "hour" : "hours"}`
   return null
+}
+
+function startDateLabel(item: CourseCardData): string | null {
+  if (!item.startsAt) return null
+  return new Date(item.startsAt).toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  })
 }
 
 export function AllCourses() {
@@ -63,57 +75,47 @@ export function AllCourses() {
       <div className="mx-auto w-full max-w-[1400px] px-5 py-14 min-[768px]:px-12">
         {/* Heading + search */}
         <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
-          <h2 className="text-3xl font-bold tracking-[-.02em] text-foreground sm:text-4xl">
-            All{" "}
-            <span className="relative inline-block text-[#0A84FF]">
-              Courses
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 100 12"
-                preserveAspectRatio="none"
-                className="absolute -bottom-2 left-0 h-[10px] w-full"
-              >
-                <path d="M2 9 Q 50 1 98 9" fill="none" stroke="#0A84FF" strokeWidth="3" strokeLinecap="round" />
-              </svg>
-            </span>{" "}
-            of Sedative Physio
-          </h2>
-          <form
-            role="search"
-            className="flex w-full max-w-sm items-center gap-2"
-            onSubmit={(event) => event.preventDefault()}
-          >
-            <label htmlFor="course-search" className="sr-only">
-              Search your course
-            </label>
-            <input
-              id="course-search"
-              type="search"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search your course"
-              className="h-11 w-full rounded-full border border-border bg-card px-4 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A84FF]"
-            />
-            <button
-              type="submit"
-              aria-label="Search"
-              className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A84FF] focus-visible:ring-offset-2"
+          <h2 className="text-3xl font-bold tracking-[-.02em] text-foreground sm:text-4xl">Courses and webinars</h2>
+          {items.length > 9 && (
+            <form
+              role="search"
+              className="flex w-full max-w-sm items-center gap-2"
+              onSubmit={(event) => event.preventDefault()}
             >
-              <Search className="size-5" aria-hidden="true" />
-            </button>
-          </form>
+              <label htmlFor="course-search" className="sr-only">
+                Search your course
+              </label>
+              <input
+                id="course-search"
+                type="search"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Search your course"
+                className="h-11 w-full rounded-xl border border-border bg-card px-4 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A84FF]"
+              />
+              <button
+                type="submit"
+                aria-label="Search"
+                className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A84FF] focus-visible:ring-offset-2"
+              >
+                <Search className="size-5" aria-hidden="true" />
+              </button>
+            </form>
+          )}
         </div>
 
         {/* Category band */}
         <div className="mt-8 flex items-center gap-2 rounded-full bg-[#0A84FF]/10 px-2 py-2">
-          <button
-            type="button"
-            aria-label="Scroll categories back"
-            onClick={() => scrollBand(-1)}
-            className="hidden size-9 shrink-0 place-items-center rounded-full text-[#0A66CC] transition-colors hover:bg-white/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A84FF] md:grid"
-          >
-            <ChevronLeft className="size-5" aria-hidden="true" />
-          </button>
+          {items.length > 9 && (
+            <button
+              type="button"
+              aria-label="Scroll categories back"
+              onClick={() => scrollBand(-1)}
+              className="hidden size-9 shrink-0 place-items-center rounded-full text-[#0A66CC] transition-colors hover:bg-white/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A84FF] md:grid"
+            >
+              <ChevronLeft className="size-5" aria-hidden="true" />
+            </button>
+          )}
           <div
             ref={bandRef}
             className="flex flex-1 items-center gap-2 overflow-x-auto whitespace-nowrap scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
@@ -137,14 +139,16 @@ export function AllCourses() {
               </button>
             ))}
           </div>
-          <button
-            type="button"
-            aria-label="Scroll categories forward"
-            onClick={() => scrollBand(1)}
-            className="hidden size-9 shrink-0 place-items-center rounded-full text-[#0A66CC] transition-colors hover:bg-white/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A84FF] md:grid"
-          >
-            <ChevronRight className="size-5" aria-hidden="true" />
-          </button>
+          {items.length > 9 && (
+            <button
+              type="button"
+              aria-label="Scroll categories forward"
+              onClick={() => scrollBand(1)}
+              className="hidden size-9 shrink-0 place-items-center rounded-full text-[#0A66CC] transition-colors hover:bg-white/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A84FF] md:grid"
+            >
+              <ChevronRight className="size-5" aria-hidden="true" />
+            </button>
+          )}
         </div>
 
         {/* Grid / states */}
@@ -165,7 +169,7 @@ export function AllCourses() {
             <button
               type="button"
               onClick={clearFilters}
-              className="mt-5 inline-flex h-11 items-center rounded-full border border-border px-6 text-sm font-semibold text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A84FF]"
+              className="mt-5 inline-flex h-11 items-center rounded-xl border border-border px-6 text-sm font-semibold text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A84FF]"
             >
               Clear filters
             </button>
@@ -177,6 +181,8 @@ export function AllCourses() {
             {visible.map((item) => {
               const itemCategory = categoryOf(item)
               const duration = durationLabel(item)
+              const startDate = startDateLabel(item)
+              const comingSoon = /anatom/i.test(item.title)
               const discounted =
                 item.compareAtPriceMinor !== undefined && item.compareAtPriceMinor > item.priceMinor
               return (
@@ -184,22 +190,30 @@ export function AllCourses() {
                   key={`${item.type}-${item.id}`}
                   className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card text-card-foreground transition-shadow hover:shadow-[0_12px_32px_rgba(0,0,0,0.10)]"
                 >
-                  <Link
-                    to="/resources"
-                    aria-label={`View details: ${item.title}`}
-                    className="absolute inset-0 z-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0A84FF]"
-                  />
+                  {!comingSoon && (
+                    <Link
+                      to="/resources"
+                      aria-label={`View details: ${item.title}`}
+                      className="absolute inset-0 z-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0A84FF]"
+                    />
+                  )}
                   <div className="flex aspect-[16/10] w-full items-center justify-center overflow-hidden bg-secondary">
-                    {item.thumbnail ? (
-                      <img
-                        src={item.thumbnail}
-                        alt=""
-                        loading="lazy"
-                        className="h-full w-full object-contain"
-                      />
-                    ) : (
-                      <GraduationCap className="size-12 text-muted-foreground/50" aria-hidden="true" />
-                    )}
+                    <img
+                      src={
+                        item.thumbnail ||
+                        (item.type === "webinar" ? "/highlights/webinar.webp" : "/highlights/ortho-masterclass.webp")
+                      }
+                      alt=""
+                      loading="lazy"
+                      className="h-full w-full object-contain"
+                      onError={(event) => {
+                        const target = event.currentTarget
+                        if (target.dataset.fallback) return
+                        target.dataset.fallback = "1"
+                        target.src =
+                          item.type === "webinar" ? "/highlights/webinar.webp" : "/highlights/ortho-masterclass.webp"
+                      }}
+                    />
                   </div>
                   <div className="flex flex-1 flex-col p-4">
                     {(item.instructorName || itemCategory) && (
@@ -228,20 +242,25 @@ export function AllCourses() {
                       </div>
                     )}
                     <h3 className="mt-3 line-clamp-2 text-[17px] font-semibold leading-snug">{item.title}</h3>
-                    {(duration || item.lectures) && (
+                    {(duration || startDate || item.lectures) && (
                       <div className="mt-3 flex items-center justify-between text-xs text-muted-foreground">
-                        {duration ? (
-                          <span className="flex items-center gap-1.5">
-                            <Clock className="size-4" aria-hidden="true" /> {duration}
-                          </span>
-                        ) : (
-                          <span />
-                        )}
+                        <span className="flex items-center gap-4">
+                          {duration && (
+                            <span className="flex items-center gap-1.5">
+                              <Clock className="size-4" aria-hidden="true" /> {duration}
+                            </span>
+                          )}
+                          {startDate && (
+                            <span className="flex items-center gap-1.5">
+                              <CalendarDays className="size-4" aria-hidden="true" /> {startDate}
+                            </span>
+                          )}
+                        </span>
                         {item.lectures ? <span>{item.lectures} lectures</span> : null}
                       </div>
                     )}
                     <div aria-hidden="true" className="h-4" />
-                    <div className="mt-auto flex items-center justify-between rounded-lg bg-[#0A84FF]/10 px-3 py-2.5">
+                    <div className="mt-auto flex items-baseline justify-between pt-4">
                       <span className="flex items-baseline gap-2">
                         <span
                           className={`text-base font-bold ${item.priceMinor <= 0 ? "text-[#0A66CC]" : "text-foreground"}`}
@@ -262,18 +281,30 @@ export function AllCourses() {
                       )}
                     </div>
                     <div className="relative z-10 mt-3 flex gap-2">
-                      <Link
-                        to="/resources"
-                        className="inline-flex h-10 flex-1 items-center justify-center rounded-full border border-border px-3 text-sm font-semibold text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A84FF]"
-                      >
-                        View details
-                      </Link>
-                      <Link
-                        to={`/cart?item=${encodeURIComponent(item.id)}&type=${item.type}`}
-                        className="inline-flex h-10 flex-1 items-center justify-center rounded-full bg-primary px-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A84FF] focus-visible:ring-offset-2"
-                      >
-                        {item.type === "webinar" ? "Register" : "Buy now"}
-                      </Link>
+                      {comingSoon ? (
+                        <button
+                          type="button"
+                          disabled
+                          className="inline-flex h-10 flex-1 cursor-not-allowed items-center justify-center rounded-xl border border-border px-3 text-sm font-semibold text-muted-foreground"
+                        >
+                          Coming Soon
+                        </button>
+                      ) : (
+                        <>
+                          <Link
+                            to="/resources"
+                            className="inline-flex h-10 flex-1 items-center justify-center rounded-xl border border-border px-3 text-sm font-semibold text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A84FF]"
+                          >
+                            View details
+                          </Link>
+                          <Link
+                            to={`/cart?item=${encodeURIComponent(item.id)}&type=${item.type}`}
+                            className="inline-flex h-10 flex-1 items-center justify-center rounded-xl bg-primary px-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A84FF] focus-visible:ring-offset-2"
+                          >
+                            {item.type === "webinar" ? "Register" : "Buy now"}
+                          </Link>
+                        </>
+                      )}
                     </div>
                   </div>
                 </article>
@@ -287,7 +318,7 @@ export function AllCourses() {
             <button
               type="button"
               onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
-              className="inline-flex h-12 items-center rounded-full border border-border px-8 text-sm font-semibold text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A84FF]"
+              className="inline-flex h-12 items-center rounded-xl border border-border px-8 text-sm font-semibold text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A84FF]"
             >
               View more courses
             </button>
