@@ -46,7 +46,7 @@ export function Home() {
             <p className="flex items-center gap-2 text-base text-muted-foreground">
               <img src="/icons/verify.svg" alt="" className="size-5" /> Trusted by 600+ Physiotherapy students
             </p>
-            <h1 className="mt-6 text-[40px] font-bold leading-[1.1] tracking-[-.02em] min-[640px]:text-[56px] min-[1280px]:max-[1439px]:text-[44px]">
+            <h1 className="mt-6 text-[40px] font-bold leading-[1.1] tracking-[-.02em] min-[640px]:text-[48px] min-[1280px]:max-[1439px]:text-[44px]">
               Simplifying <span className="text-[#0A84FF]">Physiotherapy</span>
               <br className="hidden min-[640px]:block" />
               Education.
@@ -152,26 +152,6 @@ export function Home() {
       <Stats />
 
       <AllCourses />
-
-      {/* Certificate */}
-      <section data-scroll-fade className="border-y border-black/10 bg-[#ebebeb] px-5 py-12 sm:px-10 sm:py-20 lg:px-[52px] lg:py-16">
-        <div className="mx-auto grid max-w-[1120px] items-center gap-8 lg:grid-cols-[.9fr_1.1fr] lg:gap-10">
-          <div data-reveal>
-            <h2 className="max-w-[520px] text-[clamp(1.75rem,5vw,3.6rem)] font-bold leading-[1.04] tracking-[-.04em] lg:text-[clamp(1.75rem,4.5vw,3.25rem)]">
-              Turn What You Learn Into Proof
-            </h2>
-            <p className="mt-4 max-w-[530px] text-sm leading-[1.45] text-[#686a6b] sm:mt-6 sm:text-lg">
-              Finish focused courses, test your knowledge, and collect a certificate that makes your progress
-              visible.
-            </p>
-          </div>
-          <div className="mx-auto w-full max-w-[520px]" data-reveal>
-            <div className="overflow-hidden rounded-[14px] sm:rounded-[18px]">
-              <SmartImage data-parallax src="/certificate.webp" alt="Course certificate" className="w-full object-cover" />
-            </div>
-          </div>
-        </div>
-      </section>
 
       {/* Dr. Akshay */}
       <section data-scroll-fade className="px-5 py-12 sm:px-10 sm:py-20 lg:px-[52px] lg:py-16">

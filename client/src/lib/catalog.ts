@@ -98,5 +98,5 @@ export async function fetchCatalogItemDetails(type: CatalogItem["type"], id: str
 export function formatCatalogPrice(priceMinor: number, currency = "INR"): string {
   if (!Number.isSafeInteger(priceMinor) || priceMinor < 0) return "Price unavailable"
   if (priceMinor === 0) return "Free"
-  return new Intl.NumberFormat("en-IN", { style: "currency", currency, maximumFractionDigits: 2 }).format(priceMinor / 100)
+  return new Intl.NumberFormat("en-IN", { style: "currency", currency, maximumFractionDigits: 0 }).format(priceMinor / 100)
 }
